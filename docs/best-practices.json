@@ -6,23 +6,23 @@
   "criteria": {
     "description_good": [
       "Met",
-      "README.md describes Tsu Cwico: a Windows debloater that scans installed software, classifies each item Safe/Caution/Critical and removes it with a restore point and registry backup first: https://github.com/tsudev-org/tsucwico/blob/main/README.md"
+      "README.md describes Tsu Cwico: a Windows debloater that scans installed software, classifies each item Safe/Caution/Critical and removes it with a restore point and registry backup first: https://github.com/tsumind-org/tsucwico/blob/main/README.md"
     ],
     "interact": [
       "Met",
-      "README.md and CONTRIBUTING.md explain how to get the source and binaries, report bugs (issue form) and contribute: https://github.com/tsudev-org/tsucwico/blob/main/CONTRIBUTING.md"
+      "README.md and CONTRIBUTING.md explain how to get the source and binaries, report bugs (issue form) and contribute: https://github.com/tsumind-org/tsucwico/blob/main/CONTRIBUTING.md"
     ],
     "contribution": [
       "Met",
-      "CONTRIBUTING.md explains the pull request process and the checks to run first: https://github.com/tsudev-org/tsucwico/blob/main/CONTRIBUTING.md"
+      "CONTRIBUTING.md explains the pull request process and the checks to run first: https://github.com/tsumind-org/tsucwico/blob/main/CONTRIBUTING.md"
     ],
     "contribution_requirements": [
       "Met",
-      "CONTRIBUTING.md lists the requirements: cargo fmt, cargo clippy, cargo test, UI build, both translations, the safety rules for the catalogue: https://github.com/tsudev-org/tsucwico/blob/main/CONTRIBUTING.md"
+      "CONTRIBUTING.md lists the requirements: cargo fmt, cargo clippy, cargo test, UI build, both translations, the safety rules for the catalogue: https://github.com/tsumind-org/tsucwico/blob/main/CONTRIBUTING.md"
     ],
     "floss_license": [
       "Met",
-      "MIT License: https://github.com/tsudev-org/tsucwico/blob/main/LICENSE"
+      "MIT License: https://github.com/tsumind-org/tsucwico/blob/main/LICENSE"
     ],
     "floss_license_osi": [
       "Met",
@@ -30,15 +30,15 @@
     ],
     "license_location": [
       "Met",
-      "https://github.com/tsudev-org/tsucwico/blob/main/LICENSE"
+      "https://github.com/tsumind-org/tsucwico/blob/main/LICENSE"
     ],
     "documentation_basics": [
       "Met",
-      "README.md covers installation (winget, Scoop, installer), usage, the safety model and verification; docs/SAFETY.md documents the classification: https://github.com/tsudev-org/tsucwico/blob/main/docs/SAFETY.md"
+      "README.md covers installation (winget, Scoop, installer), usage, the safety model and verification; docs/SAFETY.md documents the classification: https://github.com/tsumind-org/tsucwico/blob/main/docs/SAFETY.md"
     ],
     "documentation_interface": [
       "Met",
-      "The CLI (cwico info, scan, plan, ...) and its flags are documented in the README command-line section: https://github.com/tsudev-org/tsucwico/blob/main/README.md"
+      "The CLI (cwico info, scan, plan, ...) and its flags are documented in the README command-line section: https://github.com/tsumind-org/tsucwico/blob/main/README.md"
     ],
     "sites_https": [
       "Met",
@@ -46,19 +46,19 @@
     ],
     "discussion": [
       "Met",
-      "GitHub Issues are public and searchable: https://github.com/tsudev-org/tsucwico/issues"
+      "GitHub Issues are public and searchable: https://github.com/tsumind-org/tsucwico/issues"
     ],
     "english": [
       "Met",
-      "Documentation is in English (Vietnamese translation in docs/README.vi.md): https://github.com/tsudev-org/tsucwico/blob/main/README.md"
+      "Documentation is in English (Vietnamese translation in docs/README.vi.md): https://github.com/tsumind-org/tsucwico/blob/main/README.md"
     ],
     "maintained": [
       "Met",
-      "Actively maintained, regular commits in November 2026: https://github.com/tsudev-org/tsucwico/commits/main"
+      "Actively maintained, regular commits in November 2026: https://github.com/tsumind-org/tsucwico/commits/main"
     ],
     "repo_public": [
       "Met",
-      "https://github.com/tsudev-org/tsucwico"
+      "https://github.com/tsumind-org/tsucwico"
     ],
     "repo_track": [
       "Met",
@@ -74,19 +74,19 @@
     ],
     "version_unique": [
       "Met",
-      "Each release has a unique version and git tag: https://github.com/tsudev-org/tsucwico/tags"
+      "Each release has a unique version and git tag: https://github.com/tsumind-org/tsucwico/tags"
     ],
     "version_semver": [
       "Met",
-      "Calendar Versioning (YY.M.DD with a build counter), managed by tools/version.py: https://github.com/tsudev-org/tsucwico/blob/main/docs/RELEASING.md"
+      "Calendar Versioning (YY.M.DD with a build counter), managed by tools/version.py: https://github.com/tsumind-org/tsucwico/blob/main/docs/RELEASING.md"
     ],
     "version_tags": [
       "Met",
-      "Releases are tagged (tsudev-cwico-v26.8.19, tsudev-cwico-v26.11.10.2): https://github.com/tsudev-org/tsucwico/tags"
+      "Releases are tagged (tsudev-cwico-v26.8.19, tsudev-cwico-v26.11.10.2): https://github.com/tsumind-org/tsucwico/tags"
     ],
     "release_notes": [
       "Met",
-      "CHANGELOG.md summarises each release; the entry is also shown in the update dialog: https://github.com/tsudev-org/tsucwico/blob/main/CHANGELOG.md"
+      "CHANGELOG.md summarises each release; the entry is also shown in the update dialog: https://github.com/tsumind-org/tsucwico/blob/main/CHANGELOG.md"
     ],
     "release_notes_vulns": [
       "N/A",
@@ -94,11 +94,11 @@
     ],
     "report_process": [
       "Met",
-      "Bug reports use GitHub Issues with an issue form: https://github.com/tsudev-org/tsucwico/issues/new/choose"
+      "Bug reports use GitHub Issues with an issue form: https://github.com/tsumind-org/tsucwico/issues/new/choose"
     ],
     "report_tracker": [
       "Met",
-      "GitHub Issues: https://github.com/tsudev-org/tsucwico/issues"
+      "GitHub Issues: https://github.com/tsumind-org/tsucwico/issues"
     ],
     "report_responses": [
       "Met",
@@ -110,15 +110,15 @@
     ],
     "report_archive": [
       "Met",
-      "GitHub Issues are public and searchable: https://github.com/tsudev-org/tsucwico/issues?q=is%3Aissue"
+      "GitHub Issues are public and searchable: https://github.com/tsumind-org/tsucwico/issues?q=is%3Aissue"
     ],
     "vulnerability_report_process": [
       "Met",
-      "SECURITY.md explains what counts as a vulnerability for this tool and how to report it: https://github.com/tsudev-org/tsucwico/blob/main/SECURITY.md"
+      "SECURITY.md explains what counts as a vulnerability for this tool and how to report it: https://github.com/tsumind-org/tsucwico/blob/main/SECURITY.md"
     ],
     "vulnerability_report_private": [
       "Met",
-      "GitHub private vulnerability reporting is enabled: https://github.com/tsudev-org/tsucwico/security/advisories/new"
+      "GitHub private vulnerability reporting is enabled: https://github.com/tsumind-org/tsucwico/security/advisories/new"
     ],
     "vulnerability_report_response": [
       "Met",
@@ -126,7 +126,7 @@
     ],
     "build": [
       "Met",
-      "cargo build plus the Tauri bundler; the release workflow builds the installers on GitHub Actions from a tagged commit: https://github.com/tsudev-org/tsucwico/blob/main/.github/workflows/release.yml"
+      "cargo build plus the Tauri bundler; the release workflow builds the installers on GitHub Actions from a tagged commit: https://github.com/tsumind-org/tsucwico/blob/main/.github/workflows/release.yml"
     ],
     "build_common_tools": [
       "Met",
@@ -138,7 +138,7 @@
     ],
     "test": [
       "Met",
-      "An automated cargo test suite (175 tests, including adversarial safety tests for the deletion guard and command parser) runs on Linux and Windows: https://github.com/tsudev-org/tsucwico/blob/main/docs/SAFETY.md"
+      "An automated cargo test suite (175 tests, including adversarial safety tests for the deletion guard and command parser) runs on Linux and Windows: https://github.com/tsumind-org/tsucwico/blob/main/docs/SAFETY.md"
     ],
     "test_invocation": [
       "Met",
@@ -150,23 +150,23 @@
     ],
     "test_continuous_integration": [
       "Met",
-      "GitHub Actions runs clippy and tests on Linux and Windows for every push and pull request: https://github.com/tsudev-org/tsucwico/blob/main/.github/workflows/ci.yml"
+      "GitHub Actions runs clippy and tests on Linux and Windows for every push and pull request: https://github.com/tsumind-org/tsucwico/blob/main/.github/workflows/ci.yml"
     ],
     "test_policy": [
       "Met",
-      "CONTRIBUTING.md requires cargo test to pass and adversarial tests for safety changes; SECURITY.md asks reporters for a failing test case: https://github.com/tsudev-org/tsucwico/blob/main/CONTRIBUTING.md"
+      "CONTRIBUTING.md requires cargo test to pass and adversarial tests for safety changes; SECURITY.md asks reporters for a failing test case: https://github.com/tsumind-org/tsucwico/blob/main/CONTRIBUTING.md"
     ],
     "tests_are_added": [
       "Met",
-      "Safety fixes come with tests, e.g. the plan/restore-point visibility fix (PR #55): https://github.com/tsudev-org/tsucwico/pull/55"
+      "Safety fixes come with tests, e.g. the plan/restore-point visibility fix (PR #55): https://github.com/tsumind-org/tsucwico/pull/55"
     ],
     "tests_documented_added": [
       "Met",
-      "The test expectations are written in CONTRIBUTING.md and docs/SAFETY.md: https://github.com/tsudev-org/tsucwico/blob/main/CONTRIBUTING.md"
+      "The test expectations are written in CONTRIBUTING.md and docs/SAFETY.md: https://github.com/tsumind-org/tsucwico/blob/main/CONTRIBUTING.md"
     ],
     "warnings": [
       "Met",
-      "cargo clippy --all-targets -- -D warnings runs in CI: https://github.com/tsudev-org/tsucwico/blob/main/.github/workflows/ci.yml"
+      "cargo clippy --all-targets -- -D warnings runs in CI: https://github.com/tsumind-org/tsucwico/blob/main/.github/workflows/ci.yml"
     ],
     "warnings_fixed": [
       "Met",
@@ -178,11 +178,11 @@
     ],
     "know_secure_design": [
       "Met",
-      "SECURITY.md lists the design commitments (Critical items can never be removed, catalogue data cannot execute, minimal web-view capabilities, signed updates, recoverable runs) and docs/SAFETY.md the safety model: https://github.com/tsudev-org/tsucwico/blob/main/SECURITY.md"
+      "SECURITY.md lists the design commitments (Critical items can never be removed, catalogue data cannot execute, minimal web-view capabilities, signed updates, recoverable runs) and docs/SAFETY.md the safety model: https://github.com/tsumind-org/tsucwico/blob/main/SECURITY.md"
     ],
     "know_common_errors": [
       "Met",
-      "The common errors for an elevated deletion tool are documented with their defences and tests: path traversal into protected locations, command injection through UninstallString, poisoned catalogue data, privilege escalation: https://github.com/tsudev-org/tsucwico/blob/main/docs/SAFETY.md"
+      "The common errors for an elevated deletion tool are documented with their defences and tests: path traversal into protected locations, command injection through UninstallString, poisoned catalogue data, privilege escalation: https://github.com/tsumind-org/tsucwico/blob/main/docs/SAFETY.md"
     ],
     "crypto_published": [
       "Met",
@@ -242,7 +242,7 @@
     ],
     "static_analysis": [
       "Met",
-      "Clippy on every change and GitHub CodeQL code scanning (Rust, JavaScript/TypeScript, Actions): https://github.com/tsudev-org/tsucwico/security/code-scanning"
+      "Clippy on every change and GitHub CodeQL code scanning (Rust, JavaScript/TypeScript, Actions): https://github.com/tsumind-org/tsucwico/security/code-scanning"
     ],
     "static_analysis_common_vulnerabilities": [
       "Met",

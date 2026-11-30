@@ -36,7 +36,7 @@ Rà `crates/cwico-cli`, `crates/cwico-win`, `crates/cwico-core`:
 **Mô tả sản phẩm (tiếng Anh, để gửi hãng):** Tsu Cwico is an open-source (MIT) Windows debloater and software removal
 tool: it reads installed programs, UWP/AppX packages, services, scheduled tasks and startup entries, classifies them, and
 removes only what the user selects, creating a System Restore point and a registry backup first. It sends no user or machine data anywhere; its only network request is the app's
-update check against GitHub Releases (source: https://github.com/tsudev-org/tsucwico).
+update check against GitHub Releases (source: https://github.com/tsumind-org/tsucwico).
 
 ## 3. Hồ sơ gửi hãng (👤 gửi - agent không có hộp thư/tài khoản)
 

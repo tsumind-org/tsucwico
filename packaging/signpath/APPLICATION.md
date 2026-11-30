@@ -11,7 +11,7 @@ can see what was agreed to.
 ## Project
 
 **Name:** Tsu Cwico
-**Repository:** https://github.com/tsudev-org/tsucwico
+**Repository:** https://github.com/tsumind-org/tsucwico
 **Website:** https://tsudev.com
 **Licence:** MIT (OSI-approved, no commercial dual-licensing)
 **Language:** Rust, TypeScript

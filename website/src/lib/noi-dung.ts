@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { Marked } from 'marked';
 
-export const REPO = 'tsudev-org/tsucwico';
+export const REPO = 'tsumind-org/tsucwico';
 export const REPO_URL = `https://github.com/${REPO}`;
 export const SITE = 'https://cwico.tsudev.com';
 export const SAN_PHAM = 'Tsu Cwico';
@@ -264,8 +264,8 @@ export const GOI = JSON.parse(docTep('packaging/package.json')) as { name: strin
 
 const KHO_GOI = {
   pkg: 'https://pkg.tsudev.com/catalog.json',
-  scoop: 'https://raw.githubusercontent.com/tsudev-org/scoop-bucket/main/catalog.json',
-  brew: 'https://raw.githubusercontent.com/tsudev-org/homebrew-tap/main/catalog.json',
+  scoop: 'https://raw.githubusercontent.com/tsumind-org/scoop-bucket/main/catalog.json',
+  brew: 'https://raw.githubusercontent.com/tsumind-org/homebrew-tap/main/catalog.json',
 } as const;
 
 interface GoiKho { name: string; homepage: string; replacedBy?: string; install?: string }
@@ -292,8 +292,8 @@ export function lenhCai(): Promise<LenhCai[]> {
     const ds: LenhCai[] = [];
     if (GOI.winget) ds.push({ kenh: 'winget', heDieuHanh: 'Windows', lenh: [`winget install --id ${GOI.winget} -e`] });
     for (const p of scoop)
-      ds.push({ kenh: 'Scoop', heDieuHanh: 'Windows', lenh: ['scoop bucket add tsudev https://github.com/tsudev-org/scoop-bucket', `scoop install tsudev/${p.name}`] });
-    for (const p of brew) ds.push({ kenh: 'Homebrew', heDieuHanh: 'macOS', lenh: [`brew install tsudev-org/tap/${p.name}`] });
+      ds.push({ kenh: 'Scoop', heDieuHanh: 'Windows', lenh: ['scoop bucket add tsudev https://github.com/tsumind-org/scoop-bucket', `scoop install tsudev/${p.name}`] });
+    for (const p of brew) ds.push({ kenh: 'Homebrew', heDieuHanh: 'macOS', lenh: [`brew install tsumind-org/tap/${p.name}`] });
     for (const p of pkg) {
       ds.push({ kenh: 'APT', heDieuHanh: 'Linux', lenh: [`sudo apt install ${p.name}`] });
       ds.push({ kenh: 'DNF', heDieuHanh: 'Linux', lenh: [`sudo dnf install ${p.name}`] });

@@ -11,8 +11,8 @@
 
 Một sản phẩm của [TsuDEV](https://tsudev.com).
 
-[![CI](https://github.com/tsudev-org/tsucwico/actions/workflows/ci.yml/badge.svg)](https://github.com/tsudev-org/tsucwico/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/tsudev-org/tsucwico/badge)](https://securityscorecards.dev/viewer/?uri=github.com/tsudev-org/tsucwico)
+[![CI](https://github.com/tsumind-org/tsucwico/actions/workflows/ci.yml/badge.svg)](https://github.com/tsumind-org/tsucwico/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/tsumind-org/tsucwico/badge)](https://securityscorecards.dev/viewer/?uri=github.com/tsumind-org/tsucwico)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16838/badge)](https://www.bestpractices.dev/projects/16838)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2482bd)](LICENSE)
 [![Rust](https://img.shields.io/badge/rust-1.95%2B-ef6d18)](https://www.rust-lang.org)
@@ -202,7 +202,7 @@ Before the first destructive step of any run:
 ### Use it
 
 Download the installer from [cwico.tsudev.com](https://cwico.tsudev.com/tai-ve/) or
-[releases](https://github.com/tsudev-org/tsucwico/releases), or:
+[releases](https://github.com/tsumind-org/tsucwico/releases), or:
 
 ```powershell
 winget install tsudev.cwico
@@ -214,7 +214,7 @@ can be removed.
 ### Build it
 
 ```bash
-git clone https://github.com/tsudev-org/tsucwico
+git clone https://github.com/tsumind-org/tsucwico
 cd tsucwico
 
 # Engine tests - run on any host, no flags needed
@@ -416,7 +416,7 @@ the same page; no payment details are built into any release.
 ## Names
 
 The product was called `tsudev-cwico` up to release 26.11.1002 and is now
-**Tsu Cwico** (repository `tsudev-org/tsucwico`, release tags `v*` such as `v26.11.1901`; up to 26.11.1002 `tsudev-cwico-v*`).
+**Tsu Cwico** (repository `tsumind-org/tsucwico`, release tags `v*` such as `v26.11.1901`; up to 26.11.1002 `tsudev-cwico-v*`).
 The command stays `cwico`, the winget id stays `tsudev.cwico`, and existing
 installs update in place. Details: [ADR-0001](docs/adr/0001-ten-san-pham-tsu-cwico.md).
 

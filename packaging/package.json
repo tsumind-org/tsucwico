@@ -9,7 +9,7 @@
     "en": "Deep Windows debloater and software removal toolkit"
   },
   "release": {
-    "repo": "tsudev-org/tsucwico",
+    "repo": "tsumind-org/tsucwico",
     "tagRegex": "^(?:(?:tsucwico|tsudev-cwico)-)?v(?<name>\\d+\\.\\d+\\.\\d+(?:\\.\\d+)?)$",
     "sums": "SHA256SUMS.txt",
     "version": {

@@ -38,7 +38,7 @@
       "ma": "E2",
       "ten": "OpenSSF Scorecard",
       "ket_qua": "7.2/10",
-      "lien_ket": "https://scorecard.dev/viewer/?uri=github.com/tsudev-org/tsucwico",
+      "lien_ket": "https://scorecard.dev/viewer/?uri=github.com/tsumind-org/tsucwico",
       "ngay_do": "2026-11-26",
       "ghi_chu": "Chấm tự động thực hành bảo mật của repo. Điểm thấp: Code-Review 0 (một người bảo trì, không có người duyệt thứ hai), Fuzzing 0 (chưa có fuzz), Contributors 0, Branch-Protection 3, Vulnerabilities 4: 6 cảnh báo RustSec trong phụ thuộc gián tiếp (5 gói thôi bảo trì - chrono, proc-macro-error, zbus_names, zvariant, zvariant_derive - và glib RUSTSEC-2024-0429); cả 6 chỉ có trong bản build Linux của thư viện giao diện, không có trong bản Windows (kiểm bằng cargo tree --target x86_64-pc-windows-msvc)."
     },
@@ -46,7 +46,7 @@
       "ma": "E3",
       "ten": "Bản phát hành 26.11.1002: SHA-256 và chữ ký gói cập nhật",
       "ket_qua": "Có tệp SHA256SUMS.txt; bộ cài NSIS và MSI kèm chữ ký minisign (.sig) mà trình cập nhật bắt buộc kiểm",
-      "lien_ket": "https://github.com/tsudev-org/tsucwico/releases/tag/tsudev-cwico-v26.11.10.2",
+      "lien_ket": "https://github.com/tsumind-org/tsucwico/releases/tag/tsudev-cwico-v26.11.10.2",
       "ngay_do": "2026-11-26",
       "ghi_chu": "Cách tự kiểm ở mục \"Tự kiểm bản tải về\" bên dưới."
     },
@@ -77,7 +77,7 @@
       "ma": "E10",
       "ten": "Báo lỗ hổng riêng tư trên GitHub",
       "ket_qua": "Đang bật; có chính sách SECURITY.md",
-      "lien_ket": "https://github.com/tsudev-org/tsucwico/security",
+      "lien_ket": "https://github.com/tsumind-org/tsucwico/security",
       "ngay_do": "2026-11-26"
     }
   ],

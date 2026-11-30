@@ -10,7 +10,7 @@
 
 Một sản phẩm của [TsuDEV](https://tsudev.com).
 
-[![CI](https://github.com/tsudev-org/tsucwico/actions/workflows/ci.yml/badge.svg)](https://github.com/tsudev-org/tsucwico/actions/workflows/ci.yml)
+[![CI](https://github.com/tsumind-org/tsucwico/actions/workflows/ci.yml/badge.svg)](https://github.com/tsumind-org/tsucwico/actions/workflows/ci.yml)
 [![Giấy phép: MIT](https://img.shields.io/badge/gi%E1%BA%A5y%20ph%C3%A9p-MIT-2482bd)](../LICENSE)
 [![Rust](https://img.shields.io/badge/rust-1.95%2B-ef6d18)](https://www.rust-lang.org)
 [![Quy tắc an toàn](https://img.shields.io/badge/quy%20t%E1%BA%AFc%20an%20to%C3%A0n-58-2482bd)](../data/safety-db.json)
@@ -194,7 +194,7 @@ và không gỡ được gì.
 ### Tự build
 
 ```bash
-git clone https://github.com/tsudev-org/tsucwico
+git clone https://github.com/tsumind-org/tsucwico
 cd tsucwico
 
 # Test bộ máy - chạy được trên mọi hệ điều hành
@@ -351,7 +351,7 @@ trỏ về cùng trang đó; không bản phát hành nào chứa thông tin tha
 ## Tên gọi
 
 Đến bản 26.11.1002 sản phẩm tên `tsudev-cwico`; nay là **Tsu Cwico** (repo
-`tsudev-org/tsucwico`, nhãn phát hành `v*`; tới 26.11.1002 là `tsudev-cwico-v*`). Lệnh vẫn là `cwico`, mã
+`tsumind-org/tsucwico`, nhãn phát hành `v*`; tới 26.11.1002 là `tsudev-cwico-v*`). Lệnh vẫn là `cwico`, mã
 winget vẫn là `tsudev.cwico`, bản đã cài tự cập nhật tại chỗ. Chi tiết:
 [ADR-0001](adr/0001-ten-san-pham-tsu-cwico.md).
 

@@ -66,7 +66,8 @@ const tenExe = exe?.ten ?? `tsucwico_${ban.phienBan}_windows-x64-setup.exe`;
       <p>So mã SHA-256 của tệp tải về với mã ở trên. Trong PowerShell:</p>
       <pre tabindex="0"><code>Get-FileHash .\{tenExe} -Algorithm SHA256</code></pre>
       <p>Từ bản 26.11.1901, mỗi bản phát hành còn kèm <code>SHA256SUMS.txt</code> ký không khóa bằng Sigstore (<code>SHA256SUMS.txt.sigstore.json</code>), chứng thực nguồn gốc build của GitHub và SBOM (danh sách thành phần, SPDX). Kiểm tệp được build từ đúng mã nguồn của dự án bằng <a href="https://cli.github.com/" target="_blank" rel="noopener noreferrer">GitHub CLI</a>:</p>
-      <pre tabindex="0"><code>gh attestation verify .\{tenExe} --repo tsudev-org/tsucwico</code></pre>
+      <pre tabindex="0"><code>gh attestation verify .\{tenExe} --repo tsumind-org/tsucwico</code></pre>
+      <p>Bản phát hành trước ngày 30/11/2026 (tới 26.11.1901, khi tổ chức GitHub còn tên <code>tsudev-org</code>) mang danh tính ký cũ: thay bằng <code>--repo tsudev-org/tsucwico</code>.</p>
       <div class="chu-y">
         <p><strong>Bộ cài chưa có chữ ký Authenticode.</strong> Windows SmartScreen sẽ cảnh báo ở lần chạy đầu ("Windows protected your PC"). Hãy kiểm tra mã SHA-256 như trên trước, rồi mới chọn <em>More info → Run anyway</em>. Dự án chưa có chứng chỉ ký mã; khi có, trang này sẽ ghi rõ.</p>
         <p><strong>Chỉ tải từ trang này, winget, hoặc <a href={`${REPO_URL}/releases`} target="_blank" rel="noopener noreferrer">GitHub của dự án</a>.</strong> Mọi trang khác tự xưng là "bản chính thức" đều không liên quan.</p>

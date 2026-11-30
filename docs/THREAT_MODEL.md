@@ -34,7 +34,7 @@ mọi lưu lượng tới tsudev.com đi từ Rust.
 ## 3. Đo "chưa đăng nhập ⇒ 0 byte tới tsudev.com"
 
 Trên Windows: chạy app qua proxy ghi lại (Fiddler / mitmproxy, `HTTPS_PROXY`), không bấm Đăng nhập, mở đủ 4 tab, quét
-một lần. Kỳ vọng: chỉ một request - kiểm tra cập nhật tới `github.com/tsudev-org/tsucwico/releases/latest/...`; KHÔNG
+một lần. Kỳ vọng: chỉ một request - kiểm tra cập nhật tới `github.com/tsumind-org/tsucwico/releases/latest/...`; KHÔNG
 request nào tới `tsudev.com`. Kết quả ghi vào phiếu `logs/handover/20261119-PRO1_*` mục 7.
 
 ## 4. Rà soát bảo mật P2 (21/11/2026)

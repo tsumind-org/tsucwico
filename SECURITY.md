@@ -12,7 +12,7 @@
 
 | Version | Supported |
 |---|---|
-| Latest release ([Releases](https://github.com/tsudev-org/tsucwico/releases/latest)) | ✅ |
+| Latest release ([Releases](https://github.com/tsumind-org/tsucwico/releases/latest)) | ✅ |
 | Older releases | ❌ - installed copies are moved to the latest release by the mandatory update |
 
 ## What counts as a security issue here
@@ -51,7 +51,7 @@ is worth being explicit about what we treat as a vulnerability:
 
 Please **do not open a public issue** for anything in the high-priority list.
 
-* GitHub: [private vulnerability reporting](https://github.com/tsudev-org/tsucwico/security/advisories/new)
+* GitHub: [private vulnerability reporting](https://github.com/tsumind-org/tsucwico/security/advisories/new)
 * Email: security@tsudev.com
 
 Include the item's `id` and classification if the report involves a specific
@@ -91,15 +91,27 @@ a bug, not a trade-off:
 ## Verifying a release
 
 Release binaries are built by
-[GitHub Actions](https://github.com/tsudev-org/tsucwico/blob/main/.github/workflows/release.yml)
+[GitHub Actions](https://github.com/tsumind-org/tsucwico/blob/main/.github/workflows/release.yml)
 from a tagged commit. Each release publishes `SHA256SUMS.txt`, signed keyless with Sigstore
 (`SHA256SUMS.txt.sigstore.json`, from 26.11.1901) and with the updater key (`SHA256SUMS.txt.sig`), an SPDX SBOM,
 and build provenance attestations for every file:
 
 ```powershell
 Get-FileHash .\tsucwico_26.11.1901_windows-x64.msi -Algorithm SHA256   # compare with SHA256SUMS.txt
-gh attestation verify .\tsucwico_26.11.1901_windows-x64.msi --repo tsudev-org/tsucwico
+gh attestation verify .\tsucwico_<version>_windows-x64.msi --repo tsumind-org/tsucwico
 cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json `
-  --certificate-identity-regexp '^https://github.com/tsudev-org/tsucwico/\.github/workflows/release\.yml@refs/tags/v' `
+  --certificate-identity-regexp '^https://github.com/tsumind-org/tsucwico/\.github/workflows/release\.yml@refs/tags/v' `
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
+
+Releases built before the GitHub organisation was renamed (`tsudev-org` → `tsumind-org`, 30/11/2026; up to
+`v26.11.1901`) carry the old identity in their certificates. Verify them with the old name, anchored to that tag
+(TMNC-EXCEPTION: historical signing identity):
+
+```powershell
+gh attestation verify .\tsucwico_26.11.1901_windows-x64.msi --repo tsudev-org/tsucwico
+cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json `
+  --certificate-identity-regexp '^https://github.com/tsudev-org/tsucwico/\.github/workflows/release\.yml@refs/tags/v26\.11\.1901$' `
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
