@@ -85,7 +85,7 @@
   "plugins": {
     "updater": {
       "endpoints": [
-        "https://github.com/tsudev-org/tsucwico/releases/latest/download/latest.json"
+        "https://github.com/tsumind-org/tsucwico/releases/latest/download/latest.json"
       ],
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDNBMDU5NzhFODY4QkU3Q0UKUldUTzU0dUdqcGNGT293UVN1Q28zbWhjNXdqL2o3NEM1OHRCWlVIQkdNWjZEZWNER1Y5S01RSlEK",
       "windows": {

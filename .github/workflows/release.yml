@@ -241,9 +241,9 @@ jobs:
           ```bash
           sha256sum -c SHA256SUMS.txt --ignore-missing
           cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json \
-            --certificate-identity-regexp '^https://github.com/tsudev-org/tsucwico/\.github/workflows/release\.yml@refs/tags/v' \
+            --certificate-identity-regexp '^https://github.com/tsumind-org/tsucwico/\.github/workflows/release\.yml@refs/tags/v' \
             --certificate-oidc-issuer https://token.actions.githubusercontent.com
-          gh attestation verify tsucwico_*_windows-x64-setup.exe --repo tsudev-org/tsucwico
+          gh attestation verify tsucwico_*_windows-x64-setup.exe --repo tsumind-org/tsucwico
           ```
 
           Bộ cài chưa ký Authenticode (`docs/SIGNING.md`): Windows SmartScreen có thể cảnh báo "Unknown publisher".
@@ -313,8 +313,8 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/')
     permissions:
       contents: write
-    # tsudev-org/.github @ 8a393eb (feat(ci): workflow dung chung quet VirusTotal, #4)
-    uses: tsudev-org/.github/.github/workflows/virustotal.yml@8a393ebd89349300637c8c57e89c12492b174e4d
+    # tsumind-org/.github @ 8a393eb (feat(ci): workflow dung chung quet VirusTotal, #4)
+    uses: tsumind-org/.github/.github/workflows/virustotal.yml@8a393ebd89349300637c8c57e89c12492b174e4d
     with:
       tag: ${{ github.ref_name }}
       patterns: "tsucwico_*.exe tsucwico_*.msi"

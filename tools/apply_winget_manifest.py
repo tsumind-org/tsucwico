@@ -134,7 +134,7 @@ def main() -> int:
             )
             # Renamed Tsu Cwico after 26.11.1002 (docs/adr/0001); the package
             # identifier `tsudev.cwico` is published and never changes.
-            text = text.replace("github.com/tsudev-org/tsudev-cwico/", "github.com/tsudev-org/tsucwico/")
+            text = text.replace("github.com/tsudev-org/tsudev-cwico/", "github.com/tsumind-org/tsucwico/")
             text = re.sub(r"^PackageName:.*$", "PackageName: Tsu Cwico", text, flags=re.MULTILINE)
             path.write_text(text)
 

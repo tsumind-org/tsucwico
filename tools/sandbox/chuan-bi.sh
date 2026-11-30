@@ -6,7 +6,7 @@
 set -euo pipefail
 CU=${1:-tsudev-cwico-v26.11.10.2}
 MOI=${2:-v26.11.1901}
-REPO=tsudev-org/tsucwico
+REPO=tsumind-org/tsucwico
 WINPROFILE=$(cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')
 KIT_WIN="$WINPROFILE\\tsucwico-sandbox"
 KIT=$(wslpath "$KIT_WIN")

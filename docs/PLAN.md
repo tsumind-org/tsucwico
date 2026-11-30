@@ -74,7 +74,7 @@ tên biến nguồn KHÁC tên secret. Không in giá trị ra màn hình, khôn
 **Cách A - dòng lệnh (gõ trong Claude Code với tiền tố `!`, hoặc terminal WSL):**
 
 ```bash
-R=tsudev-org/tsucwico
+R=tsumind-org/tsucwico
 # 1. Environment chỉ cho nhánh/thẻ khai báo
 gh api -X PUT repos/$R/environments/versions \
   -F 'deployment_branch_policy[protected_branches]=false' \
@@ -92,7 +92,7 @@ gh api repos/$R/environments/versions/deployment-branch-policies --jq '.branch_p
 
 Kỳ vọng bước 4: `TSU_VERSIONS_TOKEN`; `branch main`, `tag v*`.
 
-**Cách B - giao diện web:** github.com/tsudev-org/tsucwico ⇒ **Settings** ⇒ **Environments** ⇒ **New environment**,
+**Cách B - giao diện web:** github.com/tsumind-org/tsucwico ⇒ **Settings** ⇒ **Environments** ⇒ **New environment**,
 tên `versions` ⇒ **Configure environment** ⇒ mục **Deployment branches and tags** chọn **Selected branches and tags** ⇒
 **Add deployment branch or tag rule**: Ref type **Branch**, pattern `main`; thêm lần nữa: Ref type **Tag**, pattern `v*`
 ⇒ mục **Environment secrets** ⇒ **Add environment secret**: Name `TSU_VERSIONS_TOKEN`, Value = giá trị

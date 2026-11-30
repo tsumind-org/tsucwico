@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability
-    url: https://github.com/tsudev-org/tsucwico/security/advisories/new
+    url: https://github.com/tsumind-org/tsucwico/security/advisories/new
     about: A way to remove a Critical item, bypass the deletion guard, or execute arbitrary code. Please report privately, not as a public issue.
   - name: tsudev.com
     url: https://tsudev.com

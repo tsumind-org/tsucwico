@@ -34,7 +34,7 @@
 param(
     [string]$BundleDir = "app/src-tauri/target/release/bundle",
     [string]$Tag = "",
-    [string]$Repository = "tsudev-org/tsucwico",
+    [string]$Repository = "tsumind-org/tsucwico",
     [string]$OutFile = "winget-installer-manifest.yaml"
 )
 
