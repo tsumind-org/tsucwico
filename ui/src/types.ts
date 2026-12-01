@@ -340,6 +340,31 @@ export interface UpdateStatus {
   newVersion?: string;
   notes?: string;
   publishedAt?: string;
+  /** Which source closed the gate (ADR-0003): an installable package on
+   *  GitHub, the signed version manifest, or a server `426`. */
+  lockSource?: "github" | "manifest" | "server";
+  /** The newer version, whichever source reported it. */
+  latest?: string;
+  /** Verified, allow-listed download page (display only; use `openUpdate`). */
+  url?: string;
+  channel: "github" | "scoop";
+  /** The server refused this build (`403 untrusted_client`). */
+  unofficial: boolean;
+}
+
+/** What `open_update` did: opened a page, or the Scoop command to show. */
+export type UpdateAction = { kind: "open"; url: string } | { kind: "scoop"; command: string };
+
+/** Display settings exported with "Xuất dữ liệu" (`cwico_core::export::Settings`). */
+export interface ExportSettings {
+  theme?: string;
+  language?: string;
+  pageSizes?: Record<string, number>;
+}
+
+export interface ExportSummary {
+  files: number;
+  bytes: number;
 }
 
 export interface UpdateProgress {

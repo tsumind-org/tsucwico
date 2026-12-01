@@ -14,6 +14,7 @@
 //!   and the notice marks: `account.json` in the app's local data folder -
 //!   none of it is secret, and the JWS is re-verified on every read.
 
+use crate::integrity::{self, ServerReply, Signals};
 use cwico_core::pro::discovery::{Provider, DISCOVERY_URL};
 use cwico_core::pro::jws::{self, Jwks};
 use cwico_core::pro::renewal::{self, RenewalNotice};
@@ -125,6 +126,11 @@ pub enum AccountError {
     Rejected(String),
     /// Credential Manager or the data folder refused.
     Storage(String),
+    /// `426 update_required`: this build is too old for the server; the
+    /// mark is recorded and the version gate locks (ADR-0003 mục 7).
+    UpdateRequired,
+    /// `403 untrusted_client` (APP_INTEGRITY 2.3).
+    Unofficial,
 }
 
 impl AccountError {
@@ -135,6 +141,8 @@ impl AccountError {
             Self::Network(_) => "signin_network",
             Self::Rejected(_) => "signin_rejected",
             Self::Storage(_) => "signin_storage",
+            Self::UpdateRequired => "update_required",
+            Self::Unofficial => "untrusted_client",
         }
     }
 
@@ -142,6 +150,8 @@ impl AccountError {
         match self {
             Self::Cancelled => "sign-in cancelled".into(),
             Self::Denied => "sign-in refused".into(),
+            Self::UpdateRequired => "this version must be updated".into(),
+            Self::Unofficial => "this build is not an official release".into(),
             Self::Network(m) | Self::Rejected(m) | Self::Storage(m) => m.clone(),
         }
     }
@@ -161,10 +171,12 @@ pub struct Account {
     /// user pressed "Sign in" or when already signed in (N2).
     provider: Mutex<Option<Provider>>,
     http: reqwest::Client,
+    /// Where `426`/`403 untrusted_client` replies are recorded.
+    signals: Arc<Signals>,
 }
 
 impl Account {
-    pub fn load(dir: PathBuf) -> Self {
+    pub fn load(dir: PathBuf, signals: Arc<Signals>) -> Self {
         let path = dir.join("account.json");
         let store = std::fs::read(&path)
             .ok()
@@ -175,6 +187,8 @@ impl Account {
         let _ = rustls::crypto::ring::default_provider().install_default();
         let http = reqwest::Client::builder()
             .user_agent(concat!("TsuCwico/", env!("CARGO_PKG_VERSION")))
+            // X-Tsu-App on every call to tsudev.com (APP_INTEGRITY I5).
+            .default_headers(integrity::default_headers())
             .timeout(Duration::from_secs(20))
             .https_only(true)
             // A 307 would resend the code or the refresh token elsewhere.
@@ -188,6 +202,7 @@ impl Account {
             cancel: Arc::new(AtomicBool::new(false)),
             provider: Mutex::new(None),
             http,
+            signals,
         }
     }
 
@@ -380,6 +395,7 @@ impl Account {
             .send()
             .await
             .map_err(|e| AccountError::Network(e.to_string()))?;
+        let reply = self.screen(reply).await?;
         if reply.status() == reqwest::StatusCode::BAD_REQUEST
             || reply.status() == reqwest::StatusCode::UNAUTHORIZED
         {
@@ -419,7 +435,8 @@ impl Account {
 
     async fn revoke(&self, token: &str) -> Result<()> {
         let provider = self.provider().await?;
-        self.http
+        let reply = self
+            .http
             .post(provider.revocation_endpoint)
             .form(&[
                 ("token", token),
@@ -429,6 +446,7 @@ impl Account {
             .send()
             .await
             .map_err(|e| AccountError::Network(e.to_string()))?;
+        self.screen(reply).await?;
         Ok(())
     }
 
@@ -440,6 +458,7 @@ impl Account {
             .send()
             .await
             .map_err(|e| AccountError::Network(e.to_string()))?;
+        let reply = self.screen(reply).await?;
         if !reply.status().is_success() {
             return Err(AccountError::Network(format!("HTTP {}", reply.status())));
         }
@@ -479,6 +498,7 @@ impl Account {
             .send()
             .await
             .map_err(|e| AccountError::Network(e.to_string()))?;
+        let reply = self.screen(reply).await?;
         #[derive(Deserialize)]
         struct Body {
             jws: String,
@@ -520,7 +540,26 @@ impl Account {
             .send()
             .await
             .map_err(|e| AccountError::Network(e.to_string()))?;
+        let reply = self.screen(reply).await?;
         json_or_error(reply).await
+    }
+
+    /// Turns `426` and `403 untrusted_client` into gate signals before any
+    /// other handling; every other reply passes through untouched.
+    async fn screen(&self, reply: reqwest::Response) -> Result<reqwest::Response> {
+        let status = reply.status().as_u16();
+        if status != 426 && status != 403 {
+            return Ok(reply);
+        }
+        let body = integrity::read_capped(reply, integrity::MAX_ERROR_BODY)
+            .await
+            .unwrap_or_default();
+        match self.signals.observe(status, &body) {
+            Some(ServerReply::UpdateRequired { .. }) => Err(AccountError::UpdateRequired),
+            Some(ServerReply::Untrusted) => Err(AccountError::Unofficial),
+            // An ordinary 403: same as before (json_or_error's `Denied`).
+            None => Err(AccountError::Denied),
+        }
     }
 
     fn save(&self, store: &Store) -> Result<()> {

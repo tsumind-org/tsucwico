@@ -174,6 +174,8 @@ export default function App() {
             CHECK_TIMEOUT_MS / 1000
           }s`,
           currentRelease: "",
+          channel: "github",
+          unofficial: false,
           currentVersion: "",
         }),
       CHECK_TIMEOUT_MS,

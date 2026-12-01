@@ -55,6 +55,7 @@
 pub mod backend;
 pub mod engine;
 pub mod error;
+pub mod export;
 pub mod guard;
 pub mod integrity;
 pub mod model;

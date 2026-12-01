@@ -25,7 +25,9 @@
 //! unbounded one is the wrong way round.
 
 use serde::Serialize;
-use tauri::{AppHandle, Emitter};
+use tauri::AppHandle;
+#[cfg(windows)]
+use tauri::Emitter;
 
 /// The channel install progress is emitted on.
 pub const PROGRESS_EVENT: &str = "cwico://update-progress";
@@ -59,6 +61,23 @@ pub struct UpdateStatus {
     pub notes: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub published_at: Option<String>,
+
+    // -- Version gate, second source (ADR-0003; filled by `integrity::merge`) --
+    /// Which source closed the gate: `github` (an installable package),
+    /// `manifest` (signed version manifest) or `server` (`426`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lock_source: Option<crate::integrity::GateSource>,
+    /// The newer version, whichever source reported it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub latest: Option<String>,
+    /// Download page from the verified manifest/`426`, allow-listed. The UI
+    /// shows it; "Update now" goes through `open_update`, never this string.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+    /// `github` or `scoop`.
+    pub channel: String,
+    /// The server refused this build (`403 untrusted_client`).
+    pub unofficial: bool,
 }
 
 impl UpdateStatus {
