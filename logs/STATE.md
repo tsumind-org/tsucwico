@@ -1,10 +1,10 @@
 # STATE.md - Trạng thái project
 
 > **Phiên kế tiếp:** (0) **INT1 Phase INT1-2** (app: tải bản kê, `X-Tsu-App`, `426`/`403`, Xuất dữ liệu) - `docs/PLAN.md` +
-> ADR-0003; lõi INT1-1 ✅ 01/12 (`cwico_core::integrity`). Phiếu MỞ mới 01/12: TM7, TMD1, ACC1R, DL1, MH1, XK2, AM1.
+> ADR-0003; lõi INT1-1 ✅ 01/12 (`cwico_core::integrity`). Phiếu 01/12: ACC1R/DL1/TMD1 ✅; MỞ: TM7 (Phase TM7-A), MH1+XK2 (👤 cài `age`).
 > (1) **REL-TSU-1** vẫn chờ 👤 (Sandbox chưa có `ketqua/`, VT 26.11.1901 NSIS 3/51). (2) Phiếu MỞ:
 > **INT1** (Opus), **UI2** (còn Lighthouse/INP, phần B), **QR1**, SEC2-d (E8 SignPath - 👤). (3) 👤: co VHDX (phiếu DD1
-> mục 3). Deploy: OAuth wrangler do 👤 đăng nhập 27/11; `~/.config/tsudev/cloudflare.env` vẫn là token đã thu hồi.
+> mục 3). Deploy: `scripts/deploy-website.sh` (`--kiem` trước) - token `~/.config/tsumind/cloudflare.env`; 👤 nên tạo `tsucwico-cloudflare.env` riêng.
 
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `.standards/docs/AGENT_PROTOCOL.md`.
@@ -65,7 +65,8 @@
 ## Đã hoàn thành (mới nhất trên cùng)
 
 - 01/12/2026 - Phiên tsucwico-5a: **INT1-1** lõi `cwico_core::integrity` - kiểm `.sig` theo ADR-0003 mục 4, vector vàng
-  production 27/11 + 01/12, đệm/dấu `426`, chốt chặn theo kênh, `[profile.release]` gia cố; README 220 test.
+  production 27/11 + 01/12, đệm/dấu `426`, chốt chặn theo kênh, `[profile.release]` gia cố; README 220 test (#133, tự merge).
+  TMD1: `cwico.tsumind.com` 200 song song, deploy Worker `055ddfea` (#134); ACC1R, DL1 (giữ identifier) xong.
 
 - 27/11/2026 - **STD90** #126 + **LOGIN1** #127 gộp, CI xanh (README số test 177). **LOGIN1**: discovery OIDC, `iss` callback, nút Mở trang tài khoản / Xoá tài khoản / Vì sao nên đăng
   nhập?, nhãn "Đăng nhập trên trình duyệt", dòng "Phiên đã hết hạn", huy hiệu trạng thái tài khoản + Khiếu nại.

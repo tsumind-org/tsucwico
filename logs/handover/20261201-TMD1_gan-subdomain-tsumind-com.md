@@ -2,7 +2,7 @@
 
 - **Từ:** phiên `tsuswico` (01/12/2026, theo yêu cầu trực tiếp của chủ dự án)
 - **Tới:** phiên agent của repo `tsucwico`
-- **Trạng thái:** MỞ
+- **Trạng thái:** XONG phần gắn 01/12/2026 (B9 chuyển canonical theo Phase TM7-A của `docs/PLAN.md`)
 - **Phiếu chủ (điều phối):** `~/projects/tsudev-standards/tsudev-standards/logs/handover/20261201-TMD1_hoan-thien-ten-mien-tsumind-com-va-subdomain-toan-he.md` - phiên `tsudev-standards` theo dõi, gắn chuyển hướng 301 và Access.
 - **Liên quan:** phiếu `20261130-TM7_doi-ten-tsudev-tsumind.md` của repo này (mục B9), `.standards/docs/TSUMIND_MIGRATION.md`
   mục 3.1 + 4 (Giai đoạn A8: P1-T39, P1-T40) + 5 (Phase 5, 9).
@@ -64,7 +64,13 @@ Lưu ý riêng:
 
 ## 5. Kết quả xử lý (agent repo `tsucwico` điền)
 
--
+- 01/12/2026 phiên tsucwico-5a: #134 (`routes` khai đủ 2 host, ghim `account_id`, `scripts/deploy-website.sh` có `--kiem`), deploy
+  Worker version `055ddfea` bằng `~/.config/tsumind/cloudflare.env` (dự phòng của script; chưa có `tsucwico-cloudflare.env` riêng).
+- Đo (`tsumind-infra/scripts/check-hosts.sh cwico`): `cwico.tsumind.com` 200 (cũ 200), chứng chỉ đạt, đủ 4 header; HTML hai host
+  trùng byte (md5 bằng nhau). `cwico.tsudev.com` vẫn 200.
+- **Miễn trừ 301: không có.** App đã cài chỉ mở trang chủ `https://cwico.tsudev.com` trong trình duyệt (`ui/src/api.ts:119`,
+  `Brand.tsx:81`, `PRODUCT_URL`) - đi theo 301 được; updater gọi GitHub Releases, bản kê gọi `tsudev.com` (không phải host này).
+- Còn: B9 (canonical, `og:url`, sitemap, link trong app) - Phase TM7-A.
 
 ## Ghi chú phiên điều phối (01/12/2026, TMD1)
 
