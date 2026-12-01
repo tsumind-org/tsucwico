@@ -1,0 +1,477 @@
+//! App integrity: the version gate of APP_INTEGRITY 2 (docs/adr/0003).
+//!
+//! Pure decisions, no network: the app (INT1-2) downloads the manifest and
+//! talks to tsudev.com, the CLI (INT1-4) only reads what the app cached. Both
+//! come here to decide whether this build is locked.
+//!
+//! The rule that shapes everything: a network failure, a broken manifest or a
+//! version this module cannot read NEVER locks the user out. Only a manifest
+//! that passed the signature check, or a `426` from the server, does.
+
+pub mod keys;
+pub mod manifest;
+pub mod store;
+
+pub use manifest::{verify, ChannelEntry, Manifest, ProductEntry, Rejected};
+
+use crate::version::{Release, PRODUCT};
+use std::cmp::Ordering;
+
+/// The manifest and its detached signature. One place, so moving to
+/// tsumind.com (TM7 B9) is one line - but only once that host serves them.
+pub const MANIFEST_URL: &str = "https://tsudev.com/.well-known/tsudev/versions.json";
+pub const SIGNATURE_URL: &str = "https://tsudev.com/.well-known/tsudev/versions.json.sig";
+
+/// Name of the header every call to tsudev.com carries (APP_INTEGRITY 2.1).
+pub const APP_HEADER: &str = "X-Tsu-App";
+
+/// Where this copy gets its updates from (ADR-0003 mục 6).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Channel {
+    /// GitHub Releases: the NSIS/MSI installers, winget (same MSI) and the
+    /// in-app updater, which all update from GitHub.
+    Github,
+    /// `scoop install tsudev/tsucwico`: Scoop updates it, not the app.
+    Scoop,
+}
+
+impl Channel {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Channel::Github => "github",
+            Channel::Scoop => "scoop",
+        }
+    }
+
+    /// Channel of the executable at `path`. Scoop installs (per user or
+    /// `--global`) live under `...\scoop\apps\tsucwico\`; anything else is
+    /// GitHub. Plain string work, so it is testable on any host.
+    pub fn from_exe_path(path: &str) -> Self {
+        let normalised = path.replace('/', "\\").to_ascii_lowercase();
+        if normalised.contains(&format!("\\scoop\\apps\\{PRODUCT}\\")) {
+            Channel::Scoop
+        } else {
+            Channel::Github
+        }
+    }
+}
+
+/// A version this module can compare: a release plus, for test builds, a
+/// pre-release number. A pre-release is OLDER than the release of the same
+/// number (VERSIONING mục 2: `26.11.2501-beta.1` < `26.11.2501`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AppVersion {
+    pub release: Release,
+    /// `None` for a release; `Some(n)` for `-beta.n`, `-rc.n` and the like.
+    pub pre: Option<u32>,
+}
+
+impl AppVersion {
+    /// The version a build carries (`crate::VERSION`): Cargo semver, with an
+    /// optional pre-release suffix. `None` for a self-built copy whose version
+    /// is not in the scheme - the gate then does not apply (ADR-0003 mục 6).
+    pub fn from_semver(semver: &str) -> Option<Self> {
+        let (base, pre) = match semver.trim().split_once('-') {
+            Some((base, pre)) => (base, Some(pre_number(pre)?)),
+            None => (semver.trim(), None),
+        };
+        Some(Self {
+            release: Release::parse_semver(base).ok()?,
+            pre,
+        })
+    }
+
+    /// A manifest `latest`: always an official `YY.M.DDNN` (the server refuses
+    /// anything else), so a suffix means "not for us" and yields `None`.
+    pub fn from_manifest(latest: &str) -> Option<Self> {
+        let latest = latest.trim();
+        if latest.is_empty()
+            || latest.contains('-')
+            || latest.starts_with(|c: char| !c.is_ascii_digit())
+        {
+            return None;
+        }
+        Some(Self {
+            release: Release::parse_name(latest).ok()?,
+            pre: None,
+        })
+    }
+
+    /// `26.11.1901`, `26.11.2501-beta.1`.
+    pub fn display(self) -> String {
+        match self.pre {
+            None => self.release.display(),
+            Some(n) => format!("{}-beta.{n}", self.release.display()),
+        }
+    }
+}
+
+fn pre_number(pre: &str) -> Option<u32> {
+    let digits = pre.rsplit('.').next().unwrap_or(pre);
+    if pre.is_empty() || !pre.is_ascii() {
+        return None;
+    }
+    // `beta` alone counts as the first test build.
+    Some(digits.parse().unwrap_or(0))
+}
+
+impl Ord for AppVersion {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.release
+            .cmp(&other.release)
+            .then_with(|| match (self.pre, other.pre) {
+                (None, None) => Ordering::Equal,
+                (None, Some(_)) => Ordering::Greater,
+                (Some(_), None) => Ordering::Less,
+                (Some(a), Some(b)) => a.cmp(&b),
+            })
+    }
+}
+
+impl PartialOrd for AppVersion {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+/// What made the gate close.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LockSource {
+    /// The signed manifest lists a newer version on our channel.
+    Manifest,
+    /// tsudev.com answered `426 update_required`.
+    Server,
+}
+
+/// Outcome of the gate.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Gate {
+    /// Latest on our channel, or the manifest says nothing about us.
+    Open,
+    /// A newer version exists: lock the app (APP_INTEGRITY I2).
+    Locked {
+        source: LockSource,
+        latest: Option<String>,
+        url: Option<String>,
+    },
+    /// This build's version is not in the scheme (a self-built copy).
+    NotApplicable,
+}
+
+impl Gate {
+    pub fn is_locked(&self) -> bool {
+        matches!(self, Gate::Locked { .. })
+    }
+}
+
+/// Channel firewall: compare only with `latest` of OUR product on OUR channel.
+/// A missing product or channel, or a `latest` that is not a release, is no
+/// reason to lock.
+pub fn decide(manifest: &Manifest, product: &str, channel: Channel, current: &str) -> Gate {
+    let Some(current) = AppVersion::from_semver(current) else {
+        return Gate::NotApplicable;
+    };
+    let Some(entry) = manifest.channel(product, channel.as_str()) else {
+        return Gate::Open;
+    };
+    match entry.latest.as_deref().and_then(AppVersion::from_manifest) {
+        Some(latest) if latest > current => Gate::Locked {
+            source: LockSource::Manifest,
+            latest: Some(latest.display()),
+            url: entry.url.clone(),
+        },
+        _ => Gate::Open,
+    }
+}
+
+/// `X-Tsu-App: tsucwico/<YY.M.DDNN>/<channel>` for this build.
+pub fn app_header_value(current_semver: &str, channel: Channel) -> String {
+    let version = AppVersion::from_semver(current_semver)
+        .map(AppVersion::display)
+        .unwrap_or_else(|| current_semver.trim().to_string());
+    format!("{PRODUCT}/{version}/{}", channel.as_str())
+}
+
+/// URL prefixes "Update now" may open (ADR-0003 mục 9). The web view never
+/// hands a URL to Rust; Rust only opens a manifest/`426` URL that starts
+/// with one of these.
+pub const ALLOWED_UPDATE_URLS: &[&str] = &[
+    "https://github.com/tsumind-org/tsucwico/",
+    // TMNC-EXCEPTION: org renamed 30/11/2026; links signed before that still redirect.
+    "https://github.com/tsudev-org/tsucwico/",
+    "https://tsudev.com/",
+    "https://cwico.tsudev.com/",
+    "https://tsumind.com/",
+    "https://cwico.tsumind.com/",
+];
+
+/// `url` if it is one "Update now" may open, after normalising it.
+pub fn allowed_update_url(url: &str) -> Option<String> {
+    let parsed = url::Url::parse(url.trim()).ok()?;
+    if parsed.scheme() != "https"
+        || !parsed.username().is_empty()
+        || parsed.password().is_some()
+        || parsed.port().is_some()
+    {
+        return None;
+    }
+    let normalised = parsed.as_str();
+    ALLOWED_UPDATE_URLS
+        .iter()
+        .any(|prefix| normalised.starts_with(prefix))
+        .then(|| normalised.to_string())
+}
+
+/// Unix seconds now.
+pub fn now_unix() -> i64 {
+    time::OffsetDateTime::now_utc().unix_timestamp()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::manifest::tests::{body, sign, test_keys, DAY, T0};
+    use super::*;
+
+    fn manifest(products: &str) -> Manifest {
+        let b = body(T0, T0 + DAY, products);
+        verify(&b, &sign(&b), T0 + 1, None, &test_keys()).unwrap()
+    }
+
+    fn cwico(channels: &str) -> Manifest {
+        manifest(&format!(r#"{{"tsucwico":{{"channels":{channels}}}}}"#))
+    }
+
+    const GH: &str = r#"{"github":{"latest":"26.12.0101","url":"https://github.com/tsumind-org/tsucwico/releases/tag/v26.12.0101"}}"#;
+
+    #[test]
+    fn newer_version_on_our_channel_locks() {
+        let gate = decide(&cwico(GH), PRODUCT, Channel::Github, "26.11.1901");
+        assert_eq!(
+            gate,
+            Gate::Locked {
+                source: LockSource::Manifest,
+                latest: Some("26.12.0101".into()),
+                url: Some(
+                    "https://github.com/tsumind-org/tsucwico/releases/tag/v26.12.0101".into()
+                ),
+            }
+        );
+    }
+
+    #[test]
+    fn same_or_older_version_does_not_lock() {
+        let m = cwico(GH);
+        assert_eq!(
+            decide(&m, PRODUCT, Channel::Github, "26.12.101"),
+            Gate::Open
+        );
+        assert_eq!(
+            decide(&m, PRODUCT, Channel::Github, "26.12.102"),
+            Gate::Open
+        );
+        assert_eq!(decide(&m, PRODUCT, Channel::Github, "27.1.101"), Gate::Open);
+    }
+
+    #[test]
+    fn newer_version_on_another_channel_does_not_lock() {
+        let m = cwico(r#"{"scoop":{"latest":"26.12.0101"},"play":{"latest":"27.1.0101"}}"#);
+        assert_eq!(
+            decide(&m, PRODUCT, Channel::Github, "26.11.1901"),
+            Gate::Open
+        );
+        assert!(decide(&m, PRODUCT, Channel::Scoop, "26.11.1901").is_locked());
+    }
+
+    #[test]
+    fn missing_product_or_channel_does_not_lock() {
+        let m = manifest(r#"{"tsudisk":{"channels":{"github":{"latest":"27.1.0101"}}}}"#);
+        assert_eq!(
+            decide(&m, PRODUCT, Channel::Github, "26.11.1901"),
+            Gate::Open
+        );
+        assert_eq!(
+            decide(&manifest("{}"), PRODUCT, Channel::Github, "26.11.1901"),
+            Gate::Open
+        );
+        let m = manifest(r#"{"tsucwico":{}}"#);
+        assert_eq!(
+            decide(&m, PRODUCT, Channel::Github, "26.11.1901"),
+            Gate::Open
+        );
+    }
+
+    #[test]
+    fn unreadable_latest_does_not_lock() {
+        for latest in [
+            "",
+            "latest",
+            "v27.1.0101",
+            "27.1.0101-beta.1",
+            "27.13.0101",
+            "27.1.0100",
+        ] {
+            let m = cwico(&format!(r#"{{"github":{{"latest":"{latest}"}}}}"#));
+            assert_eq!(
+                decide(&m, PRODUCT, Channel::Github, "26.11.1901"),
+                Gate::Open,
+                "{latest}"
+            );
+        }
+        let m = cwico(r#"{"github":{"url":"https://github.com/tsumind-org/tsucwico/"}}"#);
+        assert_eq!(
+            decide(&m, PRODUCT, Channel::Github, "26.11.1901"),
+            Gate::Open
+        );
+    }
+
+    #[test]
+    fn self_built_version_is_not_gated() {
+        for current in ["0.1.0", "1.2", "dev", "", "26.11.1900"] {
+            assert_eq!(
+                decide(&cwico(GH), PRODUCT, Channel::Github, current),
+                Gate::NotApplicable,
+                "{current}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_build_is_older_than_the_release_of_the_same_number() {
+        let m = cwico(r#"{"github":{"latest":"26.11.2501"}}"#);
+        assert!(decide(&m, PRODUCT, Channel::Github, "26.11.2501-beta.1").is_locked());
+        assert!(decide(&m, PRODUCT, Channel::Github, "26.11.2501-rc.3").is_locked());
+        assert_eq!(
+            decide(&m, PRODUCT, Channel::Github, "26.11.2502-beta.1"),
+            Gate::Open
+        );
+        assert_eq!(
+            decide(&m, PRODUCT, Channel::Github, "26.11.2501"),
+            Gate::Open
+        );
+    }
+
+    #[test]
+    fn version_ordering() {
+        let v = |s| AppVersion::from_semver(s).unwrap();
+        assert!(v("26.11.2501-beta.1") < v("26.11.2501-beta.2"));
+        assert!(v("26.11.2501-beta.2") < v("26.11.2501"));
+        assert!(v("26.11.2501") < v("26.11.2502-beta.1"));
+        assert!(v("26.12.301") > v("26.11.3199"));
+        assert_eq!(v("26.12.301").display(), "26.12.0301");
+        assert_eq!(v("26.12.301-beta.2").display(), "26.12.0301-beta.2");
+        assert!(AppVersion::from_semver("26.11.2501-").is_none());
+    }
+
+    #[test]
+    fn production_manifest_of_01_12_2026_gates_by_product_and_channel() {
+        let (b, s) = (
+            include_bytes!("../../../../data/versions/versions-20261201.json").as_slice(),
+            include_bytes!("../../../../data/versions/versions-20261201.json.sig").as_slice(),
+        );
+        let m = verify(b, s, T0 + 1, None, keys::PRODUCTION).unwrap();
+        // tsucwico is not listed yet: never locked.
+        assert_eq!(
+            decide(&m, PRODUCT, Channel::Github, "26.11.1901"),
+            Gate::Open
+        );
+        // tsudisk 26.11.2702 is listed on github and scoop.
+        assert!(decide(&m, "tsudisk", Channel::Github, "26.11.2701").is_locked());
+        assert_eq!(
+            decide(&m, "tsudisk", Channel::Scoop, "26.11.2702"),
+            Gate::Open
+        );
+    }
+
+    #[test]
+    fn channel_from_exe_path() {
+        for (path, channel) in [
+            (
+                r"C:\Users\a\scoop\apps\tsucwico\current\cwico.exe",
+                Channel::Scoop,
+            ),
+            (
+                r"C:\Users\a\scoop\apps\tsucwico\26.11.1901\cwico-app.exe",
+                Channel::Scoop,
+            ),
+            (
+                r"C:\ProgramData\scoop\apps\tsucwico\current\cwico.exe",
+                Channel::Scoop,
+            ),
+            (r"D:\SCOOP\Apps\TsuCwico\current\cwico.exe", Channel::Scoop),
+            (
+                "C:/Users/a/scoop/apps/tsucwico/current/cwico.exe",
+                Channel::Scoop,
+            ),
+            (r"C:\Program Files\Tsu Cwico\cwico-app.exe", Channel::Github),
+            (
+                r"C:\Users\a\AppData\Local\Tsu Cwico\cwico-app.exe",
+                Channel::Github,
+            ),
+            (
+                r"C:\Users\a\scoop\apps\tsucwico-other\current\cwico.exe",
+                Channel::Github,
+            ),
+            (
+                r"C:\Users\a\scoop\apps\tsufiles\current\x.exe",
+                Channel::Github,
+            ),
+            ("", Channel::Github),
+        ] {
+            assert_eq!(Channel::from_exe_path(path), channel, "{path}");
+        }
+    }
+
+    #[test]
+    fn app_header() {
+        assert_eq!(APP_HEADER, "X-Tsu-App");
+        assert_eq!(
+            app_header_value("26.11.1901", Channel::Github),
+            "tsucwico/26.11.1901/github"
+        );
+        assert_eq!(
+            app_header_value("26.12.301", Channel::Scoop),
+            "tsucwico/26.12.0301/scoop"
+        );
+        assert_eq!(
+            app_header_value("0.1.0", Channel::Github),
+            "tsucwico/0.1.0/github"
+        );
+        let current = app_header_value(crate::VERSION, Channel::Github);
+        assert!(current.starts_with("tsucwico/") && current.ends_with("/github"));
+    }
+
+    #[test]
+    fn update_urls() {
+        for ok in [
+            "https://github.com/tsumind-org/tsucwico/releases/tag/v26.12.0101",
+            "https://github.com/tsudev-org/tsucwico/releases/latest",
+            "https://tsudev.com/tai-ve",
+            "https://cwico.tsumind.com/tai-ve/",
+            "https://GITHUB.com/tsumind-org/tsucwico/releases",
+        ] {
+            assert!(allowed_update_url(ok).is_some(), "{ok}");
+        }
+        for bad in [
+            "http://github.com/tsumind-org/tsucwico/",
+            "https://github.com/tsumind-org/tsucwico-evil/",
+            "https://github.com/evil/tsucwico/",
+            "https://github.com.evil.com/tsumind-org/tsucwico/",
+            "https://tsudev.com.evil.com/",
+            "https://evil.com/?https://tsudev.com/",
+            "https://user@tsudev.com/",
+            "https://tsudev.com:8443/",
+            "file:///C:/Windows/System32/cmd.exe",
+            "javascript:alert(1)",
+            "ms-windows-store://pdp/?productid=x",
+            "",
+        ] {
+            assert!(allowed_update_url(bad).is_none(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn urls_are_fixed_https_on_tsudev() {
+        assert!(MANIFEST_URL.starts_with("https://tsudev.com/"));
+        assert_eq!(SIGNATURE_URL, format!("{MANIFEST_URL}.sig"));
+    }
+}

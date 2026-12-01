@@ -300,7 +300,7 @@ everywhere.
 cargo test
 ```
 
-**177 tests.** The ones that matter most:
+**220 tests.** The ones that matter most:
 
 * `selecting_everything_still_cannot_remove_a_critical_component` - ticks every
   row, confirms every prompt, presses go, and asserts Defender and RPC survive.
@@ -314,6 +314,9 @@ cargo test
 * `every_scanned_item_carries_the_collections_the_ui_requires` - pins the JSON
   the engine hands the UI to `ui/src/types.ts`; the first real scan found the
   gap the fixtures hid.
+* `production_manifests_verify_with_the_pinned_key` - the version manifest
+  tsudev.com really served (27/11 and 01/12/2026), byte for byte, against the
+  key pinned in the build; one changed byte must fail.
 
 ---
 

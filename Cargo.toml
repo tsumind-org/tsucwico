@@ -54,12 +54,18 @@ getrandom   = "0.3"
 # pure Rust, verify only.
 p256        = { version = "0.14", default-features = false, features = ["ecdsa", "std"] }
 base64      = "0.22"
+# Ed25519 check of the signed version manifest (ADR-0003 mục 2). Already in the
+# tree through rustls (updater, sign-in); only the verify API is used.
+ring        = "0.17"
 sha2        = "0.11"
 url         = "2"
 
 [profile.release]
+# ADR-0003 mục 12 (APP_INTEGRITY 5.2, OPEN): smallest, stripped, no debug info,
+# no unwinding tables. No obfuscation and no packer (5.3).
 opt-level     = "z"
-lto           = true
+lto           = "fat"
 codegen-units = 1
 panic         = "abort"
-strip         = true
+strip         = "symbols"
+debug         = false
