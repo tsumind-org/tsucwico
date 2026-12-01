@@ -58,14 +58,20 @@ KHÔNG phát hành bản nào giữa INT1-2 và INT1-3 (khoá do bản kê/`426`
 
 ## Phase INT1-3 - Giao diện: modal khoá, modal không chính thức, kiểm định kỳ
 
-- [ ] `UpdateGate` nguyên văn 2.2 vi/en, đúng hai nút, `role="dialog"` + `aria-modal` + bẫy focus + chặn Esc; bỏ nút
+- [x] `UpdateGate` nguyên văn 2.2 vi/en, đúng hai nút, `role="dialog"` + `aria-modal` + bẫy focus + chặn Esc; bỏ nút
   ngôn ngữ trong cổng
-- [ ] `UnofficialNotice` nguyên văn 2.3 (Tải bản chính thức + Xuất dữ liệu)
-- [ ] Kiểm lại mỗi 6 giờ + khi cửa sổ kích hoạt lại sau ≥ 30 phút; chờ RunPanel xong mới hiện
-- [ ] Nút Xuất dữ liệu ở Giới thiệu/Cài đặt; `?preview=lock|unofficial` cho ảnh chụp
-- [ ] Test UI (nguyên văn, hai nút) + axe-core Sáng/Tối vi/en 0 lỗi
+- [x] `UnofficialNotice` nguyên văn 2.3 (Tải bản chính thức + Xuất dữ liệu)
+- [x] Kiểm lại mỗi 6 giờ + khi cửa sổ kích hoạt lại sau ≥ 30 phút; chờ RunPanel xong mới hiện
+- [x] Nút Xuất dữ liệu ở Giới thiệu/Cài đặt; `?preview=lock|unofficial` cho ảnh chụp
+- [x] Test UI (nguyên văn, hai nút) + axe-core Sáng/Tối vi/en 0 lỗi
 
 Nghiệm thu: `npm run build`, `npm test`, axe 0 lỗi; PR gộp.
+
+Kết quả 01/12/2026: `ui/src/gate.ts` (nguyên văn + lịch kiểm, 10 test `ui/test/gate.test.mjs`), `GateScreen` dùng chung
+(toàn màn, `role="dialog"` + `aria-modal`, bẫy focus, nuốt Esc, logo không là liên kết ⇒ toàn trang đúng 2 điều khiển),
+lệnh Rust `open_download_page` (URL cố định `DOWNLOAD_URL`), lỗi `update_required`/`untrusted_client` của lệnh tài khoản
+⇒ kiểm lại ngay. `website/scripts/check-app-gate.mjs` (CI job Front end): 8 lượt lock/unofficial × Sáng/Tối × vi/en đạt,
+axe 0 lỗi. Bỏ `releaseNotes.ts` + ghi chú phát hành trong cổng (nội dung cổng chỉ nguyên văn 2.2).
 
 ## Phase INT1-4 - CLI + tài liệu
 

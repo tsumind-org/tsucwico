@@ -400,6 +400,16 @@ fn open_product_site(app: AppHandle) -> ApiResult<()> {
         .map_err(|e| ApiError::other(format!("could not open the browser: {e}")))
 }
 
+/// "Tải bản chính thức" (APP_INTEGRITY 2.3): the product's download page.
+/// Fixed URL for the same reason as `open_product_site`.
+#[tauri::command]
+fn open_download_page(app: AppHandle) -> ApiResult<()> {
+    use tauri_plugin_opener::OpenerExt;
+    app.opener()
+        .open_url(cwico_core::DOWNLOAD_URL, None::<&str>)
+        .map_err(|e| ApiError::other(format!("could not open the browser: {e}")))
+}
+
 /// Open tsudev.com (the "made by" block and About's website button).
 /// Fixed URL for the same reason as `open_product_site`.
 #[tauri::command]
@@ -608,6 +618,7 @@ pub fn run() {
             open_update,
             export_data,
             open_product_site,
+            open_download_page,
             open_maker_site,
             open_donate_page,
             open_pro_page,

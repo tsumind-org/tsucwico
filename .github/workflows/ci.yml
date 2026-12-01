@@ -83,14 +83,23 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: ui/package-lock.json
+          cache-dependency-path: |
+            ui/package-lock.json
+            website/package-lock.json
       - run: npm --prefix ui ci
       - name: Type-check
         run: npm --prefix ui run typecheck
-      - name: Test mặc định ngôn ngữ/giao diện (PRODUCT_POLICY 1.4)
+      - name: Test mặc định ngôn ngữ/giao diện (PRODUCT_POLICY 1.4) + cổng phiên bản (APP_INTEGRITY 2.2/2.3)
         run: npm --prefix ui test
       - name: Build
         run: npm --prefix ui run build
+      - name: Cài Playwright + axe-core (từ website/package-lock.json) và Chromium
+        run: |
+          cd website
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Cổng phiên bản trên bản dựng (nguyên văn, đúng 2 nút, bẫy focus, axe Sáng/Tối vi/en)
+        run: npm --prefix website run check:app-gate
 
   windows:
     name: Windows build

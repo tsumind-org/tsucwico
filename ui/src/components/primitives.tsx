@@ -53,7 +53,9 @@ export function Button({
   title,
   className = "",
   type = "button",
+  ref,
 }: {
+  ref?: React.Ref<HTMLButtonElement>;
   children: ReactNode;
   onClick?: () => void;
   variant?: ButtonVariant;
@@ -90,6 +92,7 @@ export function Button({
 
   return (
     <button
+      ref={ref}
       type={type}
       onClick={onClick}
       disabled={disabled}

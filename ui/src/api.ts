@@ -32,6 +32,7 @@ import type {
   UpdateStatus,
 } from "./types";
 import * as fixtures from "./fixtures";
+import { GATE_ERROR_CODES } from "./gate";
 
 const PROGRESS_EVENT = "cwico://progress";
 const UPDATE_PROGRESS_EVENT = "cwico://update-progress";
@@ -58,11 +59,22 @@ function toCwicoError(error: unknown): CwicoError {
   return new CwicoError("other", String(error));
 }
 
+/**
+ * Fired when a call came back `update_required` (server `426`) or
+ * `untrusted_client` (`403`): the app re-runs the version gate at once
+ * instead of waiting for the next 6-hour check (ADR-0003 mục 7).
+ */
+export const GATE_SIGNAL_EVENT = "cwico:gate-signal";
+
 async function call<T>(command: string, args?: Record<string, unknown>): Promise<T> {
   try {
     return await invoke<T>(command, args);
   } catch (error) {
-    throw toCwicoError(error);
+    const failure = toCwicoError(error);
+    if (GATE_ERROR_CODES.includes(failure.code)) {
+      window.dispatchEvent(new Event(GATE_SIGNAL_EVENT));
+    }
+    throw failure;
   }
 }
 
@@ -123,6 +135,17 @@ export async function openProductSite(): Promise<void> {
     return;
   }
   return call<void>("open_product_site");
+}
+
+export const DOWNLOAD_URL = "https://cwico.tsudev.com/tai-ve/";
+
+/** "Tải bản chính thức" (APP_INTEGRITY 2.3). Fixed URL, held by Rust. */
+export async function openDownloadPage(): Promise<void> {
+  if (!isDesktop()) {
+    window.open(DOWNLOAD_URL, "_blank", "noopener,noreferrer");
+    return;
+  }
+  return call<void>("open_download_page");
 }
 
 export async function openMakerSite(): Promise<void> {

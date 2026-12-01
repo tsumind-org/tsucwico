@@ -1,0 +1,102 @@
+// Cổng phiên bản (APP_INTEGRITY 2.2/2.3, ADR-0003 mục 8-9): nguyên văn vi/en, đúng hai nút, kiểm lại 6 giờ / 30 phút,
+// không cắt ngang RunPanel. Chạy: npm --prefix ui test.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  GATE_ERROR_CODES,
+  RECHECK_INTERVAL_MS,
+  RESUME_AFTER_MS,
+  dueOnResume,
+  gateKind,
+  gateToShow,
+  lockText,
+  newerVersion,
+  shouldApplyRecheck,
+  unofficialText,
+} from "../src/gate.ts";
+
+const base = { checked: true, currentRelease: "26.11.1901", currentVersion: "26.11.1901", channel: "github" };
+const current = { ...base, available: false, unofficial: false };
+const locked = { ...base, available: true, unofficial: false, lockSource: "manifest", latest: "26.12.0101" };
+const unofficial = { ...base, available: false, unofficial: true };
+
+test("modal khoá nguyên văn 2.2 (vi)", () => {
+  assert.deepEqual(lockText("vi", "26.12.0101", "26.11.1901"), {
+    title: "Cần cập nhật ứng dụng",
+    body: "Đã có phiên bản 26.12.0101. Để bảo vệ an toàn cho bạn và hệ thống, phiên bản 26.11.1901 không còn được sử dụng. Vui lòng cập nhật lên phiên bản mới nhất.",
+    primary: "Cập nhật ngay",
+    secondary: "Xuất dữ liệu",
+  });
+});
+
+test("modal khoá nguyên văn 2.2 (en)", () => {
+  assert.deepEqual(lockText("en", "26.12.0101", "26.11.1901"), {
+    title: "Update required",
+    body: "Version 26.12.0101 is available. To keep you and the system safe, version 26.11.1901 can no longer be used. Please update to the latest version.",
+    primary: "Update now",
+    secondary: "Export data",
+  });
+});
+
+test("modal không chính thức nguyên văn 2.3 (vi/en)", () => {
+  assert.deepEqual(unofficialText("vi"), {
+    title: "Phiên bản không chính thức",
+    body: "Ứng dụng này đã bị sửa đổi hoặc không được tải từ nguồn chính thức nên không thể kết nối với hệ thống TsuDEV. Hãy tải bản chính thức tại tsudev.com.",
+    primary: "Tải bản chính thức",
+    secondary: "Xuất dữ liệu",
+  });
+  assert.deepEqual(unofficialText("en"), {
+    title: "Unofficial version",
+    body: "This app has been modified or was not downloaded from an official source, so it cannot connect to TsuDEV. Please download the official version from tsudev.com.",
+    primary: "Download official version",
+    secondary: "Export data",
+  });
+});
+
+test("đúng hai nút: văn bản cổng chỉ có nút chính + nút phụ", () => {
+  for (const text of [lockText("vi", "a", "b"), lockText("en", "a", "b"), unofficialText("vi"), unofficialText("en")]) {
+    assert.deepEqual(Object.keys(text).sort(), ["body", "primary", "secondary", "title"]);
+  }
+});
+
+test("loại cổng: bản mới thắng không chính thức; chưa kiểm xong thì không cổng", () => {
+  assert.equal(gateKind(null), null);
+  assert.equal(gateKind(current), null);
+  assert.equal(gateKind(locked), "lock");
+  assert.equal(gateKind(unofficial), "unofficial");
+  assert.equal(gateKind({ ...locked, unofficial: true }), "lock");
+});
+
+test("{mới} lấy từ nguồn nào báo cũng được", () => {
+  assert.equal(newerVersion(locked), "26.12.0101");
+  assert.equal(newerVersion({ ...current, newRelease: "26.12.0102" }), "26.12.0102");
+  assert.equal(newerVersion({ ...current, newVersion: "26.12.0103" }), "26.12.0103");
+});
+
+test("kiểm lại giữa phiên chỉ giữ kết quả đóng cổng (lỗi mạng không hiện thông báo giữa chừng)", () => {
+  assert.equal(shouldApplyRecheck(locked), true);
+  assert.equal(shouldApplyRecheck(unofficial), true);
+  assert.equal(shouldApplyRecheck(current), false);
+  assert.equal(shouldApplyRecheck({ ...current, checked: false, checkError: "timeout" }), false);
+});
+
+test("đang chạy kế hoạch gỡ (RunPanel) ⇒ chờ chạy xong mới hiện cổng", () => {
+  assert.equal(gateToShow(current, locked, true), null);
+  assert.equal(gateToShow(current, locked, false), locked);
+  assert.equal(gateToShow(current, null, false), null);
+  // Cổng lúc mở app (trước khi hiện app) không phải chờ.
+  assert.equal(gateToShow(locked, null, true), locked);
+});
+
+test("lịch kiểm: mỗi 6 giờ, quay lại sau ≥ 30 phút", () => {
+  assert.equal(RECHECK_INTERVAL_MS, 6 * 3600 * 1000);
+  assert.equal(RESUME_AFTER_MS, 30 * 60 * 1000);
+  const t0 = 1_000_000;
+  assert.equal(dueOnResume(null, t0), false);
+  assert.equal(dueOnResume(t0, t0 + RESUME_AFTER_MS - 1), false);
+  assert.equal(dueOnResume(t0, t0 + RESUME_AFTER_MS), true);
+});
+
+test("mã lỗi 426/403 từ máy chủ kích hoạt kiểm lại", () => {
+  assert.deepEqual([...GATE_ERROR_CODES].sort(), ["untrusted_client", "update_required"]);
+});

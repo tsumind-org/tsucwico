@@ -1,8 +1,8 @@
 # STATE.md - Trạng thái project
 
-> **Phiên kế tiếp:** (0) **INT1 Phase INT1-3** (giao diện: `UpdateGate` 2 nút, `UnofficialNotice`, kiểm 6 giờ/30 phút) -
-> `docs/PLAN.md` + ADR-0003; INT1-2 ✅ 01/12 (app tải bản kê, `426`/`403`, `open_update`, `export_data`). ⚠ KHÔNG phát hành
-> trước INT1-3. Phiếu 01/12: ACC1R/DL1/TMD1 ✅; MỞ: TM7 (Phase TM7-A), MH1+XK2 (👤 cài `age`).
+> **Phiên kế tiếp:** (0) **INT1 Phase INT1-4** (CLI đọc bản đệm + dấu `426`, tài liệu) - `docs/PLAN.md` + ADR-0003;
+> INT1-3 ✅ 01/12 (`UpdateGate`/`UnofficialNotice` nguyên văn, đúng 2 nút, kiểm 6 giờ/30 phút, `check-app-gate.mjs` 8/8 axe 0).
+> ⚠ KHÔNG phát hành trước INT1-5. Phiếu 01/12: ACC1R/DL1/TMD1 ✅; MỞ: TM7 (Phase TM7-A), MH1+XK2 (👤 cài `age`).
 > (1) **REL-TSU-1** vẫn chờ 👤 (Sandbox chưa có `ketqua/`, VT 26.11.1901 NSIS 3/51). (2) Phiếu MỞ:
 > **INT1** (Opus), **UI2** (còn Lighthouse/INP, phần B), **QR1**, SEC2-d (E8 SignPath - 👤). (3) 👤: co VHDX (phiếu DD1
 > mục 3). Deploy: `scripts/deploy-website.sh` (`--kiem` trước) - token `~/.config/tsumind/cloudflare.env`; 👤 nên tạo `tsucwico-cloudflare.env` riêng.
@@ -21,7 +21,9 @@
   **INT1-0 ✅** 27/11: ADR-0003 (chủ dự án chốt: mọi người dùng, cả `latest.json` lẫn bản kê) + `docs/PLAN.md`.
   **INT1-1 ✅** 01/12: lõi `cwico_core::integrity` (`ring` Ed25519, khoá ghim, đệm, dấu `426`, kênh, `X-Tsu-App`), 43 test.
   **INT1-2 ✅** 01/12: app `integrity.rs` + `account.rs` (`426`/`403`), `open_update`, `export_data` + `cwico_core::export`.
-  **Bước tiếp: Phase INT1-3** (giao diện) - xem `docs/PLAN.md`.
+  **INT1-3 ✅** 01/12: `UpdateGate` + `UnofficialNotice` (khung `GateScreen`), `gate.ts` + 10 test, `open_download_page`,
+  Xuất dữ liệu ở Giới thiệu, `?preview=lock|unofficial`, CI `check:app-gate` (8 lượt, axe 0).
+  **Bước tiếp: Phase INT1-4** (CLI + tài liệu) - xem `docs/PLAN.md`.
 - [ ] **SEC2** Trang `/security` + `security.txt`: **mã ✅** 26/11 (#119 gộp `1c4c558`, `docs/security/trust.json`); còn deploy +
   E8 SignPath (nộp đơn - 👤) - phiếu `20261125-SEC2`. **Deploy ✅** 27/11 Worker `b64df5cd`: `/security/` có
   nội dung thật, security.txt mailto + Policy.

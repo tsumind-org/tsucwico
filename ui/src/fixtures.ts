@@ -617,6 +617,9 @@ export function onUpdateProgress(handler: (p: UpdateProgress) => void) {
  * screens get designed and screenshotted without waiting for a real release.
  * `?preview=demo,update` shows the real upgrade path instead: the previous
  * release (26.11.1002) offered the version being built, with its CHANGELOG notes.
+ * `?preview=lock` is the gate closed by the signed version manifest (no
+ * package to install: "Update now" opens the download page), and
+ * `?preview=unofficial` the server's `403 untrusted_client` screen.
  */
 export async function checkForUpdate(): Promise<UpdateStatus> {
   await sleep(500);
@@ -630,11 +633,26 @@ export async function checkForUpdate(): Promise<UpdateStatus> {
     unofficial: false,
   };
 
+  if (modes.includes("lock")) {
+    return {
+      ...base,
+      available: true,
+      checked: true,
+      lockSource: "manifest",
+      latest: "26.12.0101",
+      url: "https://github.com/tsumind-org/tsucwico/releases/tag/v26.12.0101",
+    };
+  }
+  if (modes.includes("unofficial")) {
+    return { ...base, available: false, checked: true, unofficial: true };
+  }
   if (modes.includes("update") && isDemo()) {
     return {
       ...base,
       available: true,
       checked: true,
+      lockSource: "github",
+      latest: pkg.version,
       newRelease: pkg.version,
       newVersion: pkg.version,
       publishedAt: "2026-11-19T13:16:00Z",
@@ -646,6 +664,8 @@ export async function checkForUpdate(): Promise<UpdateStatus> {
       ...base,
       available: true,
       checked: true,
+      lockSource: "github",
+      latest: "26.8.2501",
       newRelease: "26.8.2501",
       newVersion: "26.8.2501",
       publishedAt: "2026-08-25T09:14:00Z",
