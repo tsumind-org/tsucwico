@@ -20,4 +20,16 @@ bundle ID macOS, tên thư mục `%AppData%` tự đặt) làm đổi thư mục
 
 ## 3. Kết quả (agent repo điền)
 
--
+- 01/12/2026 (phiên tsucwico-5a) - định danh quyết định nơi lưu (so bản phát hành cuối 26.11.1901):
+
+  | Định danh | Giá trị | Giữ cái gì |
+  | --- | --- | --- |
+  | Tauri `identifier` | `com.tsudev.cwico` | `%LOCALAPPDATA%\com.tsudev.cwico\` (`account.json`) + hồ sơ WebView2 (localStorage giao diện, ngôn ngữ, `tsudev.pagesize.*`); khoá cài đặt NSIS |
+  | `KEYRING_SERVICE` (`app/src-tauri/src/account.rs:34`) | `com.tsudev.cwico` | refresh token trong Credential Manager |
+  | Thư mục tự đặt (`app/src-tauri/src/lib.rs:96`, `crates/cwico-cli/src/main.rs:303`) | `%LOCALAPPDATA%\tsudev-cwico\` | `backups\` (`.reg`, khôi phục, nhật ký giao dịch) + `versions\` (INT1) |
+  | MSI `upgradeCode` | ghim | không phụ thuộc identifier (ADR-0001) |
+
+- **Quyết định: GIỮ cả ba** (`TMNC-EXCEPTION`): đổi `identifier` mất cùng lúc WebView2, `account.json`, token Credential Manager và có
+  thể sinh mục thứ hai trong Add/Remove Programs; CI không bắt được. Đổi chỉ trong Phase `TM7-B8` của `docs/PLAN.md` (chép lần
+  chạy đầu + test nâng cấp thật từ 26.11.1901 trên Windows Sandbox), không gộp vào PR đổi chữ thương hiệu.
+- **Trạng thái**: ĐÓNG phần rà soát; việc đổi (nếu có) theo dõi ở PLAN `TM7-B8`.

@@ -16,9 +16,9 @@ before their first merge.
 
 | Role | Who | What they may do |
 |---|---|---|
-| **Author** | [@tsudev-tsudev](https://github.com/tsudev-tsudev) (Dev Tsu) | Commit directly to `main` |
-| **Reviewer** | [@tsudev-tsudev](https://github.com/tsudev-tsudev) (Dev Tsu) | Approve contributions from outside the team |
-| **Approver** | [@tsudev-tsudev](https://github.com/tsudev-tsudev) (Dev Tsu) | Authorise a release build to be signed |
+| **Author** | [@tsumind-tsudev](https://github.com/tsumind-tsudev) (Tsu) | Commit directly to `main` |
+| **Reviewer** | [@tsumind-tsudev](https://github.com/tsumind-tsudev) (Tsu) | Approve contributions from outside the team |
+| **Approver** | [@tsumind-tsudev](https://github.com/tsumind-tsudev) (Tsu) | Authorise a release build to be signed |
 
 All accounts with write access to the repository, and to any signing service,
 have multi-factor authentication enabled.

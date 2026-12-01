@@ -27,4 +27,10 @@
 
 ## 4. Kết quả (agent repo điền)
 
--
+- 01/12/2026 (phiên tsucwico-5a), chỉ siêu dữ liệu: `~/.tsudev-cwico/` 700, mọi tệp 600, ổ Linux. `updater.key.password` đúng
+  `KEY=VALUE` (`TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, dài 43). `noleak-inspect` báo RAW_TOKEN cho `updater.key` (định dạng khoá
+  cố định của `tauri signer`/minisign - không chuyển `KEY=VALUE` được), `updater.key.pub` (khoá công khai, đã nhúng app) và
+  `README.md` (ghi chú) ⇒ HARD STOP 4(a): đã DỪNG, báo chủ dự án, không đọc/đổi.
+- Bản phát hành ký ở CI (GitHub Secrets) ⇒ bản trên máy chỉ là dự phòng. **Chờ 👤**: `sudo apt install age minisign`; rồi
+  phiên sau `age -p` mã hoá `updater.key` (CÙNG khoá, ký thử + kiểm bằng `.pub` trước khi `shred -u`), chuyển tệp mật khẩu
+  sang `~/.config/tsumind/tsucwico-khoa-updater.env` (600). Không xoay khoá (XK2).

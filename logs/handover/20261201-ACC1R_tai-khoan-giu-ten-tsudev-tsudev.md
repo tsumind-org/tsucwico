@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261201-ACC1R
 - **Từ**: phiên điều phối `tsumind-standards` (projects-40) - **Đến**: phiên repo `tsucwico`
 - **Thời điểm**: 01/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: XONG 01/12/2026 (phiên tsucwico-5a): Author/Reviewer/Approver ⇒ `@tsumind-tsudev`; Remote ⇒ `tsumind-org/tsucwico`; manifest winget 26.8.1901 giữ (lịch sử)
 - **Nguồn**: bộ quy ước `v10.8.0` - `TSUMIND_MIGRATION.md` mục 0.6.2 (D-19), `GIT_WORKFLOW.md` mục 7; phiếu gốc ACC1 ở repo standards
 
 ## 1. Bối cảnh (đo 30/11-01/12/2026)
@@ -19,10 +19,10 @@
 - Đo lại: `~/projects/tsudev-standards/tsudev-standards/scripts/b11/gh-url-audit.sh --owner tsudev-tsudev --chi-tiet`.
 
 ## 2. Việc của repo này
-- [ ] `docs/CODE-SIGNING-POLICY.md` dòng 19-21: Author/Reviewer/Approver ghi `@tsudev-tsudev` = tài khoản giữ tên, SAI người.
+- [x] `docs/CODE-SIGNING-POLICY.md` dòng 19-21: Author/Reviewer/Approver ghi `@tsudev-tsudev` = tài khoản giữ tên, SAI người.
       Đổi sang `@tsumind-tsudev` (người thật) hoặc team `@tsumind-org/chu-so-huu`.
-- [ ] `docs/sessions/STATE.md` dòng 8: Remote còn `tsudev-tsudev/tsudev-cwico` - đổi sang `tsumind-org/tsucwico` (dòng 143 và session cũ là lịch sử, giữ).
-- [ ] `packaging/winget/manifests/t/tsudev/cwico/26.8.1901/` là manifest đã nộp (lịch sử) - giữ; bản winget mới chỉ dùng URL org.
+- [x] `docs/sessions/STATE.md` dòng 8: Remote còn `tsudev-tsudev/tsudev-cwico` - đổi sang `tsumind-org/tsucwico` (dòng 143 và session cũ là lịch sử, giữ).
+- [x] `packaging/winget/manifests/t/tsudev/cwico/26.8.1901/` là manifest đã nộp (lịch sử) - giữ; bản winget mới chỉ dùng URL org.
 
 ## 3. Ràng buộc
 

@@ -38,4 +38,5 @@ force-push nhánh mặc định; tắt/sửa check hay test cho xanh giả.
 
 ## 4. Kết quả (phiên repo điền)
 
--
+- 01/12/2026 phiên tsucwico-5a: áp dụng - #133 tự merge sau khi sửa nguyên nhân thật check đỏ (`ring` cần MinGW ở bước kiểm
+  chéo). Không có PR của tài khoản ngoài máy (0 PR mở trước phiên).
