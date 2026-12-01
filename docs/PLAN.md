@@ -16,16 +16,21 @@ Nghiệm thu: ADR + PLAN gộp vào `main`, `check-standards.sh` đạt.
 
 ## Phase INT1-1 - Lõi `cwico_core::integrity` (thuần Rust, test được trên Linux)
 
-- [ ] Phụ thuộc `ring` (đã có trong `Cargo.lock`) cho `cwico-core`; bảng khoá ghim `tsu-versions-2026` + test đối chiếu
+- [x] Phụ thuộc `ring` (đã có trong `Cargo.lock`) cho `cwico-core`; bảng khoá ghim `tsu-versions-2026` + test đối chiếu
   JWKS mẫu `data/versions/jwks.json`
-- [ ] Kiểm `.sig` + bản kê theo ADR-0003 mục 4 (thứ tự, trần kích thước), parse sau khi chữ ký đạt
-- [ ] Quyết định khoá: kênh của mình, so `Release::parse_name`, sản phẩm/kênh vắng, phiên bản tự dựng
-- [ ] Chọn kênh từ đường dẫn tệp chạy (`scoop`/`github`), header `X-Tsu-App`
-- [ ] Dấu `426` (`server-lock.json`: phiên bản, hết hạn 24 giờ) - đọc/ghi thuần, không mạng
-- [ ] Test mục 6 APP_INTEGRITY: chữ ký sai, `kid` lạ, `alg` khác, hết hạn, cửa sổ > 7 ngày, `issued_at` cũ hơn đệm,
+- [x] Kiểm `.sig` + bản kê theo ADR-0003 mục 4 (thứ tự, trần kích thước), parse sau khi chữ ký đạt
+- [x] Quyết định khoá: kênh của mình, so `Release::parse_name`, sản phẩm/kênh vắng, phiên bản tự dựng
+- [x] Chọn kênh từ đường dẫn tệp chạy (`scoop`/`github`), header `X-Tsu-App`
+- [x] Dấu `426` (`server-lock.json`: phiên bản, hết hạn 24 giờ) - đọc/ghi thuần, không mạng
+- [x] Test mục 6 APP_INTEGRITY: chữ ký sai, `kid` lạ, `alg` khác, hết hạn, cửa sổ > 7 ngày, `issued_at` cũ hơn đệm,
   có bản mới ⇒ khoá, kênh khác mới hơn ⇒ không, sản phẩm vắng ⇒ không, bản thử < bản chính, quá kích thước; khoá thử
   sinh từ seed cố định CHỈ trong test; vector vàng = bản kê production thật tải ngày 27/11/2026
-- [ ] Gia cố `[profile.release]` (ADR-0003 mục 12)
+- [x] Gia cố `[profile.release]` (ADR-0003 mục 12)
+
+Kết quả 01/12/2026: `crates/cwico-core/src/integrity/` (`keys`, `manifest`, `store`, `mod`), 43 test; vector vàng
+`data/versions/versions-20261127.json` (bản tsudisk ghim) + `versions-20261201.json` (có mục `tsudisk`). Thêm so với kế hoạch:
+đệm bản kê `store::Store` (một tệp `versions.cache`, đổi tên nguyên tử - app và CLI cùng dùng) và `allowed_update_url`
+(danh sách host cho nút Cập nhật ngay, gồm `tsumind-org` + `tsudev-org` TMNC-EXCEPTION) - INT1-2/INT1-4 chỉ còn gọi.
 
 Nghiệm thu: `cargo test -p cwico-core`, `cargo clippy --all-targets -- -D warnings`, `cargo fmt --check` đạt; PR gộp.
 

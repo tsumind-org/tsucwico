@@ -1,7 +1,7 @@
 # STATE.md - Trạng thái project
 
-> **Phiên kế tiếp:** (0) **INT1 Phase INT1-1** (lõi `cwico_core::integrity`) - `docs/PLAN.md` + ADR-0003; mật mã ⇒
-> Plan Mode (Opus) trước khi viết mã. Environment `versions` + secret `TSU_VERSIONS_TOKEN` ✅ 27/11 (👤).
+> **Phiên kế tiếp:** (0) **INT1 Phase INT1-2** (app: tải bản kê, `X-Tsu-App`, `426`/`403`, Xuất dữ liệu) - `docs/PLAN.md` +
+> ADR-0003; lõi INT1-1 ✅ 01/12 (`cwico_core::integrity`). Phiếu MỞ mới 01/12: TM7, TMD1, ACC1R, DL1, MH1, XK2, AM1.
 > (1) **REL-TSU-1** vẫn chờ 👤 (Sandbox chưa có `ketqua/`, VT 26.11.1901 NSIS 3/51). (2) Phiếu MỞ:
 > **INT1** (Opus), **UI2** (còn Lighthouse/INP, phần B), **QR1**, SEC2-d (E8 SignPath - 👤). (3) 👤: co VHDX (phiếu DD1
 > mục 3). Deploy: OAuth wrangler do 👤 đăng nhập 27/11; `~/.config/tsudev/cloudflare.env` vẫn là token đã thu hồi.
@@ -18,7 +18,8 @@
   `https://tsudev.com/.well-known/tsudev/versions.json` + `.sig` Ed25519, modal khoá toàn màn (Cập nhật + Xuất dữ liệu),
   gửi `X-Tsu-App`, xử lý `426`. Cần Opus (mật mã). Bản kê + JWKS đã chạy production (27/11, chưa có mục `tsucwico`).
   **INT1-0 ✅** 27/11: ADR-0003 (chủ dự án chốt: mọi người dùng, cả `latest.json` lẫn bản kê) + `docs/PLAN.md`.
-  **Bước tiếp: Phase INT1-1** (lõi `cwico_core::integrity`, `ring`, test mục 6) - xem `docs/PLAN.md`.
+  **INT1-1 ✅** 01/12: lõi `cwico_core::integrity` (`ring` Ed25519, khoá ghim, đệm, dấu `426`, kênh, `X-Tsu-App`), 43 test.
+  **Bước tiếp: Phase INT1-2** (app Tauri) - xem `docs/PLAN.md`.
 - [ ] **SEC2** Trang `/security` + `security.txt`: **mã ✅** 26/11 (#119 gộp `1c4c558`, `docs/security/trust.json`); còn deploy +
   E8 SignPath (nộp đơn - 👤) - phiếu `20261125-SEC2`. **Deploy ✅** 27/11 Worker `b64df5cd`: `/security/` có
   nội dung thật, security.txt mailto + Policy.
@@ -62,6 +63,9 @@
 | --- | --- | --- |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 01/12/2026 - Phiên tsucwico-5a: **INT1-1** lõi `cwico_core::integrity` - kiểm `.sig` theo ADR-0003 mục 4, vector vàng
+  production 27/11 + 01/12, đệm/dấu `426`, chốt chặn theo kênh, `[profile.release]` gia cố; README 220 test.
 
 - 27/11/2026 - **STD90** #126 + **LOGIN1** #127 gộp, CI xanh (README số test 177). **LOGIN1**: discovery OIDC, `iss` callback, nút Mở trang tài khoản / Xoá tài khoản / Vì sao nên đăng
   nhập?, nhãn "Đăng nhập trên trình duyệt", dòng "Phiên đã hết hạn", huy hiệu trạng thái tài khoản + Khiếu nại.
