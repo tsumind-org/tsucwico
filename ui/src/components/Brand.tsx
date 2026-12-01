@@ -27,6 +27,9 @@ interface BrandProps {
   /** Shown next to the name from `sm` screens up. */
   tagline?: string;
   className?: string;
+  /** `false`: the logo only, not a link - the version gate allows exactly two
+   *  controls (APP_INTEGRITY 2.2). */
+  linked?: boolean;
 }
 
 function Mark({
@@ -38,12 +41,23 @@ function Mark({
   size = "md",
   tagline,
   className = "",
+  linked = true,
 }: BrandProps & { href: string; label: string; logo: string; name: string; onOpen: () => Promise<void> }) {
   const scale = SIZES[size];
   const open = (event: React.MouseEvent | React.KeyboardEvent) => {
     event.preventDefault();
     void onOpen();
   };
+  if (!linked) {
+    return (
+      <span className={`inline-flex items-center ${scale.gap} px-1 py-0.5 ${className}`}>
+        <img src={logo} alt="" aria-hidden="true" className={`${scale.logo} shrink-0 object-contain`} />
+        <span className={`${scale.word} font-semibold leading-none tracking-tight`} style={{ color: "var(--text-primary)" }}>
+          {name}
+        </span>
+      </span>
+    );
+  }
   return (
     <a
       href={href}

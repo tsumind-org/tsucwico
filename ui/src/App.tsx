@@ -25,6 +25,7 @@ import {
 } from "./defaults";
 import type {
   AboutInfo,
+  ExportSettings,
   UpdateStatus,
   Locale,
   ProgressEvent,
@@ -48,6 +49,15 @@ import { RunPanel, eventToLine, type LogLine } from "./components/RunPanel";
 import { SoftwareTable } from "./components/SoftwareTable";
 import { TweaksView } from "./components/TweaksView";
 import { UpdateGate } from "./components/UpdateGate";
+import { UnofficialNotice } from "./components/UnofficialNotice";
+import {
+  PAGE_SIZE_PREFIX,
+  RECHECK_INTERVAL_MS,
+  dueOnResume,
+  gateKind,
+  gateToShow,
+  shouldApplyRecheck,
+} from "./gate";
 import { Button, Notice, Panel, ProgressBar } from "./components/primitives";
 import { formatBytes } from "./i18n";
 
@@ -73,6 +83,8 @@ export default function App() {
 
   /** `null` while the check is still running - the app is not shown yet. */
   const [update, setUpdate] = useState<UpdateStatus | null>(null);
+  /** A gate found by a later check, held back while a plan is running. */
+  const [pendingGate, setPendingGate] = useState<UpdateStatus | null>(null);
 
   const [about, setAbout] = useState<AboutInfo | null>(null);
   const [report, setReport] = useState<ScanReport | null>(null);
@@ -115,6 +127,22 @@ export default function App() {
   busyRef.current = running;
 
   const t = translator(locale);
+
+  /** Display settings carried by "Xuất dữ liệu"; Rust re-validates them. */
+  const exportSettings = (): ExportSettings => {
+    const pageSizes: Record<string, number> = {};
+    try {
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const key = localStorage.key(i);
+        if (!key?.startsWith(PAGE_SIZE_PREFIX)) continue;
+        const size = Number(localStorage.getItem(key));
+        if (Number.isInteger(size) && size > 0) pageSizes[key.slice(PAGE_SIZE_PREFIX.length)] = size;
+      }
+    } catch {
+      /* storage unavailable: export without page sizes */
+    }
+    return { theme, language: localeChoice, pageSizes };
+  };
 
   /* ------------------------------------------------------------- effects */
 
@@ -187,6 +215,44 @@ export default function App() {
     });
 
     return () => window.clearTimeout(timer);
+  }, []);
+
+  // Later checks (APP_INTEGRITY 2.2, ADR-0003 mục 8): every 6 hours, when the
+  // window comes back after >= 30 minutes in the background, and right after
+  // a call was refused with `426`/`403 untrusted_client`. Only a result that
+  // closes the gate is kept; it waits for a running plan (see `gateToShow`).
+  useEffect(() => {
+    let inFlight = false;
+    const recheck = () => {
+      if (inFlight) return;
+      inFlight = true;
+      void api
+        .checkForUpdate()
+        .then((next) => {
+          if (shouldApplyRecheck(next)) setPendingGate(next);
+        })
+        .finally(() => {
+          inFlight = false;
+        });
+    };
+    const timer = window.setInterval(recheck, RECHECK_INTERVAL_MS);
+    let hiddenAt: number | null = null;
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        hiddenAt = Date.now();
+        return;
+      }
+      const due = dueOnResume(hiddenAt, Date.now());
+      hiddenAt = null;
+      if (due) recheck();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener(api.GATE_SIGNAL_EVENT, recheck);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener(api.GATE_SIGNAL_EVENT, recheck);
+    };
   }, []);
 
   // Start-up: the cached account, then a refresh (signed out = no network).
@@ -458,14 +524,15 @@ export default function App() {
     );
   }
 
-  if (update.available) {
-    return (
-      <UpdateGate
-        status={update}
-        locale={locale}
-        onLocaleToggle={() => setLocaleChoice(locale === "vi" ? "en" : "vi")}
-      />
-    );
+  // A gate found mid-session waits until the run has finished AND its report
+  // was closed: the report (what was removed, where the backups are) must
+  // stay readable; the panel cannot start anything new.
+  const gate = gateToShow(update, pendingGate, running || runOpen);
+  if (gate && gateKind(gate) === "lock") {
+    return <UpdateGate status={gate} locale={locale} exportSettings={exportSettings} />;
+  }
+  if (gate && gateKind(gate) === "unofficial") {
+    return <UnofficialNotice locale={locale} exportSettings={exportSettings} />;
   }
 
   return (
@@ -745,7 +812,13 @@ export default function App() {
         )}
 
         {tab === "about" && (
-          <AboutView info={about} locale={locale} account={account} onAccountChange={setAccount} />
+          <AboutView
+            info={about}
+            locale={locale}
+            account={account}
+            onAccountChange={setAccount}
+            exportSettings={exportSettings}
+          />
         )}
       </main>
 

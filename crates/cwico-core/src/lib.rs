@@ -88,6 +88,10 @@ pub const PRODUCT_NAME: &str = "Tsu Cwico";
 /// Product homepage. The UI links the product logo and name here.
 pub const PRODUCT_URL: &str = "https://cwico.tsudev.com";
 
+/// The official download page: "Tải bản chính thức" in the "unofficial
+/// version" screen (APP_INTEGRITY 2.3) opens only this fixed URL.
+pub const DOWNLOAD_URL: &str = "https://cwico.tsudev.com/tai-ve/";
+
 /// The maker, TsuDEV. The "made by" block and "Visit tsudev.com" link here
 /// (BRAND_ASSETS 15.5).
 pub const MAKER_URL: &str = "https://tsudev.com";

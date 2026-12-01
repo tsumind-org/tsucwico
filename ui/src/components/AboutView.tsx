@@ -7,25 +7,44 @@
  * the rollback artefacts for their last run were written.
  */
 
-import type { AboutInfo, AccountView, Locale } from "../types";
-import { formatDate, translator } from "../i18n";
+import { useState } from "react";
+import type { AboutInfo, AccountView, ExportSettings, ExportSummary, Locale } from "../types";
+import { formatBytes, formatDate, translator } from "../i18n";
 import { AccountPanel } from "./AccountPanel";
 import { Brand, MakerBrand } from "./Brand";
 import { Button, Notice, Panel } from "./primitives";
-import { openBackupDir, openDonatePage, openProductSite } from "../api";
+import { exportData, openBackupDir, openDonatePage, openProductSite } from "../api";
 
 export function AboutView({
   info,
   locale,
   account,
   onAccountChange,
+  exportSettings,
 }: {
   info: AboutInfo | null;
   locale: Locale;
   account: AccountView;
   onAccountChange: (next: AccountView) => void;
+  exportSettings: () => ExportSettings;
 }) {
   const t = translator(locale);
+  const [exporting, setExporting] = useState(false);
+  const [exported, setExported] = useState<ExportSummary | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const runExport = async () => {
+    setExporting(true);
+    setExportError(null);
+    setExported(null);
+    try {
+      const summary = await exportData(exportSettings());
+      if (summary) setExported(summary);
+    } catch (cause) {
+      setExportError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setExporting(false);
+    }
+  };
   if (!info) return null;
 
   const rows: [string, string][] = [
@@ -122,6 +141,34 @@ export function AboutView({
           <Button variant="outline" onClick={() => void openBackupDir()}>
             {t("action.openBackups")}
           </Button>
+        </div>
+      </Panel>
+
+      <Panel>
+        <h3 className="mb-1 text-sm font-semibold">{t("export.title")}</h3>
+        <p className="text-[13px]" style={{ color: "var(--text-secondary)" }}>
+          {t("export.hint")}
+        </p>
+        <div className="mt-4">
+          <Button variant="outline" onClick={() => void runExport()} disabled={exporting}>
+            {t("export.title")}
+          </Button>
+        </div>
+        <div aria-live="polite">
+          {exported && (
+            <div className="mt-4">
+              <Notice tone="success" title={t("export.done")}>
+                {exported.files} {t("export.doneBody")} · {formatBytes(locale, exported.bytes)}
+              </Notice>
+            </div>
+          )}
+          {exportError && (
+            <div className="mt-4">
+              <Notice tone="danger" title={t("export.failed")}>
+                <span className="selectable break-all font-mono text-[12px]">{exportError}</span>
+              </Notice>
+            </div>
+          )}
         </div>
       </Panel>
 
