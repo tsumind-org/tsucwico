@@ -3,6 +3,7 @@
 - **Từ**: phiên điều phối tsumind-standards, 01/12/2026 (chủ dự án ủy quyền phát phiếu)
 - **Phiếu gốc**: `~/projects/tsudev-standards/tsudev-standards/logs/handover/20261201-MH1_ma-hoa-du-lieu-bi-mat-luc-luu-tru-toan-he.md` (nhóm A-D, quy trình 6 bước, điều cấm). Mẫu đã làm: tsufiles PR #165 / XK1.
 - **Nhóm áp dụng**: A, C
+- **Trạng thái**: ĐÓNG (02/12/2026)
 
 ## 1. Tài sản phát hiện (khảo sát CHỈ siêu dữ liệu 01/12/2026)
 
@@ -46,6 +47,6 @@
   `scripts/ky-updater.sh --kiem` (giải mã tạm `mktemp -d` 700, `trap` shred -u, mật khẩu qua biến môi trường) ký tệp mẫu,
   `tools/verify_update_signature.py` xác minh theo pubkey nhúng trong `tauri.conf.json` (key id `cee78b868e97053a`):
   "installed copies will accept this update"; (c) `updater.key.pub` khớp pubkey `tauri.conf.json`, tệp conf không đổi.
-- **CÒN MỞ - chờ 👤 sao AGE_IDENTITY ra nơi ngoại tuyến rồi mới xoá bản rõ `~/.tsudev-cwico/updater.key`**
-  (`shred -u`; giữ `.age`, `.pub`). Hiện AGE_IDENTITY chỉ có MỘT bản trên máy: mất nó khi đã xoá bản rõ = không ký được
-  bản cập nhật cho app đã cài.
+- ✅ 02/12/2026: chủ dự án đã sao `backup-age.env` (AGE_IDENTITY) ra nơi an toàn và đồng ý xoá ⇒ giải mã thử lần 2
+  khớp sha256 ⇒ `shred -u ~/.tsudev-cwico/updater.key`. Ký thử lại chỉ từ `.age` (`ky-updater.sh --kiem`): bản đã cài
+  chấp nhận. Còn trong `~/.tsudev-cwico/`: `updater.key.age`, `updater.key.pub`, `README.md` (700/600). **Phiếu ĐÓNG.**
