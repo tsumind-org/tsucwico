@@ -2,7 +2,7 @@
 
 > **Phiên kế tiếp:** (0) **INT1 Phase INT1-3** (giao diện: `UpdateGate` 2 nút, `UnofficialNotice`, kiểm 6 giờ/30 phút) -
 > `docs/PLAN.md` + ADR-0003; INT1-2 ✅ 01/12 (app tải bản kê, `426`/`403`, `open_update`, `export_data`). ⚠ KHÔNG phát hành
-> trước INT1-3. Phiếu 01/12: ACC1R/DL1/TMD1 ✅; MH1+XK2 ✅ 02/12 (khoá updater chỉ còn bản `age`, ký: `scripts/ky-updater.sh`); MỞ: TM7 (Phase TM7-A).
+> trước INT1-3. Phiếu 01/12: ACC1R/DL1/TMD1 ✅; MỞ: TM7 (Phase TM7-A), MH1+XK2 (👤 cài `age`).
 > (1) **REL-TSU-1** vẫn chờ 👤 (Sandbox chưa có `ketqua/`, VT 26.11.1901 NSIS 3/51). (2) Phiếu MỞ:
 > **INT1** (Opus), **UI2** (còn Lighthouse/INP, phần B), **QR1**, SEC2-d (E8 SignPath - 👤). (3) 👤: co VHDX (phiếu DD1
 > mục 3). Deploy: `scripts/deploy-website.sh` (`--kiem` trước) - token `~/.config/tsumind/cloudflare.env`; 👤 nên tạo `tsucwico-cloudflare.env` riêng.
