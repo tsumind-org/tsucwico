@@ -29,6 +29,9 @@ import type {
   SoftwareItem,
   TweakCatalog,
   TweakOutcome,
+  ExportSettings,
+  ExportSummary,
+  UpdateAction,
   UpdateProgress,
   UpdateStatus,
 } from "./types";
@@ -623,6 +626,8 @@ export async function checkForUpdate(): Promise<UpdateStatus> {
   const base = {
     currentRelease: current,
     currentVersion: current,
+    channel: "github" as const,
+    unofficial: false,
   };
 
   if (modes.includes("update") && isDemo()) {
@@ -677,6 +682,16 @@ export async function checkForUpdate(): Promise<UpdateStatus> {
     };
   }
   return { ...base, available: false, checked: true };
+}
+
+export async function openUpdate(): Promise<UpdateAction> {
+  await sleep(200);
+  return { kind: "open", url: "https://github.com/tsumind-org/tsucwico/releases/latest" };
+}
+
+export async function exportData(_settings: ExportSettings): Promise<ExportSummary | null> {
+  await sleep(400);
+  return { files: 4, bytes: 18_432 };
 }
 
 export async function installUpdate(): Promise<void> {

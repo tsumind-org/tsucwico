@@ -59,6 +59,7 @@ base64      = "0.22"
 ring        = "0.17"
 sha2        = "0.11"
 url         = "2"
+zip         = { version = "9", default-features = false }
 
 [profile.release]
 # ADR-0003 mục 12 (APP_INTEGRITY 5.2, OPEN): smallest, stripped, no debug info,

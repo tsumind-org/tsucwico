@@ -12,6 +12,7 @@ use cwico_core::{
     Selection, TweakCatalog,
 };
 pub mod account;
+pub mod integrity;
 pub mod update;
 
 use serde::Serialize;
@@ -88,13 +89,18 @@ impl AppState {
     }
 }
 
-/// Where `.reg` backups and transaction logs are written.
-fn default_backup_dir() -> PathBuf {
+/// `%LOCALAPPDATA%\tsudev-cwico`: backups, and the version-gate cache the
+/// CLI also reads. The folder name stays as installed builds wrote it (DL1).
+fn data_root() -> PathBuf {
     std::env::var("LOCALAPPDATA")
         .map(PathBuf::from)
         .unwrap_or_else(|_| std::env::temp_dir())
         .join("tsudev-cwico")
-        .join("backups")
+}
+
+/// Where `.reg` backups and transaction logs are written.
+fn default_backup_dir() -> PathBuf {
+    data_root().join("backups")
 }
 
 // ---------------------------------------------------------------------------
@@ -294,13 +300,83 @@ fn run_tweaks(ids: Vec<String>, enable: bool, _dry_run: bool) -> ApiResult<Vec<T
 // Updates
 // ---------------------------------------------------------------------------
 
-/// Ask whether a newer release exists.
+/// Ask whether a newer release exists - `latest.json` and the signed version
+/// manifest, side by side (ADR-0003 mục 1).
 ///
 /// Never fails: a check that could not run reports `checked: false` and the
 /// app carries on. See `update.rs` for why the gate fails open.
 #[tauri::command]
-async fn check_for_update(app: AppHandle) -> update::UpdateStatus {
-    update::check(&app).await
+async fn check_for_update(
+    app: AppHandle,
+    integrity: State<'_, Arc<integrity::Integrity>>,
+) -> Result<update::UpdateStatus, ()> {
+    let gate = {
+        let integrity = Arc::clone(&integrity);
+        tauri::async_runtime::spawn(async move { integrity.check().await })
+    };
+    let status = update::check(&app).await;
+    let gate = gate.await.unwrap_or(cwico_core::integrity::Gate::Open);
+    Ok(integrity.merge(status, &gate))
+}
+
+/// "Update now" when the updater has no package to install (the manifest or
+/// a `426` got there first, or Scoop manages the install). Takes no URL:
+/// it opens only the URL this side verified and allow-listed, or returns the
+/// Scoop command for the UI to show and copy (ADR-0003 mục 9).
+#[tauri::command]
+fn open_update(
+    app: AppHandle,
+    integrity: State<'_, Arc<integrity::Integrity>>,
+) -> ApiResult<integrity::UpdateAction> {
+    let action = integrity.update_action();
+    if let integrity::UpdateAction::Open { url } = &action {
+        use tauri_plugin_opener::OpenerExt;
+        app.opener()
+            .open_url(url, None::<&str>)
+            .map_err(|e| ApiError::other(format!("could not open the browser: {e}")))?;
+    }
+    Ok(action)
+}
+
+/// "Xuất dữ liệu" (APP_INTEGRITY I6, ADR-0003 mục 10): a native save dialog
+/// opened from Rust - the web view gets no filesystem permission - then a
+/// `.tsubak` with the backup folder, display settings and a SHA-256 manifest.
+/// `None` when the user cancelled the dialog.
+#[tauri::command]
+async fn export_data(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    settings: Option<cwico_core::export::Settings>,
+) -> ApiResult<Option<cwico_core::export::ExportSummary>> {
+    use tauri_plugin_dialog::DialogExt;
+    let backup_dir = state.backup_dir.clone();
+    let settings = settings.unwrap_or_default();
+    tauri::async_runtime::spawn_blocking(move || {
+        let now = time::OffsetDateTime::now_utc();
+        let Some(picked) = app
+            .dialog()
+            .file()
+            .set_file_name(cwico_core::export::default_file_name(now))
+            .add_filter("Tsu Cwico", &[cwico_core::export::EXTENSION])
+            .blocking_save_file()
+        else {
+            return Ok(None);
+        };
+        let mut dest = picked
+            .into_path()
+            .map_err(|e| ApiError::other(format!("unusable destination: {e}")))?;
+        if dest.extension().and_then(|e| e.to_str()) != Some(cwico_core::export::EXTENSION) {
+            dest.set_extension(cwico_core::export::EXTENSION);
+        }
+        cwico_core::export::export_to_path(&dest, &backup_dir, &settings, cwico_core::VERSION, now)
+            .map(Some)
+            .map_err(|e| ApiError {
+                code: "export_failed".into(),
+                message: e.to_string(),
+            })
+    })
+    .await
+    .map_err(|e| ApiError::other(format!("the export task did not finish: {e}")))?
 }
 
 /// Download and install the update, then restart into it.
@@ -487,7 +563,11 @@ pub fn run() {
         )
         .init();
 
-    let builder = tauri::Builder::default().plugin(tauri_plugin_opener::init());
+    // The dialog plugin is used from Rust only (`export_data`); no capability
+    // grants the web view its commands.
+    let builder = tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init());
 
     #[cfg(windows)]
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
@@ -506,7 +586,14 @@ pub fn run() {
                 .path()
                 .app_local_data_dir()
                 .unwrap_or_else(|_| std::env::temp_dir().join("tsucwico"));
-            app.manage(account::Account::load(data));
+            let signals = Arc::new(integrity::Signals::new(
+                integrity::default_dir(&data_root()),
+            ));
+            app.manage(Arc::new(integrity::Integrity::new(
+                integrity::default_dir(&data_root()),
+                Arc::clone(&signals),
+            )));
+            app.manage(account::Account::load(data, signals));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -518,6 +605,8 @@ pub fn run() {
             apply_tweaks,
             check_for_update,
             install_update,
+            open_update,
+            export_data,
             open_product_site,
             open_maker_site,
             open_donate_page,

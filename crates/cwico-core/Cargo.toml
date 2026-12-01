@@ -22,6 +22,9 @@ base64      = { workspace = true }
 sha2        = { workspace = true }
 url         = { workspace = true }
 ring        = { workspace = true }
+# `.tsubak` export (ADR-0003 mục 10). Already in the tree through the updater;
+# stored entries only, so no compression crate is added.
+zip         = { workspace = true }
 
 # Self-referential, so `cargo test -p cwico-core` on its own has the fixture
 # backend its integration tests need. Without it the feature only arrives

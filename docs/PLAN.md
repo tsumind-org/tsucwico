@@ -36,15 +36,25 @@ Nghiệm thu: `cargo test -p cwico-core`, `cargo clippy --all-targets -- -D warn
 
 ## Phase INT1-2 - App (Rust): tải, đệm, `X-Tsu-App`, `426`/`403`, Xuất dữ liệu
 
-- [ ] `app/src-tauri/src/integrity.rs`: client riêng (HTTPS, không chuyển hướng, 5 giây, trần kích thước), đệm ghi
+- [x] `app/src-tauri/src/integrity.rs`: client riêng (HTTPS, không chuyển hướng, 5 giây, trần kích thước), đệm ghi
   nguyên tử, chạy song song với `update::check`; `UpdateStatus` thêm nguồn khoá (`github`/`manifest`/`server`), `latest`,
   `url`, kênh
-- [ ] `account.rs`: `X-Tsu-App` mặc định; `426` ⇒ dấu khoá; `403 untrusted_client` ⇒ trạng thái không chính thức
-- [ ] Lệnh `open_update` (không nhận URL; chỉ `url` đã kiểm, host trong danh sách cho phép) + lệnh Scoop
-- [ ] Lệnh `export_data`: hộp thoại lưu phía Rust, `.tsubak` (zip) + `manifest.json` SHA-256; test nội dung gói (không
+- [x] `account.rs`: `X-Tsu-App` mặc định; `426` ⇒ dấu khoá; `403 untrusted_client` ⇒ trạng thái không chính thức
+- [x] Lệnh `open_update` (không nhận URL; chỉ `url` đã kiểm, host trong danh sách cho phép) + lệnh Scoop
+- [x] Lệnh `export_data`: hộp thoại lưu phía Rust, `.tsubak` (zip) + `manifest.json` SHA-256; test nội dung gói (không
   có token/`account.json`)
 
 Nghiệm thu: build `cwico-app` (mock trên Linux), test lõi + test gói xuất đạt; PR gộp.
+
+Kết quả 01/12/2026: `app/src-tauri/src/integrity.rs` (client riêng 5 giây, `https_only`, không chuyển hướng, trần
+256 KiB/1 KiB đọc theo khúc; `.json` + `.sig` song song với nhau và với `update::check`; dấu `426` thắng mọi nguồn khác;
+`Signals` dùng chung với `account.rs`), `UpdateStatus` thêm `lockSource`/`latest`/`url`/`channel`/`unofficial`. `account.rs`:
+`X-Tsu-App` mặc định, mọi phản hồi qua `screen` (`426` ⇒ dấu 24 giờ + `update_required`; `403 untrusted_client` ⇒
+`unofficial`; `403` khác như cũ). Lệnh `open_update` (Scoop ⇒ trả lệnh; GitHub ⇒ `url` đã kiểm hoặc `RELEASES_URL`),
+`export_data` (`tauri-plugin-dialog` chỉ gọi từ Rust, không cấp capability cho web view) + lõi `cwico_core::export`
+(zip lưu thẳng, loại `account.json`/token/khoá/`.tmp`/`.env`, cài đặt từ web view lọc theo danh sách trắng, ghi qua
+`.partial` rồi đổi tên). Test: 5 lõi xuất + 8 app. **UI chưa đổi** (INT1-3): `UpdateGate` hiện vẫn chỉ có nút cài gói, nên
+KHÔNG phát hành bản nào giữa INT1-2 và INT1-3 (khoá do bản kê/`426` sẽ không có gói để cài).
 
 ## Phase INT1-3 - Giao diện: modal khoá, modal không chính thức, kiểm định kỳ
 

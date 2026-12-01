@@ -25,6 +25,9 @@ import type {
   Selection,
   TweakCatalog,
   TweakOutcome,
+  ExportSettings,
+  ExportSummary,
+  UpdateAction,
   UpdateProgress,
   UpdateStatus,
 } from "./types";
@@ -248,6 +251,8 @@ export async function checkForUpdate(): Promise<UpdateStatus> {
       checkError: String(error),
       currentRelease: "",
       currentVersion: "",
+      channel: "github",
+      unofficial: false,
     };
   }
 }
@@ -256,6 +261,25 @@ export async function checkForUpdate(): Promise<UpdateStatus> {
 export async function installUpdate(): Promise<void> {
   if (!isDesktop()) return fixtures.installUpdate();
   return call<void>("install_update");
+}
+
+/**
+ * "Update now" when there is no package to install: opens the download page
+ * the Rust side verified, or returns the Scoop command to show. Takes no URL
+ * on purpose (ADR-0003 mục 9).
+ */
+export async function openUpdate(): Promise<UpdateAction> {
+  if (!isDesktop()) return fixtures.openUpdate();
+  return call<UpdateAction>("open_update");
+}
+
+/**
+ * "Xuất dữ liệu": the save dialog is opened by the Rust side; resolves to
+ * `null` when the user cancels it.
+ */
+export async function exportData(settings: ExportSettings): Promise<ExportSummary | null> {
+  if (!isDesktop()) return fixtures.exportData(settings);
+  return call<ExportSummary | null>("export_data", { settings });
 }
 
 export async function onUpdateProgress(
