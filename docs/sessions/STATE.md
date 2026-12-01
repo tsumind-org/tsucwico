@@ -5,7 +5,7 @@
 > history. See [`README.md`](README.md) for the conventions.
 
 **Last updated:** 2026-08-19 · session `2026-08-19-03`
-**Branch:** `main` · **Remote:** https://github.com/tsudev-tsudev/tsudev-cwico
+**Branch:** `main` · **Remote:** https://github.com/tsumind-org/tsucwico
 
 ---
 

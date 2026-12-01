@@ -1,4 +1,4 @@
-// cwico.tsudev.com - Cloudflare Workers Static Assets, KHÔNG có mã chạy phía máy chủ (không "main").
+// cwico.tsumind.com (+ cwico.tsudev.com cũ) - Cloudflare Workers Static Assets, KHÔNG có mã chạy phía máy chủ (không "main").
 // Trang tĩnh do Astro dựng vào dist/; header bảo mật đọc từ dist/_headers.
 // Vì sao không phải Pages: wrangler 4.15x chuyển lệnh tạo dự án Pages mới sang Workers và tự cài adapter SSR
 // (@astrojs/cloudflare) - thứ trang tĩnh này không cần. Gói miễn phí: yêu cầu tới tài sản tĩnh không tính vào
@@ -6,14 +6,20 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "tsucwico-website",
+  // Ghim tài khoản: token của tài khoản khác ⇒ wrangler báo lỗi thay vì deploy nhầm (scripts/deploy-website.sh kiểm).
+  "account_id": "9541f44e84433a32b013ec31bae14848",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist",
     "html_handling": "force-trailing-slash",
     "not_found_handling": "404-page"
   },
-  // custom_domain: wrangler tự tạo bản ghi DNS và chứng chỉ cho tên miền con trong vùng tsudev.com.
-  "routes": [{ "pattern": "cwico.tsudev.com", "custom_domain": true }],
+  // custom_domain: wrangler tự tạo bản ghi DNS và chứng chỉ. `wrangler deploy` ĐỒNG BỘ ĐÈ: host không khai ở đây bị
+  // GỠ - luôn khai đủ host mới (TMD1, đứng đầu = host chính) và host cũ (TMNC-EXCEPTION: giữ tới TM11, sau đó chỉ 301).
+  "routes": [
+    { "pattern": "cwico.tsumind.com", "custom_domain": true },
+    { "pattern": "cwico.tsudev.com", "custom_domain": true }
+  ],
   "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": false }

@@ -108,3 +108,30 @@ repo hay Environment khác (tiền lệ tsudisk #90: chỉ ở `versions`).
 
 Nghiệm thu: workflow chạy `workflow_dispatch` khô (không token ⇒ dừng sạch); thử thật trên Windows (👤): nâng `latest` ⇒
 bản cũ hiện modal khoá; Xuất dữ liệu mở được trên máy khác.
+
+## TM7 - Đổi tên TsuDEV → TsuMIND (phiếu `logs/handover/20261130-TM7_*.md`, TMD1, DL1)
+
+Đã xong ngoài Phase: B11 URL GitHub `tsumind-org` (#132), ACC1R, TMD1 gắn `cwico.tsumind.com` song song (`scripts/deploy-website.sh`).
+
+## Phase TM7-A - Chữ hiển thị + định danh code (B0-B7, B9)
+
+- [ ] B0 sync quy ước bản mới nhất; B1 kiểm kê (`NAMING_LEGACY=full .standards/scripts/check-naming.sh`); B2 `allowlist-legacy.txt`
+- [ ] B3 chữ hiển thị (UI vi/en, README, website, tài liệu) `TsuDEV` → `TsuMIND`, `Tsu Cwico` → `TsuCwico`
+- [ ] B4 định danh code; khoá localStorage `tsudev.pagesize.*` đọc cũ/ghi mới + test
+- [ ] B5 logo/favicon TsuMIND (`BRAND_ASSETS.md` mục 16), giữ màu nhấn cwico; B6 đường dẫn máy cũ
+- [ ] B7 cổng `check-naming.sh` strict trong CI
+- [ ] B9 website: canonical/`og:url`/sitemap về `cwico.tsumind.com` qua MỘT chỗ cấu hình (host đã trả 200 - TMD1)
+
+Nghiệm thu: mục 6 phiếu TM7 (trừ B8/B10); PR riêng `chore(brand)`.
+
+## Phase TM7-B8 - Định danh app + chuyển dữ liệu (DL1) - CHỜ
+
+Điều kiện mở: chủ dự án chấp nhận đổi `identifier` (DL1 khuyến nghị giữ) VÀ Windows Sandbox chạy được bộ `tools/sandbox/`.
+
+- [ ] `com.tsudev.cwico` → `com.tsumind.cwico`: chép lần chạy đầu hồ sơ WebView2 + `account.json`, đọc token Credential Manager cũ ghi mới
+- [ ] Hook NSIS: một mục Add/Remove Programs sau nâng cấp; test nâng cấp từ 26.11.1901 (MSI + NSIS)
+
+## Phase TM7-B10 - Updater + gói qua `*.tsumind.com` - CHỜ
+
+Điều kiện mở: `cwico.tsumind.com` phục vụ được + TM9 của hệ. Winget `tsudev.cwico` → `tsumind.TsuCwico` (cầu nối); bản cầu nối cuối
+phát qua URL cũ `tsudev-org/tsudev-cwico/.../latest.json` (tên bất khả xâm phạm).
