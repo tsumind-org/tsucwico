@@ -36,8 +36,21 @@ npx @tauri-apps/cli@2 signer generate -w ~/.tsudev-cwico/updater.key
 * Private key → repository secret `TAURI_SIGNING_PRIVATE_KEY`
 * Passphrase → repository secret `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`
 * Public key → committed in `tauri.conf.json`
-* Both private halves → `~/.tsudev-cwico/`, which is **the only recoverable
-  copy**: GitHub secrets are write-only.
+* Both private halves → kept on the maintainer's machine, which is **the only
+  recoverable copy**: GitHub secrets are write-only. Since 02/12/2026 (ticket
+  MH1/XK2) the key is stored encrypted with `age` as
+  `~/.tsudev-cwico/updater.key.age`, and the passphrase sits apart from it in
+  `~/.config/tsumind/tsucwico-updater.env` (`KEY=VALUE`, mode 600).
+
+To sign by hand (releases are still signed in CI):
+
+```bash
+bash scripts/ky-updater.sh --kiem        # sign a sample, verify against tauri.conf.json
+bash scripts/ky-updater.sh <file>...     # writes <file>.sig
+```
+
+The script decrypts the key into a 700 `mktemp -d` folder and `shred`s it on
+exit, including on error; nothing secret is printed or passed on a command line.
 
 ### Back it up
 

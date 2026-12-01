@@ -3,6 +3,7 @@
 - **Từ**: phiên điều phối tsumind-standards, 01/12/2026 (chủ dự án ủy quyền phát phiếu)
 - **Phiếu gốc**: `~/projects/tsudev-standards/tsudev-standards/logs/handover/20261201-MH1_ma-hoa-du-lieu-bi-mat-luc-luu-tru-toan-he.md` (nhóm A-D, quy trình 6 bước, điều cấm). Mẫu đã làm: tsufiles PR #165 / XK1.
 - **Nhóm áp dụng**: A, C
+- **Trạng thái**: ĐÓNG (02/12/2026)
 
 ## 1. Tài sản phát hiện (khảo sát CHỈ siêu dữ liệu 01/12/2026)
 
@@ -34,3 +35,18 @@
 - Bản phát hành ký ở CI (GitHub Secrets) ⇒ bản trên máy chỉ là dự phòng. **Chờ 👤**: `sudo apt install age minisign`; rồi
   phiên sau `age -p` mã hoá `updater.key` (CÙNG khoá, ký thử + kiểm bằng `.pub` trước khi `shred -u`), chuyển tệp mật khẩu
   sang `~/.config/tsumind/tsucwico-khoa-updater.env` (600). Không xoay khoá (XK2).
+
+### 02/12/2026 - phiên tsucwico-INT1-3 (chủ dự án xác nhận trực tiếp + chỉ thị điều phối: GIỮ khoá, không xoay)
+
+- `updater.key` coi là tệp do công cụ tự quản (Tauri signer cần đúng định dạng): không đọc, không `--to-env`, không xoay.
+  README.md + `updater.key.pub` (công khai) để nguyên.
+- Bước 1 ✅ mật khẩu: `~/.config/tsumind/tsucwico-updater.env` (600, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, `cmp` trùng
+  byte bản cũ). Bản cũ `~/.tsudev-cwico/updater.key.password` đã `shred -u` SAU khi ký thử bằng tệp mới đạt.
+- Bước 2 ✅ `~/.tsudev-cwico/updater.key.age` (600, nguyên tệp, `age -r $AGE_RECIPIENT` của `backup-age.env`).
+- Bước 3 ✅ kiểm chứng: (a) giải mã thử vào thư mục tạm 700 (tmpfs) - sha256 KHỚP bản rõ, đã shred; (b)
+  `scripts/ky-updater.sh --kiem` (giải mã tạm `mktemp -d` 700, `trap` shred -u, mật khẩu qua biến môi trường) ký tệp mẫu,
+  `tools/verify_update_signature.py` xác minh theo pubkey nhúng trong `tauri.conf.json` (key id `cee78b868e97053a`):
+  "installed copies will accept this update"; (c) `updater.key.pub` khớp pubkey `tauri.conf.json`, tệp conf không đổi.
+- ✅ 02/12/2026: chủ dự án đã sao `backup-age.env` (AGE_IDENTITY) ra nơi an toàn và đồng ý xoá ⇒ giải mã thử lần 2
+  khớp sha256 ⇒ `shred -u ~/.tsudev-cwico/updater.key`. Ký thử lại chỉ từ `.age` (`ky-updater.sh --kiem`): bản đã cài
+  chấp nhận. Còn trong `~/.tsudev-cwico/`: `updater.key.age`, `updater.key.pub`, `README.md` (700/600). **Phiếu ĐÓNG.**
