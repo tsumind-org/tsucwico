@@ -3,7 +3,7 @@
 > Mẫu `SECURITY_BASELINE.md` 12.3. **KHÔNG ghi giá trị bí mật vào phiếu.** KHOÁ KÝ PHÁT HÀNH: agent KHÔNG tự xoay.
 
 - **Mã phiếu**: 20261201-XK2
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (02/12/2026)
 - **Người phát hiện**: phiên agent điều phối `tsumind-standards` (khảo sát MH1) - **Thời điểm**: 01/12/2026
 - **Mức độ**: Thấp (chỉ lộ bản mã hoá; mật khẩu KHÔNG lộ)
 
@@ -22,13 +22,16 @@
 
 ## 3. Việc của chủ dự án
 
-- [ ] Quyết định GIỮ khoá (khuyến nghị: mật khẩu 43 ký tự chưa lộ; xoay khoá updater phá cập nhật bản đã cài) hoặc lập vòng khoá dự phòng như tsufiles UQ3
-- [ ] Chuyển mật khẩu ra khỏi thư mục khoá (trình quản lý mật khẩu / `~/.config/tsumind/tsucwico-khoa-updater.env`)
-- [ ] Ghi quyết định vào mục 4, đổi Trạng thái -> ĐÓNG
+- [x] Quyết định GIỮ khoá (khuyến nghị: mật khẩu 43 ký tự chưa lộ; xoay khoá updater phá cập nhật bản đã cài) hoặc lập vòng khoá dự phòng như tsufiles UQ3
+- [x] Chuyển mật khẩu ra khỏi thư mục khoá (trình quản lý mật khẩu / `~/.config/tsumind/tsucwico-khoa-updater.env`)
+- [x] Ghi quyết định vào mục 4, đổi Trạng thái -> ĐÓNG
 
 ## 4. Kết quả
 
--
+- 02/12/2026: GIỮ khoá (không xoay). Mật khẩu chuyển sang `~/.config/tsumind/tsucwico-updater.env` (600), bản cũ cạnh
+  khoá đã `shred -u` sau khi ký thử bằng tệp mới đạt. Khoá mã hoá `age` (`updater.key.age`); ký qua
+  `scripts/ky-updater.sh`. Chi tiết + phần còn lại (xoá bản rõ `updater.key` sau khi 👤 sao AGE_IDENTITY ngoại tuyến):
+  phiếu MH1 mục 4.
 
 ## Quyết định (phiên điều phối, theo ủy quyền chủ dự án 01/12/2026)
 

@@ -34,3 +34,18 @@
 - Bản phát hành ký ở CI (GitHub Secrets) ⇒ bản trên máy chỉ là dự phòng. **Chờ 👤**: `sudo apt install age minisign`; rồi
   phiên sau `age -p` mã hoá `updater.key` (CÙNG khoá, ký thử + kiểm bằng `.pub` trước khi `shred -u`), chuyển tệp mật khẩu
   sang `~/.config/tsumind/tsucwico-khoa-updater.env` (600). Không xoay khoá (XK2).
+
+### 02/12/2026 - phiên tsucwico-INT1-3 (chủ dự án xác nhận trực tiếp + chỉ thị điều phối: GIỮ khoá, không xoay)
+
+- `updater.key` coi là tệp do công cụ tự quản (Tauri signer cần đúng định dạng): không đọc, không `--to-env`, không xoay.
+  README.md + `updater.key.pub` (công khai) để nguyên.
+- Bước 1 ✅ mật khẩu: `~/.config/tsumind/tsucwico-updater.env` (600, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, `cmp` trùng
+  byte bản cũ). Bản cũ `~/.tsudev-cwico/updater.key.password` đã `shred -u` SAU khi ký thử bằng tệp mới đạt.
+- Bước 2 ✅ `~/.tsudev-cwico/updater.key.age` (600, nguyên tệp, `age -r $AGE_RECIPIENT` của `backup-age.env`).
+- Bước 3 ✅ kiểm chứng: (a) giải mã thử vào thư mục tạm 700 (tmpfs) - sha256 KHỚP bản rõ, đã shred; (b)
+  `scripts/ky-updater.sh --kiem` (giải mã tạm `mktemp -d` 700, `trap` shred -u, mật khẩu qua biến môi trường) ký tệp mẫu,
+  `tools/verify_update_signature.py` xác minh theo pubkey nhúng trong `tauri.conf.json` (key id `cee78b868e97053a`):
+  "installed copies will accept this update"; (c) `updater.key.pub` khớp pubkey `tauri.conf.json`, tệp conf không đổi.
+- **CÒN MỞ - chờ 👤 sao AGE_IDENTITY ra nơi ngoại tuyến rồi mới xoá bản rõ `~/.tsudev-cwico/updater.key`**
+  (`shred -u`; giữ `.age`, `.pub`). Hiện AGE_IDENTITY chỉ có MỘT bản trên máy: mất nó khi đã xoá bản rõ = không ký được
+  bản cập nhật cho app đã cài.
