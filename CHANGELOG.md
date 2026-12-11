@@ -21,6 +21,12 @@ Older releases were tagged `tsudev-cwico-v26.8.19` (= `26.8.1901`) and
 
 ## Unreleased
 
+### Security
+
+- Version-manifest gate pins a second signing key, `tsu-versions-2026b`, next to `tsu-versions-2026` (tsumind ticket
+  HD-0029 / XK-0001, key rotation). The first key is dropped in the first release after tsumind.com reports it signs with
+  the second one. Tests: both `kid`s pinned and equal to `data/versions/jwks.json`.
+
 ### Changed
 
 - Account section follows the single sign-in gateway rule (tsudev-standards
