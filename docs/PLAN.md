@@ -162,3 +162,137 @@ Nghiệm thu: mục 6 phiếu TM7 (trừ B8/B10); PR riêng `chore(brand)`.
 
 Điều kiện mở: `cwico.tsumind.com` phục vụ được + TM9 của hệ. Winget `tsudev.cwico` → `tsumind.TsuCwico` (cầu nối); bản cầu nối cuối
 phát qua URL cũ `tsudev-org/tsudev-cwico/.../latest.json` (tên bất khả xâm phạm).
+- [ ] DP-0006: `Publisher` = `TsuMIND` trong bộ cài, hai manifest cùng phiên bản (`tsudev.cwico` cầu nối + `tsumind.TsuCwico`),
+  `winget validate` đạt, thử cầu nối trong Sandbox; nộp `microsoft/winget-pkgs` sau khi chủ dự án duyệt (G8). Không xoá manifest mã cũ.
+
+## Tiếp nhận phiếu MỞ (lập 14/12/2026)
+
+Thứ tự theo hạn chặn + bảo mật > đúng đắn > tốc độ. Phase id = mã phiếu chính (DP-0001). Phiếu gộp vào Phase khác ghi ở dòng
+"Phiếu". Mỗi Phase xong: điền mục Kết quả các phiếu liên quan, đổi trạng thái, nhắn phiên điều phối.
+Phiếu nằm ở Phase/việc đã có: HD-0029 ⇒ REL-TSU-1; DL1 ⇒ TM7-B8; DP-0006 ⇒ TM7-B10; RQ1 ĐÓNG; INT1 ⇒ đóng sau Publish đầu.
+
+## Phase HD-0073 - Cài theo người dùng + cập nhật một chạm (HẠN 23/12/2026, sau đó chặn merge)
+
+Phiếu: HD-0073, DP-0003, phần còn lại HD-0085. Cần Opus (đổi nơi cài + đường nâng cấp bản đã cài).
+
+- [ ] ADR-0004: chuyển `perMachine` ⇒ `currentUser`, bỏ đích MSI (Tauri MSI luôn cài theo máy). Đường nâng cấp từ 26.11.1002/26.11.1901
+  (MSI + NSIS theo máy): bản mới phát hiện mục cài theo máy cũ ⇒ hướng dẫn gỡ/tự gỡ có xác nhận, chỉ còn MỘT mục Add/Remove Programs;
+  dữ liệu `%APPDATA%` giữ nguyên (DL1: không đổi `identifier` ở Phase này)
+- [ ] `tauri.conf.json`: `bundle.targets` bỏ `msi`, `nsis.installMode` = `currentUser`; `release.yml`, `tools/apply_winget_manifest.py`,
+  `RELEASING.md`, trang `/tai-ve/` bỏ tệp `.msi`
+- [ ] Bảng `INSTALL_LOCATIONS.md` mục 2-3 (chương trình, dữ liệu, bộ đệm/nhật ký, lối tắt) đối chiếu bản đang phát hành ⇒ mục Kết quả DP-0003
+- [ ] Luồng "Cập nhật ngay" theo `APP_INTEGRITY.md` 2.7 + test 6 ca (a)-(f); `app-integrity.json`: `install_scope` = `per-user`,
+  `silent_update`, `update_gate.test`, `update_gate.silent_test`
+- [ ] `release.yml` chạy `.standards/scripts/check-install-update.sh` TRƯỚC bước tạo Release (8.1)
+- [ ] `nang-ban-ke.py --channel tu-dong --version tu-release --dry-run` đạt (HD-0085); ruleset thẻ `v*` có bảo vệ, thiếu ⇒ phiếu `XD`
+- [ ] Thử nâng cấp trong Windows Sandbox (`tools/sandbox/`) - 👤 nếu Sandbox chưa chạy được (phiếu SB1)
+
+Nghiệm thu: `check-install-update.sh` thoát 0; `check-standards.sh` hết 2 lưu ý cổng cài đặt; CI xanh; ADR-0004 gộp.
+
+## Phase HD-0100 - Dữ liệu ở thiết bị: gỡ Pro/đăng nhập, khai đường mạng, modal ra ngoài app
+
+Phiếu: HD-0100, NB1R (mức CAO), HD-0027 (đường OIDC hết áp dụng khi gỡ đăng nhập), PRO3. Cần Opus (gỡ xác thực, token Credential Manager).
+
+- [ ] Kiểm kê mọi đường mạng (`cwico-core` `integrity`/`pro`, `app/src-tauri` `integrity.rs`/`account.rs`, CLI, updater, website) ⇒ bảng
+  vào mục Kết quả NB1R
+- [ ] Gỡ Pro + đăng nhập: `cwico_core::pro` (loopback PKCE, JWS, entitlements), `account.rs`, `AccountPanel`, huy hiệu Pro,
+  `ProNotice`; lần chạy đầu bản mới XOÁ refresh token cũ trong Credential Manager + `account.json` (không để rác bí mật)
+- [ ] ADR-0002 sửa đổi (Pro bỏ hẳn), THREAT_MODEL bỏ T liên quan đăng nhập, SECURITY.md, `/privacy`/`bao-mat`: "không thu thập, không
+  gửi dữ liệu; mạng chỉ để kiểm phiên bản/tải cập nhật"
+- [ ] Nút Ủng hộ chỉ ở Cài đặt + Giới thiệu, modal nguyên văn mục 3.7, liên kết `tsumind.com/ung-ho?app=tsucwico`
+- [ ] Modal xác nhận trước mọi lối ra ngoài app (mục 3.9: focus "Huỷ", Esc = Huỷ, không "Đừng hỏi lại") + test
+- [ ] `network-egress.json` từ mẫu, khai E1 (`versions.json`, `latest.json`) + E2 (tải gói đã ký); `check-network-egress.sh` đạt, thêm vào CI
+- [ ] Test chế độ máy bay (đủ tính năng trừ kiểm cập nhật)
+- [ ] Website: bỏ khối Pro; HD-0027 ghi "không áp dụng - đã gỡ đăng nhập" + nhắn phiên `tsumind`
+
+Nghiệm thu: `git grep` không còn `oidc`/`entitlements`/`signin` trong mã; test + CI xanh; cổng egress đạt; rà độc lập opus ĐẠT.
+
+## Phase HD-0018 - Chỉ tiếng Việt (ADR-0021)
+
+- [ ] `ui/src/i18n.ts` chỉ còn chuỗi `vi`; bỏ dò ngôn ngữ hệ thống + mục chọn "Ngôn ngữ"; giá trị đã lưu `en` ⇒ coi như `vi`
+- [ ] CLI, chuỗi Rust hiển thị (nếu có bản EN), ghi chú phát hành, manifest winget/Scoop, README: chỉ tiếng Việt
+- [ ] Website: `lang="vi"`, không `hreflang`, không `/en` (đo: hiện không có - ghi kết quả)
+- [ ] PR riêng `refactor(i18n): chỉ giữ tiếng Việt (ADR-0021)`; ảnh vàng/axe chạy lại
+
+Nghiệm thu: `git grep` không còn khối chuỗi `en`; test UI + `check:app-gate` xanh.
+
+## Phase UT1 - Nền tảng: Website → Windows x64; ẩn nền tảng đã dừng
+
+Phiếu: UT1, HD-0179, KN5R, NN1.
+
+- [ ] Đo: không job macOS/iOS/Linux đóng gói, không ARM64 (14/12: không thấy) ⇒ ghi Kết quả; `bundle.targets` chỉ Windows x64
+- [ ] Danh sách nền tảng là MỘT mảng trong mã website/app; README, `/tai-ve/`, trang chủ bỏ nhắc Linux/macOS (đo 14/12: README,
+  `noi-dung.ts`, `index.astro`, `tai-ve.astro`)
+- [ ] CI: `check-nen-tang-dung.py website/src ui/src/i18n.ts README.md`; `ci.yml` thêm `workflow_dispatch:`
+- [ ] `docs/ARCHITECTURE.md` mục "Nền tảng" (ADR-0009 2.3); `docs/vi/PHAT-TRIEN.md` theo mẫu (vòng Debug x64)
+- [ ] Đổi danh sách nền tảng ⇒ phiếu `WEB` cho `tsumind-org/tsumind`
+
+Nghiệm thu: `check-standards.sh` mục 5g/5j đạt, cổng nền tảng dừng đạt.
+
+## Phase HH1 - Kế hoạch huy hiệu + huy hiệu "bản cũ"
+
+Phiếu: HH1, HD4R, HD9R.
+
+- [ ] `## Kế hoạch huy hiệu` trong PLAN theo `CERTIFICATION.md` mục 3 (C1-C11; BP 16838; C4 "chưa - chỉ đường miễn phí"; C10/C11)
+- [ ] Hồ sơ BP 16838: `homepage_url`/`repo_url` sang tên mới (`bp-url.cjs`), câu trả lời còn đúng
+- [ ] Website đạt `CERTIFICATION.md` 2.2 điểm 2 (`sitemap.xml`, `robots.txt` có `Sitemap:` tuyệt đối, title/description)
+- [ ] Huy hiệu bản cũ (`APP_INTEGRITY.md` 2.6): ghép icon bằng `ghep-huy-hieu.mjs`, hiện ở khay + overlay thanh tác vụ + trong app;
+  đếm `k` từ `recent` bản kê đã kiểm chữ ký; test k=0/1/≥2/thiếu `recent`; `app-integrity.json` `update_gate.badge`
+
+Nghiệm thu: cổng 5e đạt, hết lưu ý "thiếu Kế hoạch huy hiệu".
+
+## Phase HD-0157 - Logo/icon trọn vẹn + giao diện app chung
+
+Phiếu: HD-0157, HD-0121, HD-0144.
+
+- [ ] Logo nguồn SVG/PNG nền trong suốt, không chữ thừa; rà `brand-assets.mjs` không cắt hình ở mọi cỡ; đủ lớp `.ico` 16-256, favicon,
+  apple-touch, khay 16-64
+- [ ] CSS bỏ `border-radius`/`clip-path`/`mask` trên logo; CI `check-logo-nen.py ... --css`
+- [ ] App theo `DESIGN_SYSTEM.md` 5.1 (`data-platform="desktop"`, nút gradient, kính mờ chỉ thanh đầu/menu/hộp thoại); làm cùng lần phát hành
+  có sửa giao diện
+- [ ] Ảnh chụp thật 390/1280 px Sáng/Tối + icon trên Windows (👤 phần Windows) ⇒ phiếu `WEB` cho `tsumind-org/tsumind`
+
+Nghiệm thu: `check-logo-nen.py` đạt; ảnh vàng cập nhật; axe 0.
+
+## Phase HD-0007 - Cổng tên TsuMIND chặt
+
+- [ ] Website: canonical, ảnh chia sẻ, liên kết `tsudev.com` ⇒ `tsumind.com` (địa chỉ mới trả 200 trước)
+- [ ] Chỗ giữ tên cũ (khoá ký, repo cũ, `identifier` - DL1, lịch sử) khai `TMNC-EXCEPTION`/`allowlist-legacy.txt`
+- [ ] `NAMING_LEGACY=full NAMING_STRICT=1 .standards/scripts/check-naming.sh` đạt, bật trong CI
+
+## Phase DP-0005 - Tuyên bố liên tục khoá ký
+
+- [ ] Kiểm kê khoá ký tự quản (updater Tauri/minisign, khoá bản kê ghim chỉ là khoá công khai của hệ)
+- [ ] `docs/key-continuity/tsucwico.json` (khoá CÔNG KHAI từ bản đã phát hành, `--van-tay`), ký trong CI theo
+  `templates/lien-tuc-khoa/ky-tuyen-bo-tauri.yml`; `kiem-lien-tuc-khoa.py` thoát 0 ⇒ phiếu `WEB`
+- [ ] KHÔNG xoay/đổi khoá ký
+
+## Phase TK1 - Token nền tảng theo ADR-0003/ADR-0031
+
+- [ ] Liệt kê chỗ đọc token (grep TÊN tệp/biến); xếp tầng, ghi `AGENTS.md` B.1 "Token nền tảng"
+- [ ] `scripts/deploy-website.sh` bỏ `~/.config/tsumind/cloudflare.env` (token hạ tầng), đọc tầng 1 `cloudflare-tsumind-pages.env` qua
+  `tsu-kv`, ghim `account_id`, `--kiem` trước khi ghi
+- [ ] Đích tầng 0: workflow deploy website khi merge `main` (`environment: production`, secret Environment, action ghim SHA)
+- [ ] Sổ hạn: mỗi token dùng có dòng trong `so-han.tsv`; thiếu token ⇒ việc 👤 trong STATE kèm tầng + nhóm quyền
+
+## Phase FUZZ1 - Fuzz cho mã đọc dữ liệu không tin cậy
+
+Xem hàng đợi STATE. Cần Opus.
+
+- [ ] `cargo-fuzz` cho `cwico-core`: bản kê + chữ ký `integrity`, `latest.json`, `.tsubak`, phân tích registry/tệp
+- [ ] Job CI fuzz ngắn mỗi PR + dài theo lịch; corpus nhỏ trong repo
+- [ ] THREAT_MODEL mục 5 bỏ dòng `FuzzingID`
+
+Nghiệm thu: Scorecard `FuzzingID` đóng.
+
+## Phase HD-0057 - Đóng phiếu quy trình
+
+Phiếu không cần mã sản phẩm, chỉ đo + điền Kết quả: AM1, HD3, KN9R, HD-0057, DP-0001, DP-0002, CT0, V1, WR1-CWICO, SEC3, GH1, NN1
+(phần quy trình), `20261114-01`, `20261116-01`.
+
+- [ ] Gỡ ghi chú "chờ chủ dự án duyệt" có gốc ADR-0014/0015/0020/0023 ở `AGENTS.md`/STATE/PLAN (giữ 4 rào chắn); dòng bản quyền
+  `TsuDEV` ⇒ `TsuMIND` ở `LICENSE`/`NOTICE`/siêu dữ liệu
+- [ ] Bước 👤 trong STATE phân nhóm A/B/C (ADR-0014 2.5): nhóm A tự làm
+- [ ] Ruleset đổi tên `main-protection`/`release-tags` (chỉ trường `name`, phiên điều phối nếu thiếu quyền ⇒ phiếu `XD`)
+- [ ] `tsu-phieu kiem` đạt; `tsu-phieu don --kiem` rồi dọn phiếu đóng; dọn nhánh remote đã gộp (đo 14/12: nhiều nhánh `chore/*` cũ)
+- [ ] Điền Kết quả + đổi trạng thái từng phiếu, nhắn phiên điều phối
