@@ -55,7 +55,7 @@ jobs:
           v="${INPUT_VERSION:-${TAG#v}}"
           if [[ -z "$v" ]]; then
             tag=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
-            if [[ ! "$tag" =~ ^v[0-9]{2}\.[1-9][0-9]?\.[0-3][0-9][0-9]{2}$ ]]; then
+            if [[ ! "$tag" =~ ^v[0-9]{2}\.([1-9]|1[0-2])\.[0-3][0-9][0-9]{2}$ ]]; then
               echo "Release mới nhất \`$tag\` không theo khuôn vYY.M.DDNN - chưa có gì để nâng." | tee -a "$GITHUB_STEP_SUMMARY"
               echo "skip=true" >> "$GITHUB_OUTPUT"
               exit 0
@@ -76,13 +76,15 @@ jobs:
           python3 -I scripts/nang-ban-ke.py --channel tu-dong --version "$VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Mở Issue - chưa nâng được latest
-        if: failure() && steps.nang.outcome == 'failure'
+        # Cả lỗi ở bước chọn phiên bản (API GitHub, chưa có Release) - lượt theo lịch không được hỏng im lặng.
+        if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.ver.outputs.version }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
+          VERSION="${VERSION:-chưa xác định}"
           printf '%s\n' "Chưa nâng được \`latest\` trên bản kê tsumind.com cho \`v$VERSION\` (ADR-0003 mục 13)." "" \
             "- Lượt chạy: $RUN" \
             "- 401/503: thiếu/sai \`TSU_VERSIONS_TOKEN\` ở Environment \`versions\`." \

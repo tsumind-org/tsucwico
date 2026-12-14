@@ -64,8 +64,8 @@ không làm rối mã). tsudev.com đã chạy: `versions.json` + `.sig` (JWS t�
     `codegen-units = 1`, `panic = "abort"` (giữ `opt-level = "z"`); `release.yml` thêm `--remap-path-prefix` bỏ đường dẫn
     máy dựng. Không làm rối mã, không packer (5.3).
 13. **Nâng `latest`** (chốt chặn theo kênh): workflow `kenh-phat-hanh.yml` chạy khi Release được **Publish**, mỗi 6 giờ và
-    `workflow_dispatch`; Environment `versions`, secret `TSU_VERSIONS_TOKEN`, quyền `contents: read`. Kênh `github`: POST
-    `url` = `.../releases/tag/v<bản>`. Kênh `scoop`: chỉ khi `bucket/tsucwico.json` ở `tsudev-org/scoop-bucket` có
+    `workflow_dispatch`; Environment `versions`, secret `TSU_VERSIONS_TOKEN`, quyền `contents: read` (+ `issues: write` để báo lỗi). Kênh `github`: POST
+    `url` = `.../releases/tag/v<bản>`. Kênh `scoop`: chỉ khi `bucket/tsucwico.json` ở `tsumind-org/scoop-bucket` có
     `version` bằng bản mới. `409 version_not_newer` = xong; `409 download_unverified` thử lại 3 lần cách 2 phút; lỗi ⇒ mở
     Issue, không chạm Release. Release vẫn là **nháp tới khi chủ dự án Publish** - không có đường nào nâng `latest` trước.
 

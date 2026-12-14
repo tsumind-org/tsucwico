@@ -115,6 +115,7 @@ Before publishing, confirm on the draft:
 - [ ] The MSI and NSIS installers are attached and their sizes look sane
 - [ ] Title is `Tsu Cwico <version>`; files are `tsucwico_<semver>_windows-x64-setup.exe`, `..._windows-x64.msi`, `..._windows-x64-cli.exe` (`cli.exe info` runs), `..._sbom.spdx.json`
 - [ ] `SHA256SUMS.txt`, `SHA256SUMS.txt.sigstore.json` and `SHA256SUMS.txt.sig` are attached; the sums list every `.exe`, `.msi`, `.sig`, `latest.json` and the SBOM; the `cosign verify-blob` command in the notes passes
+- [ ] The build job is green, including both "carries no build-machine path" checks (ADR-0003 section 12). They run after tauri-action has already uploaded the installers, so if one fails **delete the draft** (and its tag) instead of publishing it, fix, and tag again
 - [ ] The `virustotal` job is green (or skipped without `VT_API_KEY`); a flagged file means a false-positive report first (DISTRIBUTION_TRUST.md 3)
 - [ ] **First release named Tsu Cwico only** (ADR-0001): on a Windows VM with a snapshot, install 26.11.1002 by MSI, launch, accept the update - one "Tsu Cwico" entry in Add/Remove Programs, none called tsudev-cwico; repeat with the 26.11.1002 NSIS setup
 - [ ] The release notes read the way you want them to, in a blocking dialog
