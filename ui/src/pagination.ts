@@ -1,5 +1,5 @@
 /**
- * Record-list paging, per the tsudev DATA_TABLE standard.
+ * Record-list paging, per the TsuMIND DATA_TABLE standard.
  *
  * Every list that can grow past ten rows gets a page-size picker in its
  * bottom-left corner: 10 / 20 / 50 / 100 / 200, default 10, remembered per
@@ -17,7 +17,9 @@ export const PAGE_SIZES = [10, 20, 50, 100, 200] as const;
 export type PageSize = (typeof PAGE_SIZES)[number];
 export const DEFAULT_PAGE_SIZE: PageSize = 10;
 
-const storageKey = (table: string) => `tsudev.pagesize.${table}`;
+const storageKey = (table: string) => `tsumind.pagesize.${table}`;
+/** Khóa cũ (trước đợt đổi tên thương hiệu): chỉ ĐỌC khi khóa mới trống. */
+const legacyStorageKey = (table: string) => `tsudev.pagesize.${table}`; // TMNC-EXCEPTION: đọc cài đặt cũ, không ghi
 
 export function isPageSize(value: unknown): value is PageSize {
   return PAGE_SIZES.includes(value as PageSize);
@@ -30,8 +32,11 @@ export function isPageSize(value: unknown): value is PageSize {
  */
 export function readPageSize(table: string): PageSize {
   try {
-    const raw = Number(window.localStorage.getItem(storageKey(table)));
-    return isPageSize(raw) ? raw : DEFAULT_PAGE_SIZE;
+    const store = window.localStorage;
+    const current = Number(store.getItem(storageKey(table)));
+    if (isPageSize(current)) return current;
+    const legacy = Number(store.getItem(legacyStorageKey(table)));
+    return isPageSize(legacy) ? legacy : DEFAULT_PAGE_SIZE;
   } catch {
     return DEFAULT_PAGE_SIZE;
   }

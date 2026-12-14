@@ -2,7 +2,7 @@ name: Release
 
 on:
   push:
-    # tsudev-standards VERSIONING.md 2.2 (v3): v26.11.1901. Up to 26.11.1002
+    # tsumind-standards VERSIONING.md 2.2 (v3): v26.11.1901. Up to 26.11.1002
     # tags were tsudev-cwico-v* (docs/adr/0001); those stay as they are.
     tags: ["v[0-9]*"]
   workflow_dispatch:
@@ -124,14 +124,14 @@ jobs:
         with:
           projectPath: app/src-tauri
           tagName: ${{ github.ref_name }}
-          # VERSIONING.md 2.2: "{product} {version}" - Tsu Cwico 26.11.1901.
-          releaseName: Tsu Cwico ${{ steps.ver.outputs.display }}
+          # VERSIONING.md 2.2: "{product} {version}" - TsuCwico 26.11.1901.
+          releaseName: TsuCwico ${{ steps.ver.outputs.display }}
           releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: true
           # `latest.json` is what installed copies poll. Without it the
           # updater has nothing to read and no update is ever delivered.
           uploadUpdaterJson: true
-          # The bundler names files after productName ("Tsu Cwico_..."); the
+          # The bundler names files after productName ("TsuCwico_..."); the
           # release carries {package}_{version}_{os}-{arch}[-{kind}] instead
           # (VERSIONING.md 2.2), which packaging/package.json,
           # tools/winget-manifest.ps1, Scoop and the website all expect:
@@ -165,7 +165,7 @@ jobs:
       # The CLI and the desktop app are both called cwico.exe inside
       # target/release, so the CLI is copied out under a release-style name
       # before anything else can overwrite it. Users get it from the release
-      # page (and cwico.tsudev.com/dong-lenh/) instead of building from source.
+      # page (and cwico.tsumind.com/dong-lenh/) instead of building from source.
       - name: Name the CLI for release
         id: cli
         shell: bash

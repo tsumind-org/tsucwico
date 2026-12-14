@@ -24,6 +24,10 @@ jobs:
       - name: Đối chiếu với bộ quy ước trung tâm
         run: ./scripts/sync-standards.sh --check
 
+      # NAMING_CONVENTION.md mục 14 (TM7): không còn tên TsuDEV/tsudev ngoài allowlist-legacy.txt hay TMNC-EXCEPTION.
+      - name: Cổng kiểm tên (strict)
+        run: NAMING_LEGACY=full NAMING_STRICT=1 .standards/scripts/check-naming.sh
+
       # AUTH_AND_ACCOUNT.md mục 2.1: không ô mật khẩu, SDK nhà cung cấp hay trang đăng nhập riêng.
       - name: Một cổng đăng nhập
         run: bash .standards/scripts/check-central-login.sh --strict
@@ -33,12 +37,12 @@ jobs:
       - name: Kiểm tra tài sản nhận diện (desktop)
         run: |
           set -e
-          for f in assets/brand/tsudev-logo.png \
+          for f in assets/brand/tsumind/tsumind-symbol-256.png \
                    app/src-tauri/icons/icon.ico app/src-tauri/icons/32x32.png \
                    app/src-tauri/icons/128x128.png app/src-tauri/icons/128x128@2x.png \
                    app/src-tauri/installer/nsis-header.bmp app/src-tauri/installer/nsis-sidebar.bmp \
                    app/src-tauri/installer/wix-banner.bmp app/src-tauri/installer/wix-dialog.bmp \
-                   ui/public/brand/logo-cwico-256.png ui/public/brand/logo-tsudev-96.png \
+                   ui/public/brand/logo-cwico-256.png ui/public/brand/logo-tsumind-96.png \
                    ui/public/brand/favicon.ico ui/public/brand/favicon-32.png; do
             test -s "$f" || { echo "Thiếu tài sản bắt buộc: $f (BRAND_ASSETS.md mục 12)"; exit 1; }
           done

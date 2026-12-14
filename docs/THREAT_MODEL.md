@@ -1,4 +1,4 @@
-# Mô hình mối đe doạ - Tsu Cwico
+# Mô hình mối đe doạ - TsuCwico
 
 > Phạm vi: đăng nhập TsuDEV tùy chọn + quyền lợi TsuDEV Pro (ADR-0002 phase P2, PRODUCT_POLICY 7.4-7.6) và cổng phiên bản
 > (bản kê ký, dấu `426`, CLI - ADR-0003, APP_INTEGRITY 2).

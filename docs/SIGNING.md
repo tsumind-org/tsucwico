@@ -1,9 +1,9 @@
 <div align="center">
-<a href="https://tsudev.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/brand/tsudev-wordmark-dark.png"><img src="../assets/brand/tsudev-wordmark.png" alt="TsuDEV" height="24"></picture></a>
+<a href="https://tsumind.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/brand/tsumind/tsumind-wordmark-240w.png"><img src="../assets/brand/tsumind/tsumind-wordmark-light-240w.png" alt="TsuMIND" height="24"></picture></a>
 
 # Signing
 
-<a href="https://tsudev.com">tsudev.com</a>
+<a href="https://tsumind.com">tsumind.com</a>
 </div>
 
 ---
@@ -107,7 +107,7 @@ That is the actual reason to sign, more than any single warning.
 
 **[SignPath Foundation](https://signpath.org/)** issues free OV code-signing
 certificates to qualifying open-source projects, with the key held in an HSM
-and signing driven from CI. Tsu Cwico meets the substantive conditions -
+and signing driven from CI. TsuCwico meets the substantive conditions -
 OSI-approved licence (MIT), public repository owned by the maintainers, no
 proprietary components - with three things to do first:
 

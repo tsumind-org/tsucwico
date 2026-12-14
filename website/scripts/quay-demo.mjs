@@ -71,7 +71,7 @@ async function bam(loc, { cho: sau = 700 } = {}) {
 await page.goto(url.href);
 await page.mouse.move(chuot.x, chuot.y);
 await cho(1200);
-noi('Tsu Cwico - gỡ phần mềm thừa trên Windows mà không làm hỏng máy.');
+noi('TsuCwico - gỡ phần mềm thừa trên Windows mà không làm hỏng máy.');
 await cho(3000);
 
 noi('Một lượt quét đọc cả sáu nơi Windows giấu phần mềm: chương trình, UWP, gói nạp sẵn, dịch vụ, tác vụ, khởi động.');
@@ -129,7 +129,7 @@ noi('Song ngữ Việt - Anh, giao diện Sáng / Tối / Theo hệ thống.');
 await bam(page.locator('[aria-label="Sáng"]'), { cho: 2200 });
 await bam(page.getByRole('button', { name: 'Phần mềm' }), { cho: 2400 });
 
-noi('Miễn phí, mã nguồn mở MIT, không tài khoản. Tải tại cwico.tsudev.com');
+noi('Miễn phí, mã nguồn mở MIT, không tài khoản. Tải tại cwico.tsumind.com');
 await cho(3500);
 dangMo.den = giay();
 

@@ -1,7 +1,7 @@
-# Website cwico.tsudev.com
+# Website cwico.tsumind.com
 
 Trang sản phẩm của cwico: [Astro](https://astro.build) dựng trang tĩnh, host trên **Cloudflare Workers Static Assets**
-(Worker `tsucwico-website`, chỉ tài sản tĩnh, không có mã chạy phía máy chủ; tên miền `cwico.tsudev.com` gắn bằng
+(Worker `tsucwico-website`, chỉ tài sản tĩnh, không có mã chạy phía máy chủ; tên miền `cwico.tsumind.com` gắn bằng
 `custom_domain` trong `wrangler.jsonc`). Không dùng Pages: wrangler 4.15x chuyển lệnh tạo dự án Pages mới sang Workers
 và tự cài adapter SSR - xem chú thích trong `wrangler.jsonc`.
 
@@ -54,5 +54,5 @@ FFMPEG=/đường/dẫn/ffmpeg node scripts/quay-demo.mjs http://localhost:5317/
 
 `scan-*-vi.png` và `tweaks-dark-vi.png` chụp trên Windows 11 thật - chụp lại bằng tay trên máy Windows.
 
-Ghi chú vận hành: vùng `tsudev.com` bật Cloudflare Web Analytics tự chèn `beacon.min.js`; CSP của trang này chặn nó (lỗi
+Ghi chú vận hành: vùng `tsumind.com` bật Cloudflare Web Analytics tự chèn `beacon.min.js`; CSP của trang này chặn nó (lỗi
 console vô hại, không gửi dữ liệu). Muốn tắt hẳn thì tắt tự chèn cho host này ở cấu hình vùng, không nới CSP.

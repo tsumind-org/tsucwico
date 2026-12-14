@@ -1,0 +1,4 @@
+{
+  "_ghi_chu": "MỘT chỗ cấu hình địa chỉ gốc của website (canonical, og:url, sitemap, JSON-LD, astro `site`). Tệp tĩnh public/robots.txt và public/.well-known/security.txt không đọc được tệp này nên scripts/check-dist.mjs bắt lệch. Đổi tên miền: sửa đây + hai tệp đó + website/wrangler.jsonc.",
+  "site": "https://cwico.tsumind.com"
+}

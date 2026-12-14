@@ -1,11 +1,11 @@
 /**
- * Brand marks (tsudev-standards BRAND_ASSETS.md section 15, ticket LG1).
+ * Brand marks (tsumind-standards BRAND_ASSETS.md section 15, ticket LG1).
  *
- * - `Brand`: the PRODUCT - the Tsu Cwico logo and name, as in the header of
- *   cwico.tsudev.com. Used wherever the app identifies itself: header, About,
+ * - `Brand`: the PRODUCT - the TsuCwico logo and name, as in the header of
+ *   cwico.tsumind.com. Used wherever the app identifies itself: header, About,
  *   empty state, update and error screens. Opens the product site.
- * - `MakerBrand`: the "made by" block - the current TsuDEV logo (as in the
- *   website footer, 15.5), opening tsudev.com.
+ * - `MakerBrand`: the "made by" block - the current TsuMIND logo (as in the
+ *   website footer, 15.5), opening tsumind.com.
  *
  * Images come from the brand pipeline (`website/scripts/brand-assets.mjs`
  * writes `ui/public/brand/`; CI runs it with `--check`). The name is text,
@@ -92,10 +92,10 @@ export function Brand(props: BrandProps) {
   return (
     <Mark
       {...props}
-      href="https://cwico.tsudev.com"
-      label="mở cwico.tsudev.com / open cwico.tsudev.com"
+      href="https://cwico.tsumind.com"
+      label="mở cwico.tsumind.com / open cwico.tsumind.com"
       logo="./brand/logo-cwico-256.png"
-      name="Tsu Cwico"
+      name="TsuCwico"
       onOpen={openProductSite}
     />
   );
@@ -105,10 +105,10 @@ export function MakerBrand(props: BrandProps) {
   return (
     <Mark
       {...props}
-      href="https://tsudev.com"
-      label="mở tsudev.com / open tsudev.com"
-      logo="./brand/logo-tsudev-96.png"
-      name="TsuDEV"
+      href="https://tsumind.com"
+      label="mở tsumind.com / open tsumind.com"
+      logo="./brand/logo-tsumind-96.png"
+      name="TsuMIND"
       onOpen={openMakerSite}
     />
   );

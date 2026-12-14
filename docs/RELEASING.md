@@ -1,9 +1,9 @@
 <div align="center">
-<a href="https://tsudev.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/brand/tsudev-wordmark-dark.png"><img src="../assets/brand/tsudev-wordmark.png" alt="TsuDEV" height="24"></picture></a>
+<a href="https://tsumind.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/brand/tsumind/tsumind-wordmark-240w.png"><img src="../assets/brand/tsumind/tsumind-wordmark-light-240w.png" alt="TsuMIND" height="24"></picture></a>
 
 # Releasing
 
-<a href="https://tsudev.com">tsudev.com</a>
+<a href="https://tsumind.com">tsumind.com</a>
 </div>
 
 ---
@@ -20,9 +20,9 @@ one that deserves care.
 
 ## Version naming
 
-Releases follow tsudev-standards `VERSIONING.md` 2.2 (v3, from 19 November
+Releases follow tsumind-standards `VERSIONING.md` 2.2 (v3, from 19 November
 2026): version `YY.M.DDNN`, tag `v` + version, release title
-`Tsu Cwico {version}`, files `tsucwico_{version}_windows-x64[-kind].ext`.
+`TsuCwico {version}`, files `tsucwico_{version}_windows-x64[-kind].ext`.
 
 | Situation | Tag | Semver in the manifests |
 |---|---|---|
@@ -113,11 +113,11 @@ Before publishing, confirm on the draft:
 
 - [ ] `latest.json` is attached - without it no update is ever delivered
 - [ ] The MSI and NSIS installers are attached and their sizes look sane
-- [ ] Title is `Tsu Cwico <version>`; files are `tsucwico_<semver>_windows-x64-setup.exe`, `..._windows-x64.msi`, `..._windows-x64-cli.exe` (`cli.exe info` runs), `..._sbom.spdx.json`
+- [ ] Title is `TsuCwico <version>`; files are `tsucwico_<semver>_windows-x64-setup.exe`, `..._windows-x64.msi`, `..._windows-x64-cli.exe` (`cli.exe info` runs), `..._sbom.spdx.json`
 - [ ] `SHA256SUMS.txt`, `SHA256SUMS.txt.sigstore.json` and `SHA256SUMS.txt.sig` are attached; the sums list every `.exe`, `.msi`, `.sig`, `latest.json` and the SBOM; the `cosign verify-blob` command in the notes passes
 - [ ] The build job is green, including both "carries no build-machine path" checks (ADR-0003 section 12). They run after tauri-action has already uploaded the installers, so if one fails **delete the draft** (and its tag) instead of publishing it, fix, and tag again
 - [ ] The `virustotal` job is green (or skipped without `VT_API_KEY`); a flagged file means a false-positive report first (DISTRIBUTION_TRUST.md 3)
-- [ ] **First release named Tsu Cwico only** (ADR-0001): on a Windows VM with a snapshot, install 26.11.1002 by MSI, launch, accept the update - one "Tsu Cwico" entry in Add/Remove Programs, none called tsudev-cwico; repeat with the 26.11.1002 NSIS setup
+- [ ] **First release named TsuCwico only** (ADR-0001): on a Windows VM with a snapshot, install 26.11.1002 by MSI, launch, accept the update - one "TsuCwico" entry in Add/Remove Programs, none called tsudev-cwico; repeat with the 26.11.1002 NSIS setup
 - [ ] The release notes read the way you want them to, in a blocking dialog
 - [ ] **The signature verifies against the key this build carries:**
 

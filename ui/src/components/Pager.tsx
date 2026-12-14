@@ -1,6 +1,6 @@
 /**
  * The footer of a record list: page-size picker on the LEFT, summary in the
- * MIDDLE, page buttons on the RIGHT (tsudev DATA_TABLE sections 3, 6, 7).
+ * MIDDLE, page buttons on the RIGHT (tsumind DATA_TABLE sections 3, 6, 7).
  *
  * The picker never moves - not on a narrow window, not in a modal. Below
  * 640px the footer wraps to two rows with the picker still first.

@@ -123,7 +123,7 @@ export async function applyTweaks(
 }
 
 /**
- * Open https://tsudev.com.
+ * Open https://tsumind.com.
  *
  * The Rust command takes no URL: it always opens the product site. A command
  * that accepted an arbitrary URL would be a phishing primitive if the web
@@ -131,7 +131,7 @@ export async function applyTweaks(
  */
 export async function openProductSite(): Promise<void> {
   if (!isDesktop()) {
-    window.open("https://cwico.tsudev.com", "_blank", "noopener,noreferrer");
+    window.open("https://cwico.tsumind.com", "_blank", "noopener,noreferrer");
     return;
   }
   return call<void>("open_product_site");
@@ -150,15 +150,15 @@ export async function openDownloadPage(): Promise<void> {
 
 export async function openMakerSite(): Promise<void> {
   if (!isDesktop()) {
-    window.open("https://tsudev.com", "_blank", "noopener,noreferrer");
+    window.open("https://tsumind.com", "_blank", "noopener,noreferrer");
     return;
   }
   return call<void>("open_maker_site");
 }
 
 /** The ecosystem donation page; the app never embeds account details (PRODUCT_POLICY 7.4). */
-export const DONATE_URL = "https://tsudev.com/ung-ho?app=tsucwico";
-export const PRO_URL = "https://tsudev.com/pro?app=tsucwico";
+export const DONATE_URL = "https://tsumind.com/ung-ho?app=tsucwico";
+export const PRO_URL = "https://tsumind.com/pro?app=tsucwico"; // TMNC-EXCEPTION: trang tài khoản/Pro chờ TM5;
 
 /**
  * Local keys of notices that no longer exist - the "several devices, no Pro"
@@ -194,7 +194,7 @@ export async function accountRefresh(force = false): Promise<AccountView> {
   return call<AccountView>("account_refresh", { force });
 }
 
-/** Opens the system browser on tsudev.com; resolves once the user is back. */
+/** Opens the system browser on tsumind.com; resolves once the user is back. */
 export async function accountSignIn(): Promise<AccountView> {
   if (!isDesktop()) return fixtures.account();
   return call<AccountView>("account_sign_in");
@@ -211,10 +211,10 @@ export async function accountSignOut(): Promise<AccountView> {
 }
 
 const ACCOUNT_PAGES: Record<AccountPage, string> = {
-  profile: "https://tsudev.com/settings/profile",
-  deletion: "https://tsudev.com/settings/security",
-  "why-sign-in": "https://tsudev.com/privacy#dang-nhap",
-  appeal: "https://tsudev.com/rules#bao-cao",
+  profile: "https://tsudev.com/settings/profile", // TMNC-EXCEPTION: chờ TM5
+  deletion: "https://tsudev.com/settings/security", // TMNC-EXCEPTION: chờ TM5
+  "why-sign-in": "https://tsumind.com/privacy#dang-nhap", // TMNC-EXCEPTION: chờ TM5
+  appeal: "https://tsumind.com/rules#bao-cao", // TMNC-EXCEPTION: chờ TM5
 };
 
 /** A fixed page of the sign-in gateway; on the desktop Rust holds the URL. */

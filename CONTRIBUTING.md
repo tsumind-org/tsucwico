@@ -1,9 +1,9 @@
 <div align="center">
-<a href="https://tsudev.com"><img src="assets/brand/tsudev-logo.png" alt="TsuDEV" width="64" height="81"></a>
+<a href="https://tsumind.com"><img src="assets/brand/tsumind/tsumind-symbol-256.png" alt="TsuMIND" width="64" height="64"></a>
 
 # Contributing
 
-<a href="https://tsudev.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/brand/tsudev-wordmark-dark.png"><img src="assets/brand/tsudev-wordmark.png" alt="TsuDEV" height="24"></picture></a> · <a href="https://tsudev.com">tsudev.com</a>
+<a href="https://tsumind.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/brand/tsumind/tsumind-wordmark-240w.png"><img src="assets/brand/tsumind/tsumind-wordmark-light-240w.png" alt="TsuMIND" height="24"></picture></a> · <a href="https://tsumind.com">tsumind.com</a>
 </div>
 
 ---

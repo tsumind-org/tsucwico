@@ -5,7 +5,7 @@
     "the Python tooling and the Rust runtime cannot drift apart: changing one",
     "implementation without the other fails a test in the language that was",
     "not changed.",
-    "From 19/11/2026 release names follow tsudev-standards VERSIONING.md 2.2 (v3): tag v{YY}.{M}.{DD}{NN}, e.g. v26.11.1901.",
+    "From 19/11/2026 release names follow tsumind-standards VERSIONING.md 2.2 (v3): tag v{YY}.{M}.{DD}{NN}, e.g. v26.11.1901.",
     "legacyNames: releases up to 26.11.1002 were tagged tsudev-cwico-vYY.M.D[.N] (docs/adr/0001); tsucwico-vYY.M.D[.N] was the scheme between the rename and v3. Both must keep parsing.",
     "updaterOrder: semvers of builds already installed on users' machines, then the next release; the updater compares these as semver (VERSIONING.md 2.4)."
   ],

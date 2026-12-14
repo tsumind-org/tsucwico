@@ -1,6 +1,6 @@
-// Bộ lọc danh mục cho cwico.tsudev.com (Quy tắc, Tinh chỉnh).
+// Bộ lọc danh mục cho cwico.tsumind.com (Quy tắc, Tinh chỉnh).
 // Tăng cường dần: khi tắt JavaScript, danh mục vẫn hiện đầy đủ; tệp này chỉ thêm ô tìm và nhóm lọc.
-// Chuẩn: tsudev-standards SEARCH_AND_FILTER.md - tìm từ 2 ký tự, debounce 350ms, tìm không dấu
+// Chuẩn: tsumind-standards SEARCH_AND_FILTER.md - tìm từ 2 ký tự, debounce 350ms, tìm không dấu
 // (đ -> d), tô sáng đúng vị trí trên chuỗi GỐC có dấu, trạng thái rỗng có gợi ý.
 (() => {
   'use strict';
@@ -15,8 +15,11 @@
     const tuUrl = Number(url.searchParams.get('page_size'));
     if (PAGE_SIZES.includes(tuUrl)) return tuUrl;
     try {
-      const nho = Number(localStorage.getItem(`tsudev.pagesize.${bang}`));
+      const nho = Number(localStorage.getItem(`tsumind.pagesize.${bang}`));
       if (PAGE_SIZES.includes(nho)) return nho;
+      // Khóa cũ (trước đợt đổi tên thương hiệu): chỉ đọc khi khóa mới trống.
+      const cu = Number(localStorage.getItem(`tsudev.pagesize.${bang}`)); // TMNC-EXCEPTION: đọc cài đặt cũ, không ghi
+      if (PAGE_SIZES.includes(cu)) return cu;
     } catch { /* bộ nhớ bị chặn */ }
     return 10;
   }
@@ -117,7 +120,7 @@
     let dauTien = 0;
     chonMoc.addEventListener('change', () => {
       moc = Number(chonMoc.value);
-      try { localStorage.setItem(`tsudev.pagesize.${ten}`, String(moc)); } catch { /* bỏ qua */ }
+      try { localStorage.setItem(`tsumind.pagesize.${ten}`, String(moc)); } catch { /* bỏ qua */ }
       trang = Math.floor(dauTien / moc) + 1; // giữ bản ghi đầu đang xem
       apDung(false);
       chonMoc.focus();

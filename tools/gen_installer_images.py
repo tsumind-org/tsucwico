@@ -3,7 +3,7 @@
 Generate the installer artwork (BRAND_ASSETS.md section 12: "Ảnh mở đầu bản cài").
 
 Source: assets/brand/app/icon-1024.png, the cwico product logo (square, transparent), an output
-of the official tsudev brand pipeline (BRAND_ASSETS.md section 1). The image
+of the official tsumind brand pipeline (BRAND_ASSETS.md section 1). The image
 wordmark is NOT used: it carries its own small owl, so pairing it with the mark
 shows two owls, and cropping it would be the hand-cut BRAND_ASSETS forbids.
 The installer's own text already names the product.

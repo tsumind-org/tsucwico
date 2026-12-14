@@ -1,9 +1,9 @@
 <div align="center">
-<a href="https://tsudev.com"><img src="assets/brand/tsudev-logo.png" alt="TsuDEV" width="64" height="81"></a>
+<a href="https://tsumind.com"><img src="assets/brand/tsumind/tsumind-symbol-256.png" alt="TsuMIND" width="64" height="64"></a>
 
 # Security policy
 
-<a href="https://tsudev.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/brand/tsudev-wordmark-dark.png"><img src="assets/brand/tsudev-wordmark.png" alt="TsuDEV" height="24"></picture></a> · <a href="https://tsudev.com">tsudev.com</a>
+<a href="https://tsumind.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/brand/tsumind/tsumind-wordmark-240w.png"><img src="assets/brand/tsumind/tsumind-wordmark-light-240w.png" alt="TsuMIND" height="24"></picture></a> · <a href="https://tsumind.com">tsumind.com</a>
 </div>
 
 ---
@@ -94,7 +94,7 @@ a bug, not a trade-off:
    nothing but a payload signed by the pinned key) - no filesystem, shell or
    HTTP plugin. Everything else the front end can do goes through this
    project's own commands, which are individually reviewable.
-5. **`open_product_site` takes no URL.** It always opens `https://tsudev.com`.
+5. **`open_product_site` takes no URL.** It always opens `https://tsumind.com`.
    A command that accepted an arbitrary URL would be a phishing primitive if
    the web view were ever compromised.
 6. **Every destructive run is recoverable.** A restore point and `.reg`
@@ -117,14 +117,14 @@ cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json `
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
-Releases built before the GitHub organisation was renamed (`tsudev-org` → `tsumind-org`, 30/11/2026; up to
+Releases built before the GitHub organisation was renamed (`tsumind-org` → `tsumind-org`, 30/11/2026; up to
 `v26.11.1901`) carry the old identity in their certificates. Verify them with the old name, anchored to that tag
 (TMNC-EXCEPTION: historical signing identity):
 
 ```powershell
-gh attestation verify .\tsucwico_26.11.1901_windows-x64.msi --repo tsudev-org/tsucwico
+gh attestation verify .\tsucwico_26.11.1901_windows-x64.msi --repo tsumind-org/tsucwico
 cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json `
-  --certificate-identity-regexp '^https://github.com/tsudev-org/tsucwico/\.github/workflows/release\.yml@refs/tags/v26\.11\.1901$' `
+  --certificate-identity-regexp '^https://github.com/tsumind-org/tsucwico/\.github/workflows/release\.yml@refs/tags/v26\.11\.1901$' `
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 

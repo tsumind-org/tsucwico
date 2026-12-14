@@ -1,5 +1,5 @@
 /**
- * Optional TsuDEV account + the Pro screen (ADR-0002 P2).
+ * Optional TsuMIND account + the Pro screen (ADR-0002 P2).
  *
  * Nothing here nags: no prompt to sign in anywhere else in the app, and the
  * subscription terms (PRODUCT_POLICY 7.5, verbatim) stand before the button.

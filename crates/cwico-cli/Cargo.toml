@@ -1,6 +1,6 @@
 [package]
 name        = "cwico-cli"
-description = "Headless command-line interface for Tsu Cwico."
+description = "Headless command-line interface for TsuCwico."
 version.workspace      = true
 edition.workspace      = true
 rust-version.workspace = true
@@ -13,7 +13,7 @@ license.workspace      = true
 name = "cwico"
 path = "src/main.rs"
 
-# Version information in cwico.exe (CompanyName = TsuDEV, FileVersion
+# Version information in cwico.exe (CompanyName = TsuMIND, FileVersion
 # YY.M.DDNN.0): DISTRIBUTION_TRUST.md 3 and VERSIONING.md 2.2. Antivirus
 # heuristics and Windows "Properties > Details" read it. The same crate
 # tauri-build uses for the desktop app, so no new dependency in the lock file.

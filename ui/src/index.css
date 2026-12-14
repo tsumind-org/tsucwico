@@ -4,7 +4,7 @@
    alias them below. Theme is chosen by <html data-theme="light|dark">. */
 @import "../../.standards/tokens/tokens.css";
 
-/* Product identity (DESIGN_SYSTEM 1.2, tsudev-standards v5.0.0): accent
+/* Product identity (DESIGN_SYSTEM 1.2, tsumind-standards v5.0.0): accent
    colours, corner radii and the display font of `data-product="cwico"` come
    from products.css - never redefined here. */
 @import "../../.standards/tokens/products.css";
@@ -160,7 +160,7 @@ body {
   animation: cwico-sweep 1.4s ease-in-out infinite;
 }
 
-/* Supporter badge (tsudev-standards assets/badges/tsu-badge-donor-*.svg). */
+/* Supporter badge (tsumind-standards assets/badges/tsu-badge-donor-*.svg). */
 .tsu-badge-donor {
   background: #ccfbf1;
   border-color: #0f766e;

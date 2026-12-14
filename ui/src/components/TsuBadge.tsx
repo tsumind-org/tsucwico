@@ -1,6 +1,6 @@
 /**
  * Pro / supporter badge, redrawn from the ecosystem's SVG masters
- * (tsudev-standards `assets/badges/`, PRODUCT_POLICY 4 and 7.5): same colours,
+ * (tsumind-standards `assets/badges/`, PRODUCT_POLICY 4 and 7.5): same colours,
  * pill shape and labels; real text so screen readers and zoom work. No
  * animation here, so reduced motion needs nothing extra.
  */

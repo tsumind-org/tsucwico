@@ -3,13 +3,15 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { Marked } from 'marked';
+import cauHinhSite from '../../site.json';
 
 export const REPO = 'tsumind-org/tsucwico';
 export const REPO_URL = `https://github.com/${REPO}`;
-export const SITE = 'https://cwico.tsudev.com';
-export const SAN_PHAM = 'Tsu Cwico';
+/** Địa chỉ gốc website: đọc từ website/site.json (MỘT chỗ cấu hình, cùng astro.config.mjs). */
+export const SITE: string = cauHinhSite.site;
+export const SAN_PHAM = 'TsuCwico';
 /** Trang Ủng hộ trung tâm của hệ sinh thái (quyết định 20261112-02): site sản phẩm chỉ trỏ về đây, không nhúng STK/QR. */
-export const UNG_HO_URL = 'https://tsudev.com/ung-ho';
+export const UNG_HO_URL = 'https://tsumind.com/ung-ho';
 
 // Gốc repo: build chạy trong website/ (npm run build), nên gốc là thư mục cha.
 const GOC = normalize(join(process.cwd(), '..'));

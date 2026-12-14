@@ -1,4 +1,4 @@
-// PRODUCT_POLICY mục 1 (tsudev-standards v3.8.0): lần chạy đầu - chưa có lựa chọn đã lưu - đi theo hệ thống.
+// PRODUCT_POLICY mục 1 (tsumind-standards v3.8.0): lần chạy đầu - chưa có lựa chọn đã lưu - đi theo hệ thống.
 // Máy đã cài vẫn giữ lựa chọn cũ vì App.tsx luôn lưu `cwico.theme` / `cwico.locale` ngay lần chạy trước.
 import type { Locale } from "./types";
 

@@ -1,0 +1,144 @@
+# allowlist-legacy.txt - dòng còn tên cũ ĐƯỢC GIỮ có chủ đích (check-naming.sh, NAMING_CONVENTION mục 13).
+# Mỗi dòng là biểu thức đầu dòng khớp "<tệp>:<số dòng>:<nội dung>". Dòng theo nội dung (không theo số dòng) để không gãy khi sửa tệp.
+# Mục chờ dọn: B8 (định danh app/thư mục dữ liệu), B10 (updater/winget/Scoop), TM5 (OIDC), TM10 (email), INT1-2 (tệp phiên khác).
+
+# lịch sử bàn giao/nhật ký giữ nguyên văn
+^logs/
+# mục phát hành cũ giữ nguyên văn
+^CHANGELOG.md:
+# nhật ký phiên cũ
+^docs/sessions/
+# ADR lịch sử (ADR-0001 mô tả chính việc đổi tên)
+^docs/adr/
+# manifest winget ĐÃ phát hành (id tsudev.cwico không đổi, cầu nối B10)
+^packaging/winget/manifests/
+# kiểm thử nâng cấp từ bản tsudev-cwico (DL1/B8)
+^tools/sandbox/
+# hook dọn bản cài tsudev-cwico cũ + khoá registry theo productName (B8)
+^app/src-tauri/installer/hooks.nsh:
+# INT1-2 (phiên khác đang sửa) - dọn ở phiên đó
+^crates/cwico-core/src/integrity/
+# INT1-2 (phiên khác đang sửa)
+^app/src-tauri/src/integrity.rs:
+# INT1-2 (phiên khác đang sửa)
+^app/src-tauri/src/account.rs:
+# INT1-2 (phiên khác đang sửa)
+^app/src-tauri/src/update.rs:
+# đăng nhập/OIDC tsudev.com chờ TM5
+^crates/cwico-core/src/pro/
+# PLAN: mục INT1 do phiên khác giữ; dòng TM7 là trích dẫn tên cũ
+^docs/PLAN.md:
+# tệp do bộ quy ước đồng bộ (không sửa tay)
+^scripts/check-standards.sh:
+# tệp do bộ quy ước đồng bộ (không sửa tay)
+^scripts/sync-standards.sh:
+# bản quyền chủ sở hữu - chủ dự án tự quyết định đổi (cổng bản quyền)
+^LICENSE:
+
+# Giữ có chủ đích, theo nội dung từng tệp:
+^\.github/ISSUE_TEMPLATE/bug\.yml:[0-9]*:.*%LOCALAPPDATA%\\tsudev-cwico
+^\.github/workflows/release\.yml:[0-9]*:.*tsudev-cwico-v
+^\.github/workflows/release\.yml:[0-9]*:.*tsudev-cwico-v26\.11\.10
+^AGENTS\.md:[0-9]*:.*tsudev-cwico
+^README\.md:[0-9]*:.*tsudev-cwico
+^README\.md:[0-9]*:.*tsudev-cwico-v
+^README\.md:[0-9]*:.*tsudev\.cwico
+^SECURITY\.md:[0-9]*:.*security@tsudev\.com
+^app/src-tauri/tauri\.conf\.json:[0-9]*:.*"productName": "Tsu Cwico"
+^app/src-tauri/tauri\.conf\.json:[0-9]*:.*com\.tsudev\.cwico
+^crates/cwico-cli/src/main\.rs:[0-9]*:.*%LOCALAPPDATA%\\tsudev-cwico
+^crates/cwico-cli/src/main\.rs:[0-9]*:.*tsudev-cwico
+^crates/cwico-core/src/version\.rs:[0-9]*:.*tsudev-cwico
+^crates/cwico-core/src/version\.rs:[0-9]*:.*tsudev-cwico-v26\.11\.10\.2
+^crates/cwico-core/src/version\.rs:[0-9]*:.*tsudev-cwico-v26\.8\.19
+^crates/cwico-win/src/protected\.rs:[0-9]*:.*tsudev-cwico\.exe
+^data/version-cases\.json:[0-9]*:.*tsudev-cwico-v26\.11\.10\.2
+^data/version-cases\.json:[0-9]*:.*tsudev-cwico-v26\.8\.19
+^data/version-cases\.json:[0-9]*:.*tsudev-cwico-vYY\.M\.D
+^docs/CODE-SIGNING-POLICY\.md:[0-9]*:.*%LOCALAPPDATA%\\tsudev-cwico
+^docs/CODE-SIGNING-POLICY\.md:[0-9]*:.*//github\.com/tsumind-tsudev
+^docs/CODE-SIGNING-POLICY\.md:[0-9]*:.*@tsumind-tsudev
+^docs/CODE-SIGNING-POLICY\.md:[0-9]*:.*security@tsudev\.com\.
+^docs/README\.vi\.md:[0-9]*:.*tsudev-cwico
+^docs/README\.vi\.md:[0-9]*:.*tsudev-cwico-v
+^docs/README\.vi\.md:[0-9]*:.*tsudev-cwico-v26\.11\.10\.2
+^docs/README\.vi\.md:[0-9]*:.*tsudev\.cwico
+^docs/RELEASING\.md:[0-9]*:.*/tsudev\.cwico\.installer\.yaml
+^docs/RELEASING\.md:[0-9]*:.*packaging/winget/manifests/t/tsudev
+^docs/RELEASING\.md:[0-9]*:.*tsudev-cwico
+^docs/RELEASING\.md:[0-9]*:.*tsudev-cwico-v26\.11\.10\.2
+^docs/RELEASING\.md:[0-9]*:.*tsudev-cwico-v26\.8\.19
+^docs/SIGNING\.md:[0-9]*:.*/\.tsudev-cwico
+^docs/THREAT_MODEL\.md:[0-9]*:.*%LOCALAPPDATA%\\com\.tsudev\.cwico
+^docs/THREAT_MODEL\.md:[0-9]*:.*//tsudev\.com
+^docs/THREAT_MODEL\.md:[0-9]*:.*com\.tsudev\.cwico
+^docs/THREAT_MODEL\.md:[0-9]*:.*tsudev
+^docs/THREAT_MODEL\.md:[0-9]*:.*tsudev-refresh-token
+^docs/THREAT_MODEL\.md:[0-9]*:.*tsudev\.com
+^docs/THREAT_MODEL\.md:[0-9]*:.*tsudev\.entitlements
+^docs/best-practices\.json:[0-9]*:.*tsudev-cwico-v26\.11\.10\.2
+^docs/best-practices\.json:[0-9]*:.*tsudev-cwico-v26\.8\.19
+^docs/security/trust\.json:[0-9]*:.*//cwico\.tsudev\.com
+^docs/security/trust\.json:[0-9]*:.*//github\.com/tsumind-org/tsucwico/releases/tag/tsudev-cwico-v26\.11\.10\.2
+^docs/security/trust\.json:[0-9]*:.*cwico\.tsudev\.com
+^docs/security/trust\.json:[0-9]*:.*cwico\.tsudev\.com\.
+^docs/security/trust\.json:[0-9]*:.*tsudev\.com
+^docs/store/antivirus\.md:[0-9]*:.*/\.config/tsudev
+^docs/store/antivirus\.md:[0-9]*:.*tsudev-cwico_26\.11\.1002_x64-cli\.exe
+^docs/store/antivirus\.md:[0-9]*:.*tsudev-cwico_26\.11\.1002_x64-setup\.exe
+^docs/store/antivirus\.md:[0-9]*:.*tsudev-cwico_26\.11\.1002_x64_en-US\.msi
+^packaging/msix/AppxManifest\.xml:[0-9]*:.*Tsu Cwico
+^packaging/msix/AppxManifest\.xml:[0-9]*:.*tsudev
+^packaging/msix/AppxManifest\.xml:[0-9]*:.*tsudev\.cwico
+^packaging/msix/README\.md:[0-9]*:.*tsudev
+^packaging/package\.json:[0-9]*:.*tsudev-cwico
+^packaging/package\.json:[0-9]*:.*tsudev-cwico-v26\.11\.10\.2
+^packaging/package\.json:[0-9]*:.*tsudev\.cwico
+^packaging/winget/README\.md:[0-9]*:.*manifests/t/tsudev
+^packaging/winget/README\.md:[0-9]*:.*packaging\\winget\\manifests\\t\\tsudev
+^packaging/winget/README\.md:[0-9]*:.*tsudev\.cwico
+^packaging/winget/README\.md:[0-9]*:.*tsudev\.cwico\.installer\.yaml
+^scripts/deploy-website\.sh:[0-9]*:.*tsudev\.com
+^scripts/host-manifest\.sh:[0-9]*:.*/\.tsudev-cwico
+^scripts/host-manifest\.sh:[0-9]*:.*/projects/tsudev
+^scripts/host-manifest\.sh:[0-9]*:.*HOME/\.tsudev-cwico
+^scripts/submit-winget\.sh:[0-9]*:.*manifests/t/tsudev
+^scripts/submit-winget\.sh:[0-9]*:.*tsudev\.cwico
+^scripts/submit-winget\.sh:[0-9]*:.*tsudev\.cwico-
+^tools/apply_winget_manifest\.py:[0-9]*:.*\.\.\./download/tsudev-cwico-v26\.8\.19
+^tools/apply_winget_manifest\.py:[0-9]*:.*Tsu Cwico
+^tools/apply_winget_manifest\.py:[0-9]*:.*github\.com/tsudev-org/tsudev-cwico
+^tools/apply_winget_manifest\.py:[0-9]*:.*tsudev
+^tools/apply_winget_manifest\.py:[0-9]*:.*tsudev-cwico
+^tools/apply_winget_manifest\.py:[0-9]*:.*tsudev-cwico_
+^tools/apply_winget_manifest\.py:[0-9]*:.*tsudev\.cwico
+^tools/apply_winget_manifest\.py:[0-9]*:.*tsudev\.cwico\.installer\.yaml
+^tools/changelog_section\.py:[0-9]*:.*tsudev-cwico-v
+^tools/changelog_section\.py:[0-9]*:.*tsudev-cwico-v26\.11\.10\.2
+^tools/test_version\.py:[0-9]*:.*tsudev-cwico
+^tools/version\.py:[0-9]*:.*tsudev-cwico
+^tools/version\.py:[0-9]*:.*tsudev-cwico-
+^tools/version\.py:[0-9]*:.*tsudev-cwico-v\.\.\.
+^tools/version\.py:[0-9]*:.*tsudev-cwico-v26\.11\.10\.2
+^tools/version\.py:[0-9]*:.*tsudev-cwico-v26\.8\.19
+^tools/version\.py:[0-9]*:.*tsudev-cwico-v26\.8\.19\.2
+^tools/winget-manifest\.ps1:[0-9]*:.*tsudev-cwico-v26\.11\.10\.2
+^tools/winget-manifest\.ps1:[0-9]*:.*tsudev\.cwico
+^ui/src/pagination\.ts:[0-9]*:.*TsuDEV
+^website/public/\.well-known/security\.txt:[0-9]*:.*security@tsudev\.com
+^website/public/js/loc\.js:[0-9]*:.*TsuDEV
+^website/scripts/check-a11y\.mjs:[0-9]*:.*tsudev-theme
+^website/scripts/check-dist\.mjs:[0-9]*:.*security@tsudev
+^website/scripts/check-dist\.mjs:[0-9]*:.*security@tsudev\.com
+^website/scripts/check-theme\.mjs:[0-9]*:.*tsudev-theme
+^website/src/layouts/Trang\.astro:[0-9]*:.*tsudev-cwico
+^website/src/lib/noi-dung\.ts:[0-9]*:.*//pkg\.tsudev\.com
+^website/src/lib/noi-dung\.ts:[0-9]*:.*tsudev
+^website/src/lib/noi-dung\.ts:[0-9]*:.*tsudev-cwico
+^website/src/lib/noi-dung\.ts:[0-9]*:.*tsudev-cwico-v26\.11\.10\.2
+^website/src/pages/dong-lenh\.astro:[0-9]*:.*%LOCALAPPDATA%\\\\tsudev-cwico
+^website/src/pages/security\.astro:[0-9]*:.*\.\\\\tsudev-cwico_
+^website/src/pages/security\.astro:[0-9]*:.*security@tsudev\.com
+^website/src/pages/tai-ve\.astro:[0-9]*:.*//github\.com/microsoft/winget-pkgs/tree/master/manifests/t/tsudev
+^website/src/pages/tai-ve\.astro:[0-9]*:.*tsudev
+^website/wrangler\.jsonc:[0-9]*:.*cwico\.tsudev\.com

@@ -2,7 +2,7 @@
   "name": "tsucwico-website",
   "private": true,
   "type": "module",
-  "description": "Trang sản phẩm cwico.tsudev.com (Astro, trang tĩnh; JavaScript chỉ để lọc danh mục, trang vẫn đọc được khi tắt JS)",
+  "description": "Trang sản phẩm cwico.tsumind.com (Astro, trang tĩnh; JavaScript chỉ để lọc danh mục, trang vẫn đọc được khi tắt JS)",
   "scripts": {
     "dev": "astro dev",
     "build": "node scripts/sync-content.mjs && astro build && node scripts/check-dist.mjs",

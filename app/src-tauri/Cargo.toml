@@ -1,6 +1,6 @@
 [package]
 name        = "cwico-app"
-description = "Tsu Cwico desktop application."
+description = "TsuCwico desktop application."
 version.workspace      = true
 edition.workspace      = true
 rust-version.workspace = true
@@ -31,7 +31,7 @@ serde_json = { workspace = true }
 time       = { workspace = true }
 tracing    = { workspace = true }
 tracing-subscriber = { workspace = true }
-# Optional TsuDEV sign-in (ADR-0002 P2): same reqwest/rustls(ring) stack the
+# Optional TsuMIND sign-in (ADR-0002 P2): same reqwest/rustls(ring) stack the
 # updater already ships, so no second TLS library lands in the binary.
 reqwest    = { version = "0.13", default-features = false, features = ["json", "form", "rustls-no-provider", "system-proxy"] }
 base64     = { workspace = true }

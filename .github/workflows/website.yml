@@ -1,4 +1,4 @@
-# Build website (cwico.tsudev.com) và kiểm tra nhận diện/CSP/liên kết/khả năng truy cập cho mỗi thay đổi liên quan.
+# Build website (cwico.tsumind.com) và kiểm tra nhận diện/CSP/liên kết/khả năng truy cập cho mỗi thay đổi liên quan.
 # Deploy (Cloudflare Workers Static Assets) do chủ repo chạy: cd website && npm ci && npm run deploy (xem website/README.md).
 name: Website
 

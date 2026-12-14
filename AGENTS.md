@@ -1,4 +1,4 @@
-# AGENTS.md - Tsu Cwico
+# AGENTS.md - TsuCwico
 
 > **ĐỌC FILE NÀY ĐẦU TIÊN trong mọi phiên làm việc mới.**
 
@@ -27,10 +27,10 @@ Bản quy ước repo này đang dùng: xem [`.standards-version`](.standards-ve
 | Đăng nhập, đăng ký, xác minh tài khoản | `.standards/docs/AUTH_AND_ACCOUNT.md` |
 | Bảng bản ghi, bộ chọn số bản ghi | `.standards/docs/DATA_TABLE.md` |
 | Logo, favicon, icon ứng dụng | `.standards/docs/BRAND_ASSETS.md` |
-| tsudev.com, ảnh đại diện, trang hồ sơ | `.standards/docs/ECOSYSTEM_IDENTITY.md` |
+| tsumind.com, ảnh đại diện, trang hồ sơ | `.standards/docs/ECOSYSTEM_IDENTITY.md` |
 
 `MUST NOT` sửa bất kỳ file nào trong `.standards/`. Cần đổi quy ước thì mở đề
-xuất tại repo `tsudev-standards` theo `.standards/docs/SYNC.md` mục 1.
+xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
 
 ## Phần B - Riêng của repo này
 
@@ -41,7 +41,7 @@ xuất tại repo `tsudev-standards` theo `.standards/docs/SYNC.md` mục 1.
 - **Loại**: phần mềm desktop
 - **Stack**: Rust
 - **Mức phân loại dữ liệu cao nhất**: D1
-- **Người liên hệ khi có sự cố**: chủ project tsudev
+- **Người liên hệ khi có sự cố**: chủ project tsumind
 
 ### B.2. Nợ chuẩn đang mở
 

@@ -1,7 +1,7 @@
 # =============================================================================
-#  Tsu Cwico -- Cargo workspace
+#  TsuCwico -- Cargo workspace
 #  Deep Windows debloater & software removal toolkit
-#  https://tsudev.com
+#  https://tsumind.com
 # =============================================================================
 [workspace]
 resolver = "2"
@@ -29,8 +29,8 @@ edition      = "2021"
 # family; sha2 0.11 needs 1.88, p256 0.14 / elliptic-curve 0.14 need 1.87).
 # Re-check after dependency bumps: `cargo metadata` rust_version maximum.
 rust-version = "1.95"
-authors      = ["tsudev <contact@tsudev.com>"]
-homepage     = "https://tsudev.com"
+authors      = ["TsuMIND <contact@tsudev.com>"] # TMNC-EXCEPTION: email chờ TM10
+homepage     = "https://tsumind.com"
 repository   = "https://github.com/tsumind-org/tsucwico"
 license      = "MIT"
 
@@ -50,7 +50,7 @@ walkdir     = "2"
 regex       = "1"
 # OS CSPRNG for the 128-bit installation id (AUTH_AND_ACCOUNT 14.3).
 getrandom   = "0.3"
-# ES256 check of the TsuDEV entitlement JWS (PRODUCT_POLICY 7.4) - RustCrypto,
+# ES256 check of the TsuMIND entitlement JWS (PRODUCT_POLICY 7.4) - RustCrypto,
 # pure Rust, verify only.
 p256        = { version = "0.14", default-features = false, features = ["ecdsa", "std"] }
 base64      = "0.22"

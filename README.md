@@ -1,15 +1,15 @@
 <div align="center">
 
-<a href="https://tsudev.com">
-  <img src="assets/brand/tsudev-logo.png" alt="TsuDEV" width="96">
+<a href="https://tsumind.com">
+  <img src="assets/brand/tsumind/tsumind-symbol-256.png" alt="TsuMIND" width="96" height="96">
 </a>
 
-<h1>Tsu Cwico</h1>
+<h1>TsuCwico</h1>
 
 **Deep Windows debloater &amp; software removal toolkit**<br>
 *Bộ công cụ rà quét và gỡ bỏ phần mềm Windows chuyên sâu*
 
-Một sản phẩm của [TsuDEV](https://tsudev.com).
+Một sản phẩm của [TsuMIND](https://tsumind.com).
 
 [![CI](https://github.com/tsumind-org/tsucwico/actions/workflows/ci.yml/badge.svg)](https://github.com/tsumind-org/tsucwico/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/tsumind-org/tsucwico/badge)](https://securityscorecards.dev/viewer/?uri=github.com/tsumind-org/tsucwico)
@@ -19,7 +19,7 @@ Một sản phẩm của [TsuDEV](https://tsudev.com).
 [![Safety rules](https://img.shields.io/badge/safety%20rules-58-2482bd)](data/safety-db.json)
 [![Tests](https://img.shields.io/badge/tests-141-2482bd)](#tests)
 
-[Website](https://cwico.tsudev.com) · [tsudev.com](https://tsudev.com) · [Quick start](#quick-start) · [Safety model](#the-safety-model) · [Tiếng Việt](docs/README.vi.md)
+[Website](https://cwico.tsumind.com) · [tsumind.com](https://tsumind.com) · [Quick start](#quick-start) · [Safety model](#the-safety-model) · [Tiếng Việt](docs/README.vi.md)
 
 </div>
 
@@ -27,7 +27,7 @@ Một sản phẩm của [TsuDEV](https://tsudev.com).
 
 ## What it does
 
-Windows hides installed software in at least six unrelated places. Tsu Cwico
+Windows hides installed software in at least six unrelated places. TsuCwico
 reads all of them, classifies everything it finds, and lets you remove what you
 do not need - without breaking the operating system.
 
@@ -58,7 +58,7 @@ Removal runs a four-step flow per item:
 
 ## Product class
 
-**Class C - offline** under the TsuDEV account standard
+**Class C - offline** under the TsuMIND account standard
 ([`AUTH_AND_ACCOUNT.md`](.standards/docs/AUTH_AND_ACCOUNT.md) §1). Every
 function runs with no account and no server: there is no sign-in screen, and
 nothing is gated behind one. The only network requests are the update checks:
@@ -203,7 +203,7 @@ Before the first destructive step of any run:
 
 ### Use it
 
-Download the installer from [cwico.tsudev.com](https://cwico.tsudev.com/tai-ve/) or
+Download the installer from [cwico.tsumind.com](https://cwico.tsumind.com/tai-ve/) or
 [releases](https://github.com/tsumind-org/tsucwico/releases), or:
 
 ```powershell
@@ -317,7 +317,7 @@ cargo test
   the engine hands the UI to `ui/src/types.ts`; the first real scan found the
   gap the fixtures hid.
 * `production_manifests_verify_with_the_pinned_key` - the version manifest
-  tsudev.com really served (27/11 and 01/12/2026), byte for byte, against the
+  tsumind.com really served (27/11 and 01/12/2026), byte for byte, against the
   key pinned in the build; one changed byte must fail.
 
 ---
@@ -413,15 +413,15 @@ conservatively: `Caution` costs a user one confirmation click, while a wrong
 
 ## Support
 
-Tsu Cwico is free and stays free. If it saved you an afternoon, you can support
-TsuDEV at **[tsudev.com/ung-ho](https://tsudev.com/ung-ho)** - voluntary, 100%
+TsuCwico is free and stays free. If it saved you an afternoon, you can support
+TsuMIND at **[tsumind.com/ung-ho](https://tsumind.com/ung-ho)** - voluntary, 100%
 goes to the developer, and it unlocks nothing. The app's About panel links to
 the same page; no payment details are built into any release.
 
 ## Names
 
 The product was called `tsudev-cwico` up to release 26.11.1002 and is now
-**Tsu Cwico** (repository `tsumind-org/tsucwico`, release tags `v*` such as `v26.11.1901`; up to 26.11.1002 `tsudev-cwico-v*`).
+**TsuCwico** (repository `tsumind-org/tsucwico`, release tags `v*` such as `v26.11.1901`; up to 26.11.1002 `tsudev-cwico-v*`).
 The command stays `cwico`, the winget id stays `tsudev.cwico`, and existing
 installs update in place. Details: [ADR-0001](docs/adr/0001-ten-san-pham-tsu-cwico.md).
 
@@ -429,14 +429,14 @@ installs update in place. Details: [ADR-0001](docs/adr/0001-ten-san-pham-tsu-cwi
 
 ## Licence
 
-MIT © [TsuDEV](https://tsudev.com)
+MIT © [TsuMIND](https://tsumind.com)
 
 <div align="center">
 <br>
-<a href="https://tsudev.com">
+<a href="https://tsumind.com">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/tsudev-wordmark-dark.png">
-    <img src="assets/brand/tsudev-wordmark.png" alt="TsuDEV" width="180">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/tsumind/tsumind-wordmark-240w.png">
+    <img src="assets/brand/tsumind/tsumind-wordmark-light-240w.png" alt="TsuMIND" width="180">
   </picture>
 </a>
 </div>

@@ -95,7 +95,7 @@ fn data_root() -> PathBuf {
     std::env::var("LOCALAPPDATA")
         .map(PathBuf::from)
         .unwrap_or_else(|_| std::env::temp_dir())
-        .join("tsudev-cwico")
+        .join("tsudev-cwico") // TMNC-EXCEPTION: thư mục dữ liệu giữ nguyên (DL1)
 }
 
 /// Where `.reg` backups and transaction logs are written.
@@ -420,7 +420,7 @@ fn open_maker_site(app: AppHandle) -> ApiResult<()> {
         .map_err(|e| ApiError::other(format!("could not open the browser: {e}")))
 }
 
-/// Open the tsudev donation page in the user's browser (About panel).
+/// Open the TsuMIND donation page in the user's browser (About panel).
 ///
 /// Fixed URL for the same reason as `open_product_site`.
 #[tauri::command]
@@ -466,7 +466,7 @@ async fn account_refresh(
     Ok(account.refresh(force.unwrap_or(false)).await?)
 }
 
-/// Opens the system browser on tsudev.com and waits for it to come back.
+/// Opens the system browser on tsumind.com and waits for it to come back.
 #[tauri::command]
 async fn account_sign_in(
     app: AppHandle,
@@ -503,7 +503,7 @@ fn open_account_page(app: AppHandle, page: cwico_core::pro::AccountPage) -> ApiR
         .map_err(|e| ApiError::other(format!("could not open the browser: {e}")))
 }
 
-/// Opens the TsuDEV Pro page. Takes no URL for the same reason as
+/// Opens the TsuMIND Pro page. Takes no URL for the same reason as
 /// `open_product_site`.
 #[tauri::command]
 fn open_pro_page(app: AppHandle) -> ApiResult<()> {
@@ -589,7 +589,7 @@ pub fn run() {
                 version = env!("CARGO_PKG_VERSION"),
                 platform = %state.backend.platform_info().platform,
                 elevated = state.backend.is_elevated(),
-                "Tsu Cwico starting"
+                "TsuCwico starting"
             );
             app.manage(state);
             let data = app
@@ -633,5 +633,5 @@ pub fn run() {
             relaunch_as_admin,
         ])
         .run(tauri::generate_context!())
-        .expect("failed to start the Tsu Cwico window");
+        .expect("failed to start the TsuCwico window");
 }
