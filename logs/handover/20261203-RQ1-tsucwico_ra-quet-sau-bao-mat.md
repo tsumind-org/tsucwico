@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261203-RQ1-tsucwico (`HD` + yêu cầu chủ dự án; phiếu mẹ `20261203-RQ1` ở bộ quy ước)
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối `tsudev-standards-87`) - **Đến**: `tsumind-org/tsucwico` (`~/projects/tsucwico`)
 - **Thời điểm**: 10:44 03/12/2026
-- **Trạng thái**: ĐÓNG (14/12/2026; còn 2 cảnh báo Scorecard ruleset chờ điều phối - mục 7)
+- **Trạng thái**: ĐÓNG (14/12/2026; còn Scorecard ruleset chờ điều phối `XD-0065` + `FuzzingID` gỡ ở việc `FUZZ1` - mục 7)
 - **Ưu tiên / hạn**: cao - chủ dự án yêu cầu trực tiếp 03/12/2026; báo về trong 48 giờ (ADR-0011 mục 2.5)
 - **AKB**: `tsudisk#LES-20261203-0154`
 
@@ -60,12 +60,12 @@ Script: `.standards/scripts/gh-ra-quet.sh` sau khi sync `v13.0.0`; trước đó
 
 - **Trước / sau** (19:15 → 19:46 14/12/2026, `gh-ra-quet.sh --sau --cong`, `logs/RA_QUET.md`): code scanning 6 → 4 (đóng 2 Pinned-Dependencies
   `deploy-website.sh`); Dependabot 3 → 3 (`css-what` trung bình, rủi ro chấp nhận); secret 0 → 0; PR Dependabot 12 (10 quá 7 ngày) → 0; workflow đỏ 0 → 0;
-  audit 10 (6 cao/có vá) → 4 (0 cao): `cargo audit` 3 → 0, `npm audit` website 7 → 4 (trung bình); gitleaks 0; tsuguard 0. Vi phạm ngưỡng 3 → 1.
+  audit 10 (6 cao/có vá) → 4 (0 cao): `cargo audit` 3 → 0 lỗ hổng (bản yanked `serde*`/`ecdsa`/`pin-project-lite` nâng ở #162; còn 5 unmaintained + `glib` unsound chỉ cây Linux), `npm audit` website 7 → 4 (trung bình); gitleaks 0; tsuguard 0. Vi phạm ngưỡng 3 → 1.
 - **PR**: #160 (gom 11 PR Dependabot #139-#152 bằng `cherry-pick -x`, `serde_json` 1.0.157 - RUSTSEC-2026-0649/0650/0659, `wrangler` 4.173.1 - `ws` cao,
   `deploy-website.sh` giữ phản hồi curl trong biến), #161 (`getrandom` 0.4 thay #148 MAJOR). Cả hai rà độc lập opus ĐẠT, gộp qua `duyet-pr.py`.
 - **Dismiss có lý do**: 0 dismiss. Ghi lý do `docs/THREAT_MODEL.md` mục 5: `css-what` (#19-#21), cảnh báo unmaintained bắc cầu Tauri, Scorecard
-  CodeReview/BranchProtection (không dismiss). Scorecard `VulnerabilitiesID` (#24) chờ lượt Scorecard sau gộp tự đóng.
+  CodeReview/BranchProtection (không dismiss). Scorecard `VulnerabilitiesID` (#24) chờ lượt Scorecard sau gộp tự đóng; `FuzzingID` (#25, trung bình) là thiếu sót thật - chưa có fuzz cho mã đọc dữ liệu không tin cậy ⇒ việc `FUZZ1` trong STATE.
 - **Điều kiện ADR-0011 2.4**: ruleset `main` đã 1 người duyệt, 0 bypass; thiếu `required_status_checks` (KN-0041). `nguyentrangtinhsu` quyền `admin`
   trên repo (đủ `write`). Không còn PR mở nào bị ảnh hưởng.
 - **Ngày**: 14/12/2026
-- **Ghi chú cho phiên gửi**: việc còn lại thuộc điều phối - thêm luật `required_status_checks` vào ruleset `main` của repo này (không tự sửa ruleset).
+- **Ghi chú cho phiên gửi**: ruleset thiếu `required_status_checks` ⇒ phiếu `XD-0065` ở bộ quy ước (không tự sửa ruleset). Fuzz ⇒ `FUZZ1` của repo.
