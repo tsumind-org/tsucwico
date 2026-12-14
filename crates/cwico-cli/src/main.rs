@@ -14,6 +14,7 @@
 //! is a dry run unless `--apply` is passed.
 
 use cwico_core::backend::{Event, EventSink, LogLevel, PlatformBackend, StepStatus};
+use cwico_core::integrity;
 use cwico_core::{
     Action, Engine, ItemFilter, Locale, PlanOptions, RemovalPlan, SafetyClass, SafetyDatabase,
     ScanOptions, ScanReport, Selection, SortBy, SourceKind,
@@ -34,7 +35,9 @@ USAGE
 COMMANDS
     scan                 Inventory the machine and classify everything found
     plan                 Show what removing the selected items would do
-    remove               Remove the selected items (dry run unless --apply)
+    remove               Remove the selected items (dry run unless --apply).
+                         Refused with exit code 3 when the app has found
+                         a newer version (update first).
     tweaks               List the system tweaks in the catalogue
     info                 Report the platform, elevation and safety database
     help                 Show this text
@@ -296,12 +299,37 @@ fn make_backend() -> Box<dyn PlatformBackend> {
     Box::new(cwico_core::mock::MockBackend::new())
 }
 
-fn default_backup_dir() -> PathBuf {
+/// `%LOCALAPPDATA%\tsudev-cwico`, the folder the GUI writes to (DL1).
+fn data_root() -> PathBuf {
     std::env::var("LOCALAPPDATA")
         .map(PathBuf::from)
         .unwrap_or_else(|_| std::env::temp_dir())
         .join("tsudev-cwico")
-        .join("backups")
+}
+
+fn default_backup_dir() -> PathBuf {
+    data_root().join("backups")
+}
+
+/// The version gate from what the GUI cached (ADR-0003 mục 11): no network.
+fn version_gate() -> (integrity::Channel, integrity::Gate) {
+    let channel = std::env::current_exe()
+        .map(|p| integrity::Channel::from_exe_path(&p.to_string_lossy()))
+        .unwrap_or(integrity::Channel::Github);
+    let store = integrity::store::Store::new(data_root().join("versions"));
+    let gate = integrity::offline_gate(
+        &store,
+        integrity::keys::PRODUCTION,
+        channel,
+        cwico_core::VERSION,
+        integrity::now_unix(),
+    );
+    (channel, gate)
+}
+
+/// Only `remove --apply` changes the machine; everything else stays usable.
+fn is_write(args: &Args) -> bool {
+    args.command == "remove" && args.apply
 }
 
 // ---------------------------------------------------------------------------
@@ -460,6 +488,20 @@ fn run() -> Result<ExitCode, String> {
         return Ok(ExitCode::SUCCESS);
     }
 
+    let (channel, gate) = version_gate();
+    if let integrity::Gate::Locked { latest, .. } = &gate {
+        let body = integrity::lock_body_vi(latest.as_deref(), cwico_core::VERSION);
+        let hint = integrity::update_hint_vi(channel, &gate);
+        if is_write(&args) {
+            eprintln!("{}\n\n{body}\n{hint}\n", integrity::LOCK_TITLE_VI);
+            eprintln!("Lệnh ghi bị từ chối. Lệnh chỉ đọc (scan, plan, tweaks, info) vẫn chạy.");
+            return Ok(ExitCode::from(integrity::CLI_EXIT_UPDATE_REQUIRED));
+        }
+        if !args.quiet {
+            eprintln!("{}: {body}\n{hint}\n", integrity::LOCK_TITLE_VI);
+        }
+    }
+
     tracing_subscriber::fmt()
         .with_writer(std::io::stderr)
         .with_env_filter(
@@ -489,6 +531,15 @@ fn run() -> Result<ExitCode, String> {
                         "safe": safe, "caution": caution, "critical": critical,
                     },
                     "version": env!("CARGO_PKG_VERSION"),
+                    "versionGate": {
+                        "channel": channel.as_str(),
+                        "locked": gate.is_locked(),
+                        "latest": match &gate {
+                            integrity::Gate::Locked { latest, .. } => latest.clone(),
+                            _ => None,
+                        },
+                        "exitCode": integrity::CLI_EXIT_UPDATE_REQUIRED,
+                    },
                 });
                 println!("{}", serde_json::to_string_pretty(&value).unwrap());
             } else {
@@ -515,7 +566,16 @@ fn run() -> Result<ExitCode, String> {
                     db.updated(),
                     db.rules().len()
                 );
-                println!("    {safe} safe, {caution} caution, {critical} critical\n");
+                println!("    {safe} safe, {caution} caution, {critical} critical");
+                println!(
+                    "\n  version gate     {} ({})\n",
+                    if gate.is_locked() {
+                        "LOCKED - update before removing anything"
+                    } else {
+                        "open"
+                    },
+                    channel.as_str()
+                );
             }
             Ok(ExitCode::SUCCESS)
         }

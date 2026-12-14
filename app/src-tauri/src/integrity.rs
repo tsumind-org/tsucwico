@@ -38,13 +38,9 @@ pub const FETCH_TIMEOUT: Duration = Duration::from_secs(5);
 /// Error bodies from the account server are read up to this size.
 pub const MAX_ERROR_BODY: usize = 4 * 1024;
 
-/// Where "Update now" goes when nothing more specific was verified.
-pub const RELEASES_URL: &str = "https://github.com/tsumind-org/tsucwico/releases/latest";
-
-/// The command a Scoop user runs; the UI copies it (ADR-0003 mục 9).
-pub fn scoop_command() -> String {
-    format!("scoop update {PRODUCT}")
-}
+/// Where "Update now" goes when nothing more specific was verified, and the
+/// command a Scoop user runs: shared with the CLI, so both say the same.
+pub use cwico_core::integrity::{scoop_command, RELEASES_URL};
 
 /// The channel of the running executable (`scoop` or `github`).
 pub fn current_channel() -> Channel {

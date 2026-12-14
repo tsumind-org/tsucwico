@@ -65,12 +65,25 @@ Expect an acknowledgement within 72 hours.
 These are properties the project intends to keep. A change that breaks one is
 a bug, not a trade-off:
 
-1. **One network request, and only for updates.** On startup the installed
-   app fetches `latest.json` from this repository's GitHub Releases over
-   HTTPS. It sends no telemetry and fetches no rule updates; offline, it runs
-   normally. An update is installed only if it is signed with the minisign
-   (Ed25519) key pinned in `app/src-tauri/tauri.conf.json` - a compromised
-   download location alone cannot push code. See [docs/SIGNING.md](docs/SIGNING.md).
+1. **Network use is limited to finding out about updates.** On startup, every
+   6 hours and when the window comes back after 30 minutes, the installed app
+   fetches `latest.json` from this repository's GitHub Releases and the signed
+   version manifest `https://tsudev.com/.well-known/tsudev/versions.json`
+   (+ `.sig`) over HTTPS. Besides the HTTP client's generic headers, the manifest
+   request adds only `User-Agent` and `X-Tsu-App: tsucwico/<version>/<channel>`
+   - no cookie, no machine id, no
+   data about what is installed. It sends no telemetry and fetches no rule
+   updates; offline, or when either source fails, it runs normally.
+   An update is installed only if it is signed with the minisign (Ed25519) key
+   pinned in `app/src-tauri/tauri.conf.json` - a compromised download location
+   alone cannot push code. See [docs/SIGNING.md](docs/SIGNING.md).
+   The manifest is accepted only with an Ed25519 signature from a key pinned in
+   `cwico_core::integrity::keys`, is never older than the copy already cached
+   (no replay), and locks the app only when it names a newer version on this
+   copy's own channel ([ADR-0003](docs/adr/0003-cong-phien-ban-ban-ke-ky.md)).
+   The lock keeps **Export data** available. The `cwico` CLI makes no
+   request at all: it re-verifies the manifest the app cached and refuses
+   `remove --apply` with exit code 3 while a newer version is known.
 2. **`Critical` is absolute.** No flag, configuration file, command-line
    switch or confirmation dialog removes an item classified `Critical`.
 3. **Data cannot execute.** `runCommand` tweak effects are restricted to a

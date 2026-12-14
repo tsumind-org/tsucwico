@@ -16,6 +16,7 @@
 | Đường đi | Gửi gì | Dữ liệu người dùng? |
 | --- | --- | --- |
 | Kiểm tra cập nhật lúc khởi động (`tauri-plugin-updater`, chỉ bản Windows) | `GET .../releases/latest/download/latest.json` trên GitHub, rồi tải gói cài nếu có bản mới. Không tham số, không định danh máy | Không |
+| Cổng phiên bản (thêm 01/12/2026, ADR-0003; lúc mở, mỗi 6 giờ, khi quay lại sau 30 phút) | `GET tsudev.com/.well-known/tsudev/versions.json` + `.sig`, ngoài header chung của HTTP chỉ thêm `User-Agent` + `X-Tsu-App: tsucwico/<phiên bản>/<kênh>`. Không cookie, không định danh máy. CLI không gọi | Không (phiên bản + kênh là thông tin của bản cài, không phải dữ liệu người dùng) |
 | Nút Truy cập tsudev.com / Ủng hộ / thư mục sao lưu | Mở trình duyệt mặc định (hoặc Explorer); app không tự gửi gì | Không |
 | Cài đặt giao diện (Sáng/Tối/Hệ thống, ngôn ngữ, số dòng mỗi trang) | `localStorage` của WebView2 trên máy | Ở lại máy |
 | Sao lưu registry `.reg`, nhật ký giao dịch, điểm khôi phục | Thư mục sao lưu cục bộ (`about.backupDir`) | Ở lại máy |

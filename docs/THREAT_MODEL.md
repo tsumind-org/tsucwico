@@ -1,7 +1,8 @@
 # Mô hình mối đe doạ - Tsu Cwico
 
-> Phạm vi: đăng nhập TsuDEV tùy chọn + quyền lợi TsuDEV Pro (ADR-0002 phase P2, PRODUCT_POLICY 7.4-7.6).
-> Phần gỡ phần mềm / dọn dẹp có lớp bảo vệ riêng ở `docs/SAFETY.md`. Cập nhật lần cuối: 27/11/2026 (LOGIN1: discovery, `iss` RFC 9207, trạng thái tài khoản).
+> Phạm vi: đăng nhập TsuDEV tùy chọn + quyền lợi TsuDEV Pro (ADR-0002 phase P2, PRODUCT_POLICY 7.4-7.6) và cổng phiên bản
+> (bản kê ký, dấu `426`, CLI - ADR-0003, APP_INTEGRITY 2).
+> Phần gỡ phần mềm / dọn dẹp có lớp bảo vệ riêng ở `docs/SAFETY.md`. Cập nhật lần cuối: 14/12/2026 (INT1-4: T11-T14, mục 3 đo cả bản kê).
 
 ## 1. Tài sản và ranh giới tin cậy
 
@@ -11,6 +12,8 @@
 | Access token (15 phút) | bộ nhớ tiến trình Rust | không ra đĩa, không vào web view |
 | JWS quyền lợi + JWKS đã dùng để kiểm + mã cài đặt + mốc thông báo | `%LOCALAPPDATA%\com.tsudev.cwico\account.json` | không bí mật; JWS được kiểm lại chữ ký mỗi lần đọc |
 | Dữ liệu máy (danh sách phần mềm, kết quả quét, nhật ký) | chỉ trên máy | không bao giờ gửi đi (ADR-0002 mục 1) |
+| Khoá công khai bản kê (`kid` → 32 byte Ed25519) | hằng trong mã `cwico_core::integrity::keys` | công khai; không tệp/biến môi trường/tham số nào đổi được |
+| Bản kê đệm + `.sig`, dấu `426` | `%LOCALAPPDATA%\tsudev-cwico\versions\` (`versions.cache`, `server-lock.json`) | không bí mật; người dùng sửa được ⇒ kiểm lại chữ ký mỗi lần đọc |
 
 Ranh giới: web view (UI) ⇄ lõi Rust qua IPC Tauri. Web view KHÔNG nhận token nào; lệnh `account_*` chỉ trả
 `AccountView` (đăng nhập?, Pro?, `pro_until`, huy hiệu, số thiết bị). CSP của web view vẫn `connect-src 'self' ipc:` -
@@ -30,12 +33,18 @@ mọi lưu lượng tới tsudev.com đi từ Rust.
 | T8 | **Đồng hồ máy bị chỉnh** | `iat` ở tương lai > 60 giây ⇒ từ chối; mốc thông báo ở tương lai ⇒ coi như chưa hiện; hết kỳ báo theo `pro_until` của JWS mới nhất | `pro::tests`, `pro::renewal::tests` |
 | T10 | **Hiển thị sai trạng thái tài khoản** | `status`/`status_reason` chỉ đọc từ JWS quyền lợi đã kiểm chữ ký; app không tự suy luận vi phạm, không tự chặn tính năng (chỉ hiện huy hiệu + lý do + Khiếu nại); giá trị lạ ⇒ không hiện | `pro::tests::claims_carry_*`, `only_states_*` |
 | T9 | **Dùng lại biên nhận / vượt hạn mức** | Không áp dụng ở app: biên nhận chỉ xác minh ở tsudev.com (PRODUCT_POLICY 7.4); hạn mức do TsuDEV Sync (P3) | - |
+| T11 | **Giả bản kê** - MITM, DNS giả hoặc sửa `versions.cache` để khoá hay mở app theo ý kẻ tấn công | Ed25519 (`ring`) trên `b64url(header).b64url(byte tải về)` TRƯỚC khi parse JSON; chỉ `alg = EdDSA`, `kid` có trong bảng ghim lúc dựng (không tải JWKS lúc chạy); trần 256 KiB/1 KiB; HTTPS tới host cố định, không theo chuyển hướng; bản đệm kiểm lại đầy đủ mỗi lần đọc. Khoá nghi lộ gỡ khỏi bảng ngay bản phát hành sau khi máy chủ chuyển ký (HD-0198). `url` của bản kê chỉ mở được khi nằm trong `ALLOWED_UPDATE_URLS` | `integrity::manifest::tests`, `integrity::keys::tests`, `integrity::tests::update_urls` |
+| T12 | **Phát lại bản kê cũ** - đưa lại bản kê hợp lệ nhưng cũ (chưa có bản mới) để tránh bị khoá | `issued_at` phải ≥ bản đệm; `expires_at - issued_at` ≤ 7 ngày và `now < expires_at` ⇒ bản cũ hết hạn trong tối đa 7 ngày; cổng thật là `426` ở máy chủ (Kerckhoffs - app OPEN không giấu được logic) | `integrity::manifest::tests` (phát lại, cửa sổ > 7 ngày, hết hạn) |
+| T13 | **Khoá oan** - mạng lỗi, bản kê hỏng, đồng hồ lệch, kênh khác hay bản tự dựng làm người dùng mất quyền dùng app | Mọi lỗi ⇒ mở (chỉ khoá khi bản kê đã qua chữ ký hoặc `426` thật); chỉ so `latest` của ĐÚNG sản phẩm + kênh mình; phiên bản ngoài khuôn ⇒ không kiểm; dấu `426` gắn phiên bản đang chạy, hết hạn 24 giờ, dấu tự nhận > 24 giờ bị bỏ; không cắt ngang lần gỡ đang chạy; modal luôn còn **Xuất dữ liệu** | `integrity::tests`, `integrity::store::tests`, `ui/test/gate.test.mjs` |
+| T14 | **CLI lách cổng** - dùng `cwico` để gỡ khi app đã bị khoá | CLI không gọi mạng; đọc chung thư mục `versions` của app, kiểm lại chữ ký; biết có bản mới ⇒ từ chối `remove --apply` với mã thoát 3, lệnh chỉ đọc vẫn chạy. Xoá bản đệm thì mở lại được - chấp nhận (cổng chống dùng bản cũ vô tình, không phải ranh giới bảo mật; bảo vệ thật là `426` ở máy chủ) | `crates/cwico-cli/tests/version_gate.rs`, `integrity::tests::offline_gate_*` |
 
-## 3. Đo "chưa đăng nhập ⇒ 0 byte tới tsudev.com"
+## 3. Đo "chưa đăng nhập ⇒ không dữ liệu người dùng nào tới tsudev.com"
 
 Trên Windows: chạy app qua proxy ghi lại (Fiddler / mitmproxy, `HTTPS_PROXY`), không bấm Đăng nhập, mở đủ 4 tab, quét
-một lần. Kỳ vọng: chỉ một request - kiểm tra cập nhật tới `github.com/tsumind-org/tsucwico/releases/latest/...`; KHÔNG
-request nào tới `tsudev.com`. Kết quả ghi vào phiếu `logs/handover/20261119-PRO1_*` mục 7.
+một lần. Kỳ vọng (từ INT1, ADR-0003): đúng ba request - kiểm tra cập nhật tới
+`github.com/tsumind-org/tsucwico/releases/latest/...`, và `GET tsudev.com/.well-known/tsudev/versions.json` + `.sig`
+ngoài header chung của HTTP (`accept`...) chỉ thêm `User-Agent` + `X-Tsu-App: tsucwico/<phiên bản>/<kênh>` (không cookie, không `Authorization`, không
+`X-Tsu-Installation`, không thân). KHÔNG request nào khác tới `tsudev.com`. CLI `cwico`: 0 request. Kết quả ghi vào phiếu `logs/handover/20261119-PRO1_*` mục 7.
 
 ## 4. Rà soát bảo mật P2 (21/11/2026)
 

@@ -7,7 +7,7 @@ const cli = (await banMoiNhat()).goi.find((g) => g.loai === 'cli');
 const lenh = [
   { l: 'scan', d: 'Rà quét máy và phân loại mọi thứ tìm được. Chỉ đọc.' },
   { l: 'plan', d: 'Cho biết gỡ các mục đã chọn sẽ làm gì, từng bước. Không thay đổi gì.' },
-  { l: 'remove', d: 'Gỡ các mục đã chọn. Chỉ chạy thử, trừ khi có --apply.' },
+  { l: 'remove', d: 'Gỡ các mục đã chọn. Chỉ chạy thử, trừ khi có --apply. Khi ứng dụng đã biết có phiên bản mới, --apply bị từ chối với mã thoát 3: cập nhật trước.' },
   { l: 'tweaks', d: 'Liệt kê danh mục tinh chỉnh hệ thống.' },
   { l: 'info', d: 'Nền tảng, quyền quản trị, số quy tắc trong cơ sở dữ liệu an toàn.' },
 ];

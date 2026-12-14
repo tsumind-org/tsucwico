@@ -227,6 +227,81 @@ pub fn now_unix() -> i64 {
     time::OffsetDateTime::now_utc().unix_timestamp()
 }
 
+// ---------------------------------------------------------------------------
+// Offline gate: what the CLI decides with (ADR-0003 mục 11)
+// ---------------------------------------------------------------------------
+
+/// Releases page "Update now" falls back to when no verified URL is known.
+pub const RELEASES_URL: &str = "https://github.com/tsumind-org/tsucwico/releases/latest";
+
+/// The command a Scoop user runs to update (ADR-0003 mục 9).
+pub fn scoop_command() -> String {
+    format!("scoop update {PRODUCT}")
+}
+
+/// Exit code of `cwico` when a write command is refused because this build
+/// is locked. 0, 1 and 2 are taken (success, failure, nothing selected), so a
+/// script can tell "update first" apart from every other outcome.
+pub const CLI_EXIT_UPDATE_REQUIRED: u8 = 3;
+
+/// The gate from what is already on disk, with no network: a `426` mark that
+/// applies to `current`, else the cached manifest verified again with `keys`
+/// at `now`. Nothing cached, a stale or foreign mark, or a cache that fails
+/// verification ⇒ [`Gate::Open`] - the CLI never locks on a guess.
+pub fn offline_gate(
+    store: &store::Store,
+    keys: &[keys::PinnedKey],
+    channel: Channel,
+    current: &str,
+    now: i64,
+) -> Gate {
+    if let Some(gate) = store.server_lock(current, now) {
+        return gate;
+    }
+    match store.load(now, keys) {
+        Some(manifest) => decide(&manifest, PRODUCT, channel, current),
+        None => Gate::Open,
+    }
+}
+
+/// Title of the lock (APP_INTEGRITY 2.2, verbatim).
+pub const LOCK_TITLE_VI: &str = "Cần cập nhật ứng dụng";
+
+/// Body of the lock (APP_INTEGRITY 2.2, verbatim). `latest` unknown (a `426`
+/// that named no version) ⇒ "mới nhất" stands in for `{mới}`.
+pub fn lock_body_vi(latest: Option<&str>, current_semver: &str) -> String {
+    // `server-lock.json` is a plain file the user can edit: print only what
+    // looks like a version, never control characters or ANSI escapes.
+    let next = latest
+        .filter(|l| {
+            (1..=32).contains(&l.len())
+                && l.chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-')
+        })
+        .unwrap_or("mới nhất");
+    let current = AppVersion::from_semver(current_semver)
+        .map(AppVersion::display)
+        .unwrap_or_else(|| current_semver.trim().to_string());
+    format!(
+        "Đã có phiên bản {next}. Để bảo vệ an toàn cho bạn và hệ thống, phiên bản {current} \
+         không còn được sử dụng. Vui lòng cập nhật lên phiên bản mới nhất."
+    )
+}
+
+/// How to update this copy, as one line: the Scoop command, or a page to
+/// open - the verified, allow-listed URL of the lock, else [`RELEASES_URL`].
+pub fn update_hint_vi(channel: Channel, gate: &Gate) -> String {
+    if channel == Channel::Scoop {
+        return format!("Cập nhật bằng lệnh: {}", scoop_command());
+    }
+    let url = match gate {
+        Gate::Locked { url: Some(url), .. } => allowed_update_url(url),
+        _ => None,
+    }
+    .unwrap_or_else(|| RELEASES_URL.to_string());
+    format!("Tải bản mới tại: {url}")
+}
+
 #[cfg(test)]
 mod tests {
     use super::manifest::tests::{body, sign, test_keys, DAY, T0};
@@ -467,6 +542,136 @@ mod tests {
         ] {
             assert!(allowed_update_url(bad).is_none(), "{bad}");
         }
+    }
+
+    // --- Offline gate (CLI, ADR-0003 mục 11) ------------------------------
+
+    fn temp_store(tag: &str) -> store::Store {
+        let dir = std::env::temp_dir().join(format!(
+            "cwico-offline-gate-{tag}-{}-{}",
+            std::process::id(),
+            T0
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        store::Store::new(dir)
+    }
+
+    #[test]
+    fn offline_gate_is_open_with_nothing_cached() {
+        let s = temp_store("empty");
+        let gate = offline_gate(&s, &test_keys(), Channel::Github, "26.11.1901", T0);
+        assert_eq!(gate, Gate::Open);
+    }
+
+    #[test]
+    fn offline_gate_locks_on_a_verified_cache_naming_a_newer_version() {
+        let s = temp_store("cache");
+        let keys = test_keys();
+        let b = body(
+            T0,
+            T0 + DAY,
+            &format!(r#"{{"tsucwico":{{"channels":{GH}}}}}"#),
+        );
+        s.save(&b, &sign(&b)).unwrap();
+        let gate = offline_gate(&s, &keys, Channel::Github, "26.11.1901", T0 + 1);
+        assert!(gate.is_locked());
+        // Other channel, current build, or a cache past its expiry: open.
+        assert_eq!(
+            offline_gate(&s, &keys, Channel::Scoop, "26.11.1901", T0 + 1),
+            Gate::Open
+        );
+        assert_eq!(
+            offline_gate(&s, &keys, Channel::Github, "26.12.101", T0 + 1),
+            Gate::Open
+        );
+        assert_eq!(
+            offline_gate(&s, &keys, Channel::Github, "26.11.1901", T0 + DAY),
+            Gate::Open
+        );
+        // A cache that does not verify with the pinned keys never locks.
+        assert_eq!(
+            offline_gate(&s, &[], Channel::Github, "26.11.1901", T0 + 1),
+            Gate::Open
+        );
+        let _ = std::fs::remove_dir_all(s.dir());
+    }
+
+    #[test]
+    fn offline_gate_follows_a_426_mark_for_this_version_only() {
+        let s = temp_store("mark");
+        let lock = store::ServerLock::new("26.11.1901", Some("26.12.0101".into()), None, T0);
+        s.save_server_lock(&lock).unwrap();
+        let gate = offline_gate(&s, &test_keys(), Channel::Github, "26.11.1901", T0 + 1);
+        assert_eq!(
+            gate,
+            Gate::Locked {
+                source: LockSource::Server,
+                latest: Some("26.12.0101".into()),
+                url: None
+            }
+        );
+        // Updated since, or the 24 hours are over: the mark no longer counts.
+        assert_eq!(
+            offline_gate(&s, &test_keys(), Channel::Github, "26.12.101", T0 + 1),
+            Gate::Open
+        );
+        assert_eq!(
+            offline_gate(
+                &s,
+                &test_keys(),
+                Channel::Github,
+                "26.11.1901",
+                T0 + store::SERVER_LOCK_SECS
+            ),
+            Gate::Open
+        );
+        let _ = std::fs::remove_dir_all(s.dir());
+    }
+
+    #[test]
+    fn lock_text_is_verbatim() {
+        assert_eq!(LOCK_TITLE_VI, "Cần cập nhật ứng dụng");
+        assert_eq!(
+            lock_body_vi(Some("26.12.0101"), "26.11.1901"),
+            "Đã có phiên bản 26.12.0101. Để bảo vệ an toàn cho bạn và hệ thống, phiên bản 26.11.1901 \
+             không còn được sử dụng. Vui lòng cập nhật lên phiên bản mới nhất."
+        );
+        assert!(lock_body_vi(None, "26.11.1901").starts_with("Đã có phiên bản mới nhất. "));
+        assert!(lock_body_vi(Some(" "), "26.11.1901").starts_with("Đã có phiên bản mới nhất. "));
+        let long = "a".repeat(33);
+        for junk in ["\x1b[2J26.12.0101", "26.12\n0101", long.as_str()] {
+            assert!(
+                lock_body_vi(Some(junk), "26.11.1901").starts_with("Đã có phiên bản mới nhất. "),
+                "{junk:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn update_hint_never_offers_an_unlisted_url() {
+        let locked = |url: &str| Gate::Locked {
+            source: LockSource::Manifest,
+            latest: None,
+            url: Some(url.into()),
+        };
+        let good = "https://github.com/tsumind-org/tsucwico/releases/tag/v26.12.0101";
+        assert_eq!(
+            update_hint_vi(Channel::Github, &locked(good)),
+            format!("Tải bản mới tại: {good}")
+        );
+        assert_eq!(
+            update_hint_vi(Channel::Github, &locked("https://evil.example/x")),
+            format!("Tải bản mới tại: {RELEASES_URL}")
+        );
+        assert_eq!(
+            update_hint_vi(Channel::Scoop, &locked(good)),
+            "Cập nhật bằng lệnh: scoop update tsucwico"
+        );
+    }
+
+    #[test]
+    fn cli_exit_code_is_its_own() {
+        assert!(![0u8, 1, 2].contains(&CLI_EXIT_UPDATE_REQUIRED));
     }
 
     #[test]
