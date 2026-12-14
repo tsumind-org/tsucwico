@@ -44,7 +44,8 @@
 | tsudev | ⬜ | ⬜ | ⬜ | đợt 1 |
 | tsudev-ui-flutter | ⬜ | ⬜ | - | đợt 1 |
 | qulythuchi / tsuscan / sound-db / lotus-share / app-la-ban | ⬜ | ⬜ | ⬜ | đợt 2 |
-| tsufiles / tsuswico / tsudisk / tsutramon / tsucwico / tsucontact | ⬜ | ⬜ (máy chủ quyết) | ⬜ | đợt 2; tsucwico: ADR-0003 + PLAN #129, đang INT1-1 |
+| tsufiles / tsuswico / tsudisk / tsutramon / tsucontact | ⬜ | ⬜ (máy chủ quyết) | ⬜ | đợt 2; tsucwico: ADR-0003 + PLAN #129 |
+| tsucwico | ✅ INT1-1..3 (lõi `ring` Ed25519, modal khoá, Xuất dữ liệu), INT1-4 CLI | ✅ `X-Tsu-App`, `426`/`403` (máy chủ quyết) | ✅ profile release (lto/strip/abort) + `--remap-path-prefix` có kiểm, không làm rối (OPEN) | ADR-0003; INT1-5: `kenh-phat-hanh.yml` (github + scoop) |
 | TsuGameLabs (game-kit + 6 game) | ⬜ | ⬜ | ⬜ làm rối mạnh | đợt 2 |
 
 ## 4. Điều kiện đóng
@@ -66,3 +67,8 @@ ký lại bằng khoá khác ⇒ `403 untrusted_client` + modal không chính th
 - 27/11/2026 - tsucwico: 👤 tạo Environment `versions` (chính sách `branch main` + `tag v*`, không reviewer) + secret
   `TSU_VERSIONS_TOKEN` (tạo 09:26 UTC, chỉ ở Environment này) bằng cách A trong `docs/PLAN.md`; agent đối chiếu qua API
   (chỉ tên + siêu dữ liệu). INT1-5 không còn chờ 👤 phần secret.
+- 14/12/2026 - tsucwico: **INT1-5** - `release.yml` thêm `--remap-path-prefix` (workspace + CARGO_HOME) và bước
+  `tools/check_build_paths.py` chặn bản dựng còn đường dẫn máy dựng (app + CLI); `kenh-phat-hanh.yml` (Publish / 6 giờ /
+  tay, Environment `versions`, `contents: read` + `issues: write`) gọi bản sao `scripts/nang-ban-ke.py` của bộ quy ước
+  (repo còn ở v10.7.0) với `app-integrity.json` kênh `github` + `scoop`. DoD APP_INTEGRITY mục 8 của tsucwico: đạt
+  (desktop OPEN, không API riêng, không Android, không SDK gửi dữ liệu). Bản kê chỉ có mục `tsucwico` sau lần Publish đầu.

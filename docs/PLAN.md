@@ -86,8 +86,8 @@ Nghiệm thu: test CLI đạt, `check-standards.sh` + `check-central-login.sh --
 
 ## Phase INT1-5 - Phát hành: nâng `latest` theo kênh + gia cố dựng
 
-- [ ] `release.yml`: `--remap-path-prefix`
-- [ ] `.github/workflows/kenh-phat-hanh.yml` (ADR-0003 mục 13), ghim SHA action, quyền tối thiểu
+- [x] `release.yml`: `--remap-path-prefix` - ✅ 14/12/2026: workspace + CARGO_HOME, bước `tools/check_build_paths.py` chặn app/CLI còn đường dẫn máy dựng (test `tools/test_check_build_paths.py` trong CI); dựng thử run 49249211712 đạt 2/2
+- [x] `.github/workflows/kenh-phat-hanh.yml` (ADR-0003 mục 13), ghim SHA action, quyền tối thiểu - ✅ 14/12/2026: Publish / 6 giờ / tay, `app-integrity.json` (github + scoop), bản sao `scripts/nang-ban-ke.py` (bộ quy ước v13.89.0 - xoá khi đồng bộ bộ quy ước), lỗi ⇒ Issue; zizmor 0, chạy thử `--dry-run` đúng (nháp ⇒ không nâng)
 - [x] 👤 tạo Environment `versions` + secret `TSU_VERSIONS_TOKEN` - ✅ 27/11/2026 (cách A; secret tạo 09:26 UTC, chính sách `branch main` + `tag v*`, không reviewer, không có ở mức repo)
 
 ### Cách tạo Environment `versions` + secret `TSU_VERSIONS_TOKEN`
@@ -123,7 +123,7 @@ tên `versions` ⇒ **Configure environment** ⇒ mục **Deployment branches an
 `VERSIONS_RAISE_TOKEN` (mở tệp bằng trình soạn thảo trên máy, chép phần sau dấu `=`, không kèm dấu nháy/xuống dòng) ⇒
 **Add secret**. Không bật "Required reviewers" (workflow chạy theo lịch sẽ treo chờ duyệt). Không đặt secret này ở mức
 repo hay Environment khác (tiền lệ tsudisk #90: chỉ ở `versions`).
-- [ ] Cập nhật bảng mục 3 phiếu INT1 (hàng tsucwico), DoD APP_INTEGRITY mục 8
+- [x] Cập nhật bảng mục 3 phiếu INT1 (hàng tsucwico), DoD APP_INTEGRITY mục 8 - ✅ 14/12/2026
 
 Nghiệm thu: workflow chạy `workflow_dispatch` khô (không token ⇒ dừng sạch); thử thật trên Windows (👤): nâng `latest` ⇒
 bản cũ hiện modal khoá; Xuất dữ liệu mở được trên máy khác.

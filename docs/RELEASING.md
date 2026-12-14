@@ -138,6 +138,16 @@ Before publishing, confirm on the draft:
 Publishing is the moment every installed copy starts blocking on this version.
 There is no staged rollout - press it when you are confident.
 
+Publishing also starts `.github/workflows/kenh-phat-hanh.yml` (ADR-0003 section 13),
+which raises `products.tsucwico.channels.github.latest` on the signed version
+manifest (`tsumind.com/.well-known/tsudev/versions.json`) to this version. From
+then on even copies whose `latest.json` check fails show the lock screen. The
+`scoop` channel is raised only once `bucket/tsucwico.json` in
+`tsumind-org/scoop-bucket` carries this version and its CLI file; the workflow
+re-checks every 6 hours. A failure opens (or comments on) an Issue titled
+"Chưa nâng latest bản kê cho v<version>" and never touches the release. To
+re-run by hand: `gh workflow run kenh-phat-hanh.yml -f version=<YY.M.DDNN>`.
+
 ### 7. Update winget
 
 The build attaches `winget-installer-manifest.yaml` with the real SHA256 and
@@ -178,6 +188,9 @@ app. In order of preference:
    Reverting it to a draft removes it from `releases/latest`, so copies that
    have not yet checked stop being told to update. Copies that already
    installed it are not helped.
+   The version manifest is **not** rolled back: the server never lowers
+   `latest`, so copies still below it stay locked until a newer release is
+   published - another reason fix-forward comes first.
 3. **Never delete a published release's assets** while leaving the release
    itself up. Installed copies then get a `latest.json` pointing at a file
    that no longer exists, and the mandatory gate becomes a wall with a broken
