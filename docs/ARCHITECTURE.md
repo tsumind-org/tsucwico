@@ -12,7 +12,7 @@
 | CLI | Rust - `crates/cwico-cli` (`cwico.exe`) | phát hành rời (`*_windows-x64-cli.exe`, gói Scoop `tsucwico`) |
 | App | Tauri 2 - `app/src-tauri` (`cwico.exe`) + giao diện `ui/` (TypeScript `strict`) | WebView2 |
 | Bộ cài | Tauri NSIS, theo máy (ADR-0004) | hook `app/src-tauri/installer/hooks.nsh` |
-| Website | Astro tĩnh - `website/`, Cloudflare Workers (tài sản tĩnh) | `cwico.tsudev.com` (sẽ là `cwico.tsumind.com`, TM7-B10) |
+| Website | Astro tĩnh - `website/`, Cloudflare Workers (tài sản tĩnh) | `cwico.tsudev.com` (sẽ là `cwico.tsumind.com`, TM7-B10) | <!-- TMNC-EXCEPTION: tên miền cũ còn phục vụ tới TM7-B10 -->
 
 Mức phân loại dữ liệu cao nhất: **D1** (danh sách phần mềm trên máy người dùng, chỉ nằm trên máy đó).
 
@@ -35,15 +35,15 @@ ghi "Tauri chưa hỗ trợ ngoại lệ này" ⇒ phiếu **XD-0066** ở bộ 
 
 | Loại | Đường dẫn thật | Chuẩn (mục 1A/2) | Lệch ⇒ xử lý ở |
 | --- | --- | --- | --- |
-| Chương trình (app) | `%ProgramFiles%\Tsu Cwico\cwico.exe` + `uninstall.exe` (Tauri NSIS: `$PROGRAMFILES64\${PRODUCTNAME}`; bản đã cài giữ thư mục cũ qua `UninstallString`) | `%ProgramFiles%\TsuMIND\TsuCwico` | Tauri không cho đặt `InstallDir` trong cấu hình (chỉ qua mẫu NSIS riêng hoặc `/D=`) ⇒ chờ XD-0066; đổi thư mục của bản đã cài cần bước chuyển mục 6 |
+| Chương trình (app) | `%ProgramFiles%\Tsu Cwico\cwico.exe` + `uninstall.exe` (Tauri NSIS: `$PROGRAMFILES64\${PRODUCTNAME}`; bản đã cài giữ thư mục cũ qua `UninstallString`) | `%ProgramFiles%\TsuMIND\TsuCwico` | Tauri không cho đặt `InstallDir` trong cấu hình (chỉ qua mẫu NSIS riêng hoặc `/D=`) ⇒ chờ XD-0066; đổi thư mục của bản đã cài cần bước chuyển mục 6 | <!-- TMNC-EXCEPTION: đường dẫn thật theo productName, giữ tới TM7-B8 -->
 | Chương trình (CLI) | Scoop: `~\scoop\apps\tsucwico\current\cwico.exe`; tải rời: nơi người dùng chọn | như bộ cài gốc / Scoop | đạt |
-| Dữ liệu người dùng | `%LOCALAPPDATA%\tsudev-cwico\backups\` - tệp `.reg` sao lưu + nhật ký giao dịch mỗi lần gỡ (app và CLI dùng chung, hàm `data_root()`) | `%APPDATA%\TsuMIND\TsuCwico` | TM7-B8 (DL1: chép lần chạy đầu, giữ chỗ cũ tới TM11) |
-| Dữ liệu người dùng (WebView2) | `%LOCALAPPDATA%\com.tsudev.cwico\EBWebView\` - hồ sơ WebView2 (cài đặt giao diện trong `localStorage`); `%LOCALAPPDATA%\com.tsudev.cwico\account.json` (mốc thông báo Pro) | `%APPDATA%\TsuMIND\TsuCwico` (định danh `com.tsumind.cwico`) | TM7-B8 (đổi `identifier`); `account.json` bỏ cùng Pro ở HD-0100 |
-| Bí mật | Credential Manager, đích `com.tsudev.cwico` / `tsudev-refresh-token` (chỉ khi đã đăng nhập Pro) | kho khoá hệ điều hành | đạt vị trí; gỡ hẳn ở HD-0100 (không đăng nhập, ADR-0008) |
-| Bộ đệm | `%LOCALAPPDATA%\tsudev-cwico\versions\` - bản kê phiên bản + `.sig` + dấu `426` (ADR-0003 mục 5) | `%LOCALAPPDATA%\TsuMIND\TsuCwico\Cache` | TM7-B8 (bộ đệm: không cần chép, tải lại được) |
+| Dữ liệu người dùng | `%LOCALAPPDATA%\tsudev-cwico\backups\` - tệp `.reg` sao lưu + nhật ký giao dịch mỗi lần gỡ (app và CLI dùng chung, hàm `data_root()`) | `%APPDATA%\TsuMIND\TsuCwico` | TM7-B8 (DL1: chép lần chạy đầu, giữ chỗ cũ tới TM11) | <!-- TMNC-EXCEPTION: đường dẫn dữ liệu thật, giữ nguyên tới TM7-B8 (DL1) -->
+| Dữ liệu người dùng (WebView2) | `%LOCALAPPDATA%\com.tsudev.cwico\EBWebView\` - hồ sơ WebView2 (cài đặt giao diện trong `localStorage`); `%LOCALAPPDATA%\com.tsudev.cwico\account.json` (mốc thông báo Pro) | `%APPDATA%\TsuMIND\TsuCwico` (định danh `com.tsumind.cwico`) | TM7-B8 (đổi `identifier`); `account.json` bỏ cùng Pro ở HD-0100 | <!-- TMNC-EXCEPTION: đường dẫn dữ liệu thật, giữ nguyên tới TM7-B8 (DL1) -->
+| Bí mật | Credential Manager, đích `com.tsudev.cwico` / `tsudev-refresh-token` (chỉ khi đã đăng nhập Pro) | kho khoá hệ điều hành | đạt vị trí; gỡ hẳn ở HD-0100 (không đăng nhập, ADR-0008) | <!-- TMNC-EXCEPTION: đường dẫn dữ liệu thật, giữ nguyên tới TM7-B8 (DL1) -->
+| Bộ đệm | `%LOCALAPPDATA%\tsudev-cwico\versions\` - bản kê phiên bản + `.sig` + dấu `426` (ADR-0003 mục 5) | `%LOCALAPPDATA%\TsuMIND\TsuCwico\Cache` | TM7-B8 (bộ đệm: không cần chép, tải lại được) | <!-- TMNC-EXCEPTION: đường dẫn dữ liệu thật, giữ nguyên tới TM7-B8 (DL1) -->
 | Nhật ký | Không ghi tệp: `tracing` chỉ ra stderr (`CWICO_LOG`). Nhật ký giao dịch gỡ là dữ liệu người dùng (dòng `backups` ở trên) | `%LOCALAPPDATA%\TsuMIND\TsuCwico\Logs` | không có tệp nhật ký ⇒ không áp |
-| Lối tắt | `%ProgramData%\Microsoft\Windows\Start Menu\Programs\TsuMIND\Tsu Cwico.lnk` (theo máy: `SetShellVarContext all`; `startMenuFolder: "TsuMIND"` + hook chuyển lối tắt cũ ở gốc Start Menu khi cập nhật) | `{commonprograms}\TsuMIND\...` (mục 1A điểm 3) | đạt nhóm `TsuMIND`; tên tệp theo `productName` "Tsu Cwico" (tên hiển thị) |
-| Registry (bộ cài) | `HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\Tsu Cwico`; `HKLM\Software\TsuDEV\Tsu Cwico` (khoá `MANUKEY` của Tauri theo `publisher`) | không có quy định riêng cho khoá của bộ cài | `publisher` → `TsuMIND` ở TM7-B10 (DP-0006) |
+| Lối tắt | `%ProgramData%\Microsoft\Windows\Start Menu\Programs\TsuMIND\Tsu Cwico.lnk` (theo máy: `SetShellVarContext all`; `startMenuFolder: "TsuMIND"` + hook chuyển lối tắt cũ ở gốc Start Menu khi cập nhật) | `{commonprograms}\TsuMIND\...` (mục 1A điểm 3) | đạt nhóm `TsuMIND`; tên tệp theo `productName` "Tsu Cwico" (tên hiển thị) | <!-- TMNC-EXCEPTION: tên lối tắt thật theo productName -->
+| Registry (bộ cài) | `HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\Tsu Cwico`; `HKLM\Software\TsuDEV\Tsu Cwico` (khoá `MANUKEY` của Tauri theo `publisher`) | không có quy định riêng cho khoá của bộ cài | `publisher` → `TsuMIND` ở TM7-B10 (DP-0006) | <!-- TMNC-EXCEPTION: khoá registry thật do bộ cài đang phát hành tạo -->
 | Registry (app) | Không có khoá cấu hình riêng | `HKCU\Software\TsuMIND\TsuCwico` khi cần | không áp |
 
 Không có gì ghi vào Documents/Desktop/OneDrive hay cạnh tệp chạy (mục 4). Đường dẫn lấy từ biến môi trường `LOCALAPPDATA` (app, CLI) và
@@ -54,10 +54,10 @@ Không có gì ghi vào Documents/Desktop/OneDrive hay cạnh tệp chạy (mụ
 - **Cập nhật**: `tauri-plugin-updater`, `windows.installMode: "quiet"`, gói NSIS ký minisign tải từ `latest.json`
   (`windows-x86_64`). Bộ cài chạy `/UPDATE` vào đúng thư mục cũ. Luồng "Cập nhật ngay" theo `APP_INTEGRITY.md` 2.7 (TOCTOU tệp tạm,
   XD-0066 mục 2.3) còn ở Phase HD-0073 trong `docs/PLAN.md`.
-- **Từ bản cũ** (hook `NSIS_HOOK_PREINSTALL`): gỡ im lặng bản NSIS tên `tsudev-cwico` (`/S /UPDATE`, giữ dữ liệu) và mọi bản MSI cùng
+- **Từ bản cũ** (hook `NSIS_HOOK_PREINSTALL`): gỡ im lặng bản NSIS tên `tsudev-cwico` (`/S /UPDATE`, giữ dữ liệu) và mọi bản MSI cùng <!-- TMNC-EXCEPTION: tên bản cài cũ hook phải nhận ra -->
   UpgradeCode (`msiexec /x /qn`) ⇒ một mục trong Add/Remove Programs (ADR-0004).
-- **Gỡ cài đặt**: không đụng `%LOCALAPPDATA%\tsudev-cwico` (sao lưu `.reg` còn nguyên). Tauri chỉ xoá `%APPDATA%\com.tsudev.cwico` và
-  `%LOCALAPPDATA%\com.tsudev.cwico` khi người dùng tự đánh dấu ô "xoá dữ liệu ứng dụng" (mặc định không đánh dấu) - đạt luật 3.
+- **Gỡ cài đặt**: không đụng `%LOCALAPPDATA%\tsudev-cwico` (sao lưu `.reg` còn nguyên). Tauri chỉ xoá `%APPDATA%\com.tsudev.cwico` và <!-- TMNC-EXCEPTION: đường dẫn dữ liệu thật, giữ nguyên tới TM7-B8 (DL1) -->
+  `%LOCALAPPDATA%\com.tsudev.cwico` khi người dùng tự đánh dấu ô "xoá dữ liệu ứng dụng" (mặc định không đánh dấu) - đạt luật 3. <!-- TMNC-EXCEPTION: đường dẫn dữ liệu thật, giữ nguyên tới TM7-B8 (DL1) -->
 
 ### 2.4. Việc còn lại
 
@@ -65,7 +65,7 @@ Không có gì ghi vào Documents/Desktop/OneDrive hay cạnh tệp chạy (mụ
 | --- | --- |
 | Gom dữ liệu về `%APPDATA%\TsuMIND\TsuCwico`, bộ đệm về `%LOCALAPPDATA%\TsuMIND\TsuCwico\Cache`, `identifier` → `com.tsumind.cwico`, test nâng cấp từ 26.11.1901 | Phase TM7-B8 (CHỜ: chủ dự án chấp nhận đổi `identifier` + Sandbox chạy được) |
 | Thư mục chương trình `TsuMIND\TsuCwico` | sau khi bộ quy ước trả lời XD-0066 |
-| `publisher` `TsuDEV` → `TsuMIND` (khoá `HKLM\Software\TsuDEV`, mục Add/Remove Programs) | Phase TM7-B10 (DP-0006) |
+| `publisher` `TsuDEV` → `TsuMIND` (khoá `HKLM\Software\TsuDEV`, mục Add/Remove Programs) | Phase TM7-B10 (DP-0006) | <!-- TMNC-EXCEPTION: publisher thật, đổi ở TM7-B10 -->
 | Gỡ `account.json` + token Credential Manager | Phase HD-0100 |
 
 ## 3. Website sản phẩm
