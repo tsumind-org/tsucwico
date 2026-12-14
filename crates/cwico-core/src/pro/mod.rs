@@ -1,4 +1,4 @@
-//! TsuDEV Pro: entitlement claims and the "several devices, no Pro" notice.
+//! TsuMIND Pro: entitlement claims and the "several devices, no Pro" notice.
 //!
 //! Pure logic only - nothing here touches the network or the disk, so every
 //! rule of PRODUCT_POLICY.md section 7 is unit-tested on any host

@@ -1,4 +1,4 @@
-//! The pure half of "Sign in with TsuDEV": OAuth 2.0 for native apps
+//! The pure half of "Sign in with TsuMIND": OAuth 2.0 for native apps
 //! (RFC 8252) with a loopback redirect and PKCE S256 (RFC 7636).
 //!
 //! The app binds `127.0.0.1:<random port>`, opens the system browser at

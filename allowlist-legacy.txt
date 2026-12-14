@@ -17,7 +17,7 @@
 # hook dọn bản cài tsudev-cwico cũ + khoá registry theo productName (B8)
 ^app/src-tauri/installer/hooks.nsh:
 # đăng nhập/OIDC tsudev.com chờ TM5
-^crates/cwico-core/src/pro/
+^crates/cwico-core/src/pro/[a-z_]*\.rs:[0-9]*:.*\(tsudev\.com\|tsudev\.entitlements\|tsudev_ui\)
 # tệp do bộ quy ước đồng bộ (không sửa tay)
 ^scripts/check-standards.sh:
 # tệp do bộ quy ước đồng bộ (không sửa tay)
@@ -138,3 +138,5 @@
 ^packaging/msix/README\.md:[0-9]*:.*CN=tsudev
 # thư mục manifest winget ID cũ tsudev.cwico (cầu nối ở Phase TM7-B10)
 ^tools/apply_winget_manifest\.py:[0-9]*:.*"t" / "tsudev" / "cwico"
+# publisher quyết định khoá registry Software\<publisher>\<productName> (thư mục cài cũ khi nâng cấp) - đổi cùng productName ở B8
+^app/src-tauri/tauri\.conf\.json:[0-9]*:.*"publisher": "TsuDEV"

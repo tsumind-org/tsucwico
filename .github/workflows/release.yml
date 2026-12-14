@@ -131,7 +131,7 @@ jobs:
           # `latest.json` is what installed copies poll. Without it the
           # updater has nothing to read and no update is ever delivered.
           uploadUpdaterJson: true
-          # The bundler names files after productName ("TsuCwico_..."); the
+          # The bundler names files after productName ("Tsu Cwico_...", productName giữ tới B8); the
           # release carries {package}_{version}_{os}-{arch}[-{kind}] instead
           # (VERSIONING.md 2.2), which packaging/package.json,
           # tools/winget-manifest.ps1, Scoop and the website all expect:

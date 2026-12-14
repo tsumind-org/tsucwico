@@ -80,7 +80,7 @@ if (-not $Tag -or $Tag -notmatch '^v\d') {
     $Tag = (python3 tools/version.py to-name $Version).Trim()
 }
 
-# The bundler names the MSI after productName ("TsuCwico_<v>_x64_en-US.msi");
+# The bundler names the MSI after productName ("Tsu Cwico_<v>_x64_en-US.msi", productName kept until B8);
 # release.yml uploads it as `tsucwico_<v>_windows-x64.msi` (releaseAssetNamePattern,
 # VERSIONING.md 2.2),
 # and the download URL has to use the uploaded name.

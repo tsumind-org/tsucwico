@@ -158,7 +158,7 @@ export async function openMakerSite(): Promise<void> {
 
 /** The ecosystem donation page; the app never embeds account details (PRODUCT_POLICY 7.4). */
 export const DONATE_URL = "https://tsumind.com/ung-ho?app=tsucwico";
-export const PRO_URL = "https://tsumind.com/pro?app=tsucwico"; // TMNC-EXCEPTION: trang tài khoản/Pro chờ TM5;
+export const PRO_URL = "https://tsumind.com/pro?app=tsucwico"; // chỉ dùng khi xem trước trên trình duyệt; bản Windows lấy URL từ Rust (đổi host OIDC ở TM5);
 
 /**
  * Local keys of notices that no longer exist - the "several devices, no Pro"

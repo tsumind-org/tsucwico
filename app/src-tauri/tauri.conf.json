@@ -55,7 +55,7 @@
     "category": "Utility",
     "shortDescription": "Deep Windows debloater and software removal toolkit",
     "longDescription": "Scan every corner of Windows (installed programs, UWP/AppX packages, services, scheduled tasks and autostart entries), then remove what you do not need, safely. Every item is classified Safe, Caution or Critical; critical system components cannot be removed at all. A System Restore Point and .reg backups are taken before anything changes.",
-    "publisher": "TsuMIND",
+    "publisher": "TsuDEV",
     "homepage": "https://tsumind.com",
     "windows": {
       "digestAlgorithm": "sha256",
