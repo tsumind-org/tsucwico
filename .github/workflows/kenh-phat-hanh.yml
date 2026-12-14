@@ -7,8 +7,7 @@ name: Kênh phát hành
 # Chạy lại bao nhiêu lần cũng an toàn: bản kê đã đủ thì bỏ qua; 409 version_not_newer = xong; 409 download_unverified
 # thử lại 3 lần cách 2 phút. Lỗi ⇒ mở (hoặc bình luận vào) Issue, không chạm Release.
 #
-# scripts/nang-ban-ke.py là BẢN SAO NGUYÊN VĂN của tsumind-standards scripts/nang-ban-ke.py (commit ef315e29, v13.89.0)
-# vì repo còn ở bộ quy ước v10.7.0. Khi đồng bộ bộ quy ước >= v13.x: xoá bản sao, gọi .standards/scripts/nang-ban-ke.py.
+# Script nâng bản kê lấy từ bộ quy ước (.standards/scripts/nang-ban-ke.py, đồng bộ bằng scripts/sync-standards.sh).
 on:
   release:
     types: [published]
@@ -73,7 +72,7 @@ jobs:
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
           set -euo pipefail
-          python3 -I scripts/nang-ban-ke.py --channel tu-dong --version "$VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -I .standards/scripts/nang-ban-ke.py --channel tu-dong --version "$VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Mở Issue - chưa nâng được latest
         # Cả lỗi ở bước chọn phiên bản (API GitHub, chưa có Release) - lượt theo lịch không được hỏng im lặng.
