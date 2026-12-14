@@ -61,10 +61,12 @@ Removal runs a four-step flow per item:
 **Class C - offline** under the TsuDEV account standard
 ([`AUTH_AND_ACCOUNT.md`](.standards/docs/AUTH_AND_ACCOUNT.md) §1). Every
 function runs with no account and no server: there is no sign-in screen, and
-nothing is gated behind one. The only network request is the update check
-against GitHub Releases at startup - described under
-[Roadmap](#roadmap) - which sends no data about the machine and fails open
-when offline.
+nothing is gated behind one. The only network requests are the update checks:
+`latest.json` on GitHub Releases and the signed version manifest on
+tsudev.com (ADR-0003) - described under [Roadmap](#roadmap). They send no
+data about the machine and fail open when offline. The `cwico` CLI makes no
+network request; while the app has seen a newer version it refuses
+`remove --apply` with exit code 3.
 
 ---
 

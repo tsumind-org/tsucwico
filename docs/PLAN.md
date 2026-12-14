@@ -75,10 +75,12 @@ axe 0 lỗi. Bỏ `releaseNotes.ts` + ghi chú phát hành trong cổng (nội d
 
 ## Phase INT1-4 - CLI + tài liệu
 
-- [ ] CLI đọc bản đệm + dấu `426` (ADR-0003 mục 11): chặn lệnh ghi, mã thoát riêng, test
-  - Tiến độ 14/12 (nhánh `feat/int1-4-cli`): lõi `offline_gate`/`lock_body_vi`/`update_hint_vi`/`CLI_EXIT_UPDATE_REQUIRED=3` + 6 test; CLI chặn `remove --apply` (mã 3), lệnh đọc chỉ cảnh báo. CÒN: test tích hợp `crates/cwico-cli/tests/` (chạy binary với `LOCALAPPDATA` tạm), `info --json` thêm trạng thái cổng, PR.
-- [ ] SECURITY.md cam kết 1, `docs/THREAT_MODEL.md` (mục 3 + mối đe doạ mới: giả bản kê, phát lại, khoá oan), ADR-0002
-  mục 1, trang riêng tư website, README/CHANGELOG
+- [x] CLI đọc bản đệm + dấu `426` (ADR-0003 mục 11): chặn lệnh ghi, mã thoát riêng, test - ✅ 14/12: lõi
+  `offline_gate`/`lock_body_vi`/`update_hint_vi`, `CLI_EXIT_UPDATE_REQUIRED = 3`; `remove --apply` bị từ chối, lệnh đọc
+  chỉ cảnh báo, `info --json` có `versionGate`; 6 test lõi + 4 test tích hợp `crates/cwico-cli/tests/version_gate.rs`
+- [x] SECURITY.md cam kết 1, `docs/THREAT_MODEL.md` (mục 3 + mối đe doạ mới: giả bản kê, phát lại, khoá oan), ADR-0002
+  mục 1, trang riêng tư website, README/CHANGELOG - ✅ 14/12: T11-T14; trang `/bao-mat/` lấy nguyên văn SECURITY.md,
+  `/dong-lenh/` ghi mã thoát 3; chính sách riêng tư chung ở `tsudev.com/privacy` (không thuộc repo này)
 
 Nghiệm thu: test CLI đạt, `check-standards.sh` + `check-central-login.sh --strict` đạt; PR gộp.
 

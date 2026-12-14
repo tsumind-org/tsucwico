@@ -531,6 +531,15 @@ fn run() -> Result<ExitCode, String> {
                         "safe": safe, "caution": caution, "critical": critical,
                     },
                     "version": env!("CARGO_PKG_VERSION"),
+                    "versionGate": {
+                        "channel": channel.as_str(),
+                        "locked": gate.is_locked(),
+                        "latest": match &gate {
+                            integrity::Gate::Locked { latest, .. } => latest.clone(),
+                            _ => None,
+                        },
+                        "exitCode": integrity::CLI_EXIT_UPDATE_REQUIRED,
+                    },
                 });
                 println!("{}", serde_json::to_string_pretty(&value).unwrap());
             } else {
@@ -557,7 +566,16 @@ fn run() -> Result<ExitCode, String> {
                     db.updated(),
                     db.rules().len()
                 );
-                println!("    {safe} safe, {caution} caution, {critical} critical\n");
+                println!("    {safe} safe, {caution} caution, {critical} critical");
+                println!(
+                    "\n  version gate     {} ({})\n",
+                    if gate.is_locked() {
+                        "LOCKED - update before removing anything"
+                    } else {
+                        "open"
+                    },
+                    channel.as_str()
+                );
             }
             Ok(ExitCode::SUCCESS)
         }
