@@ -24,7 +24,8 @@ Older releases were tagged `tsudev-cwico-v26.8.19` (= `26.8.1901`) and
 ### Security
 
 - `cwico` CLI honours the version gate without going online (ADR-0003 §11): it
-  re-verifies the manifest and the `426` mark the app cached under
+  re-verifies the signature of the manifest the app cached, and honours the
+  `426` mark (this version only, 24 hours) the app left, both under
   `%LOCALAPPDATA%\tsudev-cwico\versions`. While a newer version is known,
   `remove --apply` is refused with exit code **3** and the update notice;
   `scan`, `plan`, `tweaks`, `info` and dry runs keep working and print a

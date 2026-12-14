@@ -69,8 +69,9 @@ a bug, not a trade-off:
    6 hours and when the window comes back after 30 minutes, the installed app
    fetches `latest.json` from this repository's GitHub Releases and the signed
    version manifest `https://tsudev.com/.well-known/tsudev/versions.json`
-   (+ `.sig`) over HTTPS. The manifest request carries only `User-Agent` and
-   `X-Tsu-App: tsucwico/<version>/<channel>` - no cookie, no machine id, no
+   (+ `.sig`) over HTTPS. Besides the HTTP client's generic headers, the manifest
+   request adds only `User-Agent` and `X-Tsu-App: tsucwico/<version>/<channel>`
+   - no cookie, no machine id, no
    data about what is installed. It sends no telemetry and fetches no rule
    updates; offline, or when either source fails, it runs normally.
    An update is installed only if it is signed with the minisign (Ed25519) key

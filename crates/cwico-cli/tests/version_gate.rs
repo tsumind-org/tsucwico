@@ -69,7 +69,14 @@ fn read_only_commands_still_run_when_locked() {
         &["remove", "--safe-only"][..],
     ] {
         let out = cwico(&root, args);
-        assert_eq!(out.status.code(), Some(0), "{args:?}: {}", stderr(&out));
+        // On a real Windows backend `plan`/`remove` may find nothing Safe and
+        // exit 2; what matters is that the gate did not refuse them.
+        let code = out.status.code();
+        assert!(
+            matches!(code, Some(0) | Some(2)),
+            "{args:?}: {code:?} {}",
+            stderr(&out)
+        );
         assert!(stderr(&out).contains("Cần cập nhật ứng dụng"), "{args:?}");
     }
     let _ = std::fs::remove_dir_all(&root);

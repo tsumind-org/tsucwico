@@ -270,8 +270,14 @@ pub const LOCK_TITLE_VI: &str = "Cần cập nhật ứng dụng";
 /// Body of the lock (APP_INTEGRITY 2.2, verbatim). `latest` unknown (a `426`
 /// that named no version) ⇒ "mới nhất" stands in for `{mới}`.
 pub fn lock_body_vi(latest: Option<&str>, current_semver: &str) -> String {
+    // `server-lock.json` is a plain file the user can edit: print only what
+    // looks like a version, never control characters or ANSI escapes.
     let next = latest
-        .filter(|l| !l.trim().is_empty())
+        .filter(|l| {
+            (1..=32).contains(&l.len())
+                && l.chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-')
+        })
         .unwrap_or("mới nhất");
     let current = AppVersion::from_semver(current_semver)
         .map(AppVersion::display)
@@ -632,6 +638,13 @@ mod tests {
         );
         assert!(lock_body_vi(None, "26.11.1901").starts_with("Đã có phiên bản mới nhất. "));
         assert!(lock_body_vi(Some(" "), "26.11.1901").starts_with("Đã có phiên bản mới nhất. "));
+        let long = "a".repeat(33);
+        for junk in ["\x1b[2J26.12.0101", "26.12\n0101", long.as_str()] {
+            assert!(
+                lock_body_vi(Some(junk), "26.11.1901").starts_with("Đã có phiên bản mới nhất. "),
+                "{junk:?}"
+            );
+        }
     }
 
     #[test]

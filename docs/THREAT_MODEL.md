@@ -2,7 +2,7 @@
 
 > Phạm vi: đăng nhập TsuDEV tùy chọn + quyền lợi TsuDEV Pro (ADR-0002 phase P2, PRODUCT_POLICY 7.4-7.6) và cổng phiên bản
 > (bản kê ký, dấu `426`, CLI - ADR-0003, APP_INTEGRITY 2).
-> Phần gỡ phần mềm / dọn dẹp có lớp bảo vệ riêng ở `docs/SAFETY.md`. Cập nhật lần cuối: 27/11/2026 (LOGIN1: discovery, `iss` RFC 9207, trạng thái tài khoản).
+> Phần gỡ phần mềm / dọn dẹp có lớp bảo vệ riêng ở `docs/SAFETY.md`. Cập nhật lần cuối: 14/12/2026 (INT1-4: T11-T14, mục 3 đo cả bản kê).
 
 ## 1. Tài sản và ranh giới tin cậy
 
@@ -43,7 +43,7 @@ mọi lưu lượng tới tsudev.com đi từ Rust.
 Trên Windows: chạy app qua proxy ghi lại (Fiddler / mitmproxy, `HTTPS_PROXY`), không bấm Đăng nhập, mở đủ 4 tab, quét
 một lần. Kỳ vọng (từ INT1, ADR-0003): đúng ba request - kiểm tra cập nhật tới
 `github.com/tsumind-org/tsucwico/releases/latest/...`, và `GET tsudev.com/.well-known/tsudev/versions.json` + `.sig`
-chỉ mang `User-Agent` + `X-Tsu-App: tsucwico/<phiên bản>/<kênh>` (không cookie, không `Authorization`, không
+ngoài header chung của HTTP (`accept`...) chỉ thêm `User-Agent` + `X-Tsu-App: tsucwico/<phiên bản>/<kênh>` (không cookie, không `Authorization`, không
 `X-Tsu-Installation`, không thân). KHÔNG request nào khác tới `tsudev.com`. CLI `cwico`: 0 request. Kết quả ghi vào phiếu `logs/handover/20261119-PRO1_*` mục 7.
 
 ## 4. Rà soát bảo mật P2 (21/11/2026)
