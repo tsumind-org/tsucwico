@@ -8,11 +8,9 @@ wordmark is NOT used: it carries its own small owl, so pairing it with the mark
 shows two owls, and cropping it would be the hand-cut BRAND_ASSETS forbids.
 The installer's own text already names the product.
 
-Outputs (24-bit BMP, the only format both NSIS and WiX accept):
+Outputs (24-bit BMP, the format NSIS accepts; no MSI/WiX art since ADR-0004):
   app/src-tauri/installer/nsis-header.bmp    150x57   NSIS page header
   app/src-tauri/installer/nsis-sidebar.bmp   164x314  NSIS welcome/finish
-  app/src-tauri/installer/wix-banner.bmp     493x58   MSI top banner
-  app/src-tauri/installer/wix-dialog.bmp     493x312  MSI welcome/finish
 
 Downscaling only (LANCZOS), never upscaling. Re-run when the brand changes:
   python3 tools/gen_installer_images.py
@@ -70,18 +68,6 @@ def main() -> int:
     paste(c, m, (164 - m.width) // 2, (314 - m.height) // 2)
     save(c, "nsis-sidebar.bmp")
 
-    # WiX banner: MSI writes its title on the left of this strip.
-    c = Image.new("RGBA", (493, 58), WHITE)
-    m = fit(mark, 44, 48)
-    paste(c, m, 493 - m.width - 10, (58 - m.height) // 2)
-    save(c, "wix-banner.bmp")
-
-    # WiX dialog: the left 164px are art; MSI puts its text over the rest.
-    c = Image.new("RGBA", (493, 312), WHITE)
-    c.paste(Image.new("RGBA", (164, 312), PANEL), (0, 0))
-    m = fit(mark, 124, 152)
-    paste(c, m, (164 - m.width) // 2, (312 - m.height) // 2)
-    save(c, "wix-dialog.bmp")
     return 0
 
 

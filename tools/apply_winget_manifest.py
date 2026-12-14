@@ -126,10 +126,11 @@ def main() -> int:
                 text,
             )
             text = re.sub(
-                # Up to 26.11.1002 the MSI was `tsudev-cwico_<v>_x64_en-US.msi`;
-                # release.yml now names it `tsucwico_<v>_windows-x64.msi`.
-                r"(?:tsucwico|tsudev-cwico)_[\d.]+_(?:windows-)?x64(?:_en-US)?\.msi",
-                f"tsucwico_{semver}_windows-x64.msi",
+                # Up to 26.11.1002 winget installed the MSI
+                # (`tsudev-cwico_<v>_x64_en-US.msi`); since ADR-0004 only the
+                # NSIS setup `tsucwico_<v>_windows-x64-setup.exe` is published.
+                r"(?:tsucwico|tsudev-cwico)_[\d.]+_(?:windows-)?x64(?:_en-US)?(?:\.msi|-setup\.exe)",
+                f"tsucwico_{semver}_windows-x64-setup.exe",
                 text,
             )
             # Renamed Tsu Cwico after 26.11.1002 (docs/adr/0001); the package

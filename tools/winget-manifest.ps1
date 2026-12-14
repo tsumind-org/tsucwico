@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-    Generate the winget installer manifest for a built MSI.
+    Generate the winget installer manifest for the built NSIS setup.
 
 .DESCRIPTION
     A winget installer manifest needs two values that change with every build:
-    the installer's SHA256 and the MSI's ProductCode. Copying either by hand at
+    the installer's SHA256 and its URL. Copying either by hand at
     release time is how a manifest ends up pointing at the wrong binary, so the
     release workflow runs this instead.
 
@@ -48,23 +48,17 @@ if (-not (Test-Path $BundleDir)) {
     throw "no bundle directory found; run `cargo tauri build` first"
 }
 
-$msi = Get-ChildItem -Path $BundleDir -Recurse -Filter *.msi | Select-Object -First 1
-if (-not $msi) { throw "no MSI in $BundleDir" }
+# NSIS only since ADR-0004 (Tauri's MSI always installs per machine and is gone).
+$setup = Get-ChildItem -Path $BundleDir -Recurse -Filter *-setup.exe | Select-Object -First 1
+if (-not $setup) { throw "no NSIS setup (*-setup.exe) in $BundleDir" }
 
-$sha = (Get-FileHash $msi.FullName -Algorithm SHA256).Hash
+$sha = (Get-FileHash $setup.FullName -Algorithm SHA256).Hash
 
-# ProductCode lives in the MSI's Property table, reachable through the Windows
-# Installer COM API. Late binding keeps this working without a typelib.
-$installer = New-Object -ComObject WindowsInstaller.Installer
-$db = $installer.GetType().InvokeMember(
-    "OpenDatabase", "InvokeMethod", $null, $installer, @($msi.FullName, 0))
-$view = $db.GetType().InvokeMember(
-    "OpenView", "InvokeMethod", $null, $db,
-    @("SELECT Value FROM Property WHERE Property = 'ProductCode'"))
-$view.GetType().InvokeMember("Execute", "InvokeMethod", $null, $view, $null)
-$record = $view.GetType().InvokeMember("Fetch", "InvokeMethod", $null, $view, $null)
-if (-not $record) { throw "the MSI has no ProductCode property" }
-$productCode = $record.GetType().InvokeMember("StringData", "GetProperty", $null, $record, 1)
+# Tauri's NSIS template registers the product under
+# HKLM\...\Uninstall\<productName>; winget matches that key name as the
+# ProductCode of a `nullsoft` installer.
+$conf0 = Get-Content "app/src-tauri/tauri.conf.json" -Raw | ConvertFrom-Json
+$productCode = $conf0.productName
 
 # The version always comes from the manifests. An earlier revision derived it
 # from `github.ref_name`, which produced `.../download/v26.8.1901/...` - the
@@ -80,11 +74,11 @@ if (-not $Tag -or $Tag -notmatch '^v\d') {
     $Tag = (python3 tools/version.py to-name $Version).Trim()
 }
 
-# The bundler names the MSI after productName ("Tsu Cwico_<v>_x64_en-US.msi", productName kept until B8);
-# release.yml uploads it as `tsucwico_<v>_windows-x64.msi` (releaseAssetNamePattern,
+# The bundler names the setup after productName ("Tsu Cwico_<v>_x64-setup.exe", productName kept until B8);
+# release.yml uploads it as `tsucwico_<v>_windows-x64-setup.exe` (releaseAssetNamePattern,
 # VERSIONING.md 2.2),
 # and the download URL has to use the uploaded name.
-$assetName = "tsucwico_$($Version)_windows-x64.msi"
+$assetName = "tsucwico_$($Version)_windows-x64-setup.exe"
 $url = "https://github.com/$Repository/releases/download/$Tag/$assetName"
 $today = Get-Date -Format 'yyyy-MM-dd'
 
@@ -98,7 +92,7 @@ $lines = @(
     'Platform:'
     '- Windows.Desktop'
     'MinimumOSVersion: 10.0.19041.0'
-    'InstallerType: wix'
+    'InstallerType: nullsoft'
     'Scope: machine'
     'InstallModes:'
     '- interactive'
@@ -119,6 +113,6 @@ $lines = @(
 $lines -join "`n" | Set-Content -Path $OutFile -Encoding utf8
 Write-Host "wrote $OutFile"
 Write-Host "  tag         $Tag"
-Write-Host "  installer   $assetName (built as $($msi.Name))"
+Write-Host "  installer   $assetName (built as $($setup.Name))"
 Write-Host "  sha256      $sha"
 Write-Host "  productCode $productCode"

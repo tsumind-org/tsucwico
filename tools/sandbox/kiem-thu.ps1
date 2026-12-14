@@ -1,8 +1,9 @@
 # Kiem thu nang cap ban tsudev-cwico (26.11.1002) -> ban Tsu Cwico moi trong Windows Sandbox.
-# Mo phong dung lenh updater Tauri 2 (installMode passive) chay sau khi tai + kiem chu ky:
-#   MSI : msiexec /i <msi> /passive /promptrestart
-#   NSIS: <setup.exe> /P /UPDATE
-# Tieu chi: docs/RELEASING.md muc 5 + ADR-0001 muc 3 (repo tsucwico).
+# Tu ADR-0004 chi con bo cai NSIS: ca may cai MSI cu lan NSIS cu deu nhan <setup.exe> tu khoa
+# `windows-x86_64` cua latest.json; updater 2.10.1 cua ban cu (installMode passive) chay:
+#   <setup.exe> /P /UPDATE
+# Duong 'msi' = ban cu cai bang MSI; 'nsis' = ban cu cai bang NSIS.
+# Tieu chi: docs/RELEASING.md muc 5 + ADR-0001 muc 3 + ADR-0004 (repo tsucwico).
 param([Parameter(Mandatory)][ValidateSet('msi', 'nsis')][string]$Duong)
 
 $ErrorActionPreference = 'Continue'
@@ -45,13 +46,12 @@ function ThuMo([string]$exe, [string]$nhan) {
 }
 
 $pf = $env:ProgramFiles
-# Ban cu: ten tsudev-cwico_*; ban moi: tsucwico_* (chuan-bi.sh tai dung 4 tep).
+# Ban cu: ten tsudev-cwico_* (MSI + NSIS); ban moi: tsucwico_* (chi NSIS) - chuan-bi.sh tai dung 3 tep.
 function Tep([string]$mau) { (Get-ChildItem $pkg -Filter $mau | Select-Object -First 1).FullName }
 $cuMsi = Tep 'tsudev-cwico_*.msi'
 $cuNsis = Tep 'tsudev-cwico_*-setup.exe'
-$moiMsi = Tep 'tsucwico_*.msi'
 $moiNsis = Tep 'tsucwico_*-setup.exe'
-$moiVer = ([regex]'tsucwico_([\d.]+)_').Match((Split-Path $moiMsi -Leaf)).Groups[1].Value
+$moiVer = ([regex]'tsucwico_([\d.]+)_').Match((Split-Path $moiNsis -Leaf)).Groups[1].Value
 
 # 1. Cai ban cu 26.11.1002
 if ($Duong -eq 'msi') { $e = Chay 'msiexec.exe' "/i `"$cuMsi`" /qn /norestart /l*v `"$out\cai-ban-cu.log`"" }
@@ -71,8 +71,7 @@ $dau = @("$env:APPDATA\com.tsudev.cwico\dau-kiem-thu.txt",
 foreach ($f in $dau) { New-Item -ItemType File -Force $f -Value 'tsucwico-e7' | Out-Null }
 
 # 3. Nang cap dung nhu updater
-if ($Duong -eq 'msi') { $e = Chay 'msiexec.exe' "/i `"$moiMsi`" /passive /promptrestart /l*v `"$out\nang-cap.log`"" }
-else { $e = Chay $moiNsis '/P /UPDATE' }
+$e = Chay $moiNsis '/P /UPDATE'
 Ghi ($e -eq 0) "Nang cap len $moiVer bang lenh cua updater (exit $e)"
 Start-Sleep -Seconds 3
 
@@ -87,6 +86,9 @@ Ghi ($null -eq (TimExe "$pf\tsudev-cwico")) "Khong con exe trong $pf\tsudev-cwic
 $exeMoi = TimExe "$pf\Tsu Cwico"
 Ghi ($null -ne $exeMoi) "Ban moi nam o $pf\Tsu Cwico"
 foreach ($f in $dau) { Ghi (Test-Path $f) "Du lieu giu nguyen: $f" }
+$sm = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs"
+Ghi (Test-Path "$sm\TsuMIND\Tsu Cwico.lnk") "Loi tat trong nhom Start Menu TsuMIND"
+Ghi (-not (Test-Path "$sm\Tsu Cwico.lnk") -and -not (Test-Path "$sm\tsudev-cwico.lnk")) "Khong con loi tat o goc Start Menu"
 if ($exeMoi) {
     $v = $exeMoi.VersionInfo
     Ghi ($v.FileVersion -like "$moiVer*" -or $v.ProductVersion -like "$moiVer*") "exe moi: FileVersion $($v.FileVersion) / ProductVersion $($v.ProductVersion)"

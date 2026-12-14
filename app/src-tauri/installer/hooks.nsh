@@ -1,24 +1,51 @@
-; Tsu Cwico - NSIS installer hooks (docs/adr/0001-ten-san-pham-tsu-cwico.md).
+; Tsu Cwico - NSIS installer hooks (docs/adr/0001-ten-san-pham-tsu-cwico.md,
+; docs/adr/0004-bo-msi-mot-bo-cai.md).
 ;
-; Up to 26.11.1002 the product was called "tsudev-cwico". Tauri keys its NSIS
-; installer on productName - uninstall entry, install folder, Start menu
-; shortcut - so the first "Tsu Cwico" setup does not see the old install and
-; would put a second copy beside it. That includes the mandatory in-app
-; update, which runs this setup with /P /UPDATE.
+; The installer runs elevated (installMode perMachine, ADR-0004), so everything
+; below may touch HKLM, Program Files and the all-users Start menu.
 ;
-; Before installing, remove a leftover "tsudev-cwico" NSIS install by running
-; its own uninstaller silently with /UPDATE: that flag keeps the user's data
-; and autostart entry (the uninstaller only deletes app data when it is NOT
-; updating), exactly as a normal version-to-version update does. Backups in
-; %LOCALAPPDATA%\tsudev-cwico\backups are never touched by the uninstaller.
+; 1. Old NSIS install named "tsudev-cwico" (up to 26.11.1002). Tauri keys its
+;    NSIS installer on productName - uninstall entry, install folder, Start menu
+;    shortcut - so the first "Tsu Cwico" setup does not see the old install and
+;    would put a second copy beside it. That includes the mandatory in-app
+;    update, which runs this setup with /UPDATE. Remove it by running its own
+;    uninstaller silently with /UPDATE: that flag keeps the user's data and
+;    autostart entry (the uninstaller only deletes app data when it is NOT
+;    updating), exactly as a normal version-to-version update does. Backups in
+;    %LOCALAPPDATA%\tsudev-cwico\backups are never touched by the uninstaller.
 ;
-; An MSI install of the old name is handled by MSI itself: tauri.conf.json pins
-; the old UpgradeCode, so the new MSI performs a normal major upgrade.
+; 2. Any MSI install (26.8.19 - 26.11.1901 shipped an MSI too; ADR-0004 drops
+;    it). Installed copies take the NSIS setup from latest.json's
+;    `windows-x86_64` entry once the `-msi` entry is gone (tauri-plugin-updater
+;    falls back to `{os}-{arch}`), and the setup would then sit beside the MSI:
+;    two entries in Add/Remove Programs. Tauri's own WiX migration does not
+;    help - it matches DisplayName (the old MSI says "tsudev-cwico") and only
+;    runs on the reinstall page, which a silent update never shows. So every
+;    product that shares our MSI UpgradeCode is uninstalled with msiexec /qn.
+;    Tauri's MSI keeps no user data in its components: %APPDATA% and the
+;    backups stay.
+;
+; 3. Start menu: the shortcut goes in the "TsuMIND" group
+;    (INSTALL_LOCATIONS.md section 2). Tauri creates it on a fresh install but
+;    not in update mode, so an updated copy would keep the old shortcut at the
+;    root of the Start menu - or none at all, after the MSI was removed. Move
+;    or create it here.
+
+; UpgradeCode of every Tsu Cwico / tsudev-cwico MSI ever published (it was
+; pinned in tauri.conf.json bundle.windows.wix.upgradeCode until ADR-0004).
+!define CWICO_MSI_UPGRADE_CODE "{96371EC9-5FCD-5EDB-A65D-8641D9975827}"
+
+Var CwicoNeedShortcut
 
 !macro NSIS_HOOK_PREINSTALL
   Push $0
   Push $1
   Push $2
+  Push $3
+  Push $4
+  StrCpy $CwicoNeedShortcut 0
+
+  ; --- 1. NSIS "tsudev-cwico" -------------------------------------------
   ReadRegStr $0 SHCTX "Software\Microsoft\Windows\CurrentVersion\Uninstall\tsudev-cwico" "UninstallString"
   ReadRegStr $1 SHCTX "Software\tsudev\tsudev-cwico" ""
   ${If} $0 != ""
@@ -33,11 +60,60 @@
       ; once the old product is gone.
       DeleteRegKey SHCTX "Software\Microsoft\Windows\CurrentVersion\Uninstall\tsudev-cwico"
       DeleteRegKey SHCTX "Software\tsudev\tsudev-cwico"
+      ; Update mode also keeps its Start menu shortcut, which now points at
+      ; nothing.
+      Delete "$SMPROGRAMS\tsudev-cwico.lnk"
+      StrCpy $CwicoNeedShortcut 1
     ${Else}
       DetailPrint "The previous uninstaller returned $2; leaving it in place"
     ${EndIf}
   ${EndIf}
+
+  ; --- 2. MSI installs ---------------------------------------------------
+  ; Always ask for index 0: each uninstall shrinks the list. Four rounds cover
+  ; any realistic leftover; a product that refuses to go stops the loop.
+  StrCpy $3 0
+  ${Do}
+    System::Call 'msi::MsiEnumRelatedProductsW(w "${CWICO_MSI_UPGRADE_CODE}", i 0, i 0, w .r4) i .r0'
+    ${If} $0 <> 0
+      ${Break}
+    ${EndIf}
+    DetailPrint "Removing the previous MSI install $4"
+    ExecWait '"$SYSDIR\msiexec.exe" /x $4 /qn /norestart' $2
+    ; 0 = done, 3010 = done but a reboot is pending, 1605 = already gone.
+    ${If} $2 <> 0
+    ${AndIf} $2 <> 3010
+    ${AndIf} $2 <> 1605
+      DetailPrint "msiexec returned $2; leaving $4 in place"
+      ${Break}
+    ${EndIf}
+    StrCpy $CwicoNeedShortcut 1
+    IntOp $3 $3 + 1
+  ${LoopUntil} $3 >= 4
+
+  Pop $4
+  Pop $3
   Pop $2
   Pop $1
   Pop $0
+!macroend
+
+!macro NSIS_HOOK_POSTINSTALL
+  ; Shortcut left at the Start menu root by an install from before ADR-0004.
+  ; The group is fixed to "TsuMIND" (bundle.windows.nsis.startMenuFolder,
+  ; INSTALL_LOCATIONS.md section 2); a folder picked on the Start menu page of
+  ; an interactive install is Tauri's to manage, which it does on that path.
+  ${If} ${FileExists} "$SMPROGRAMS\${PRODUCTNAME}.lnk"
+    Delete "$SMPROGRAMS\${PRODUCTNAME}.lnk"
+    StrCpy $CwicoNeedShortcut 1
+  ${EndIf}
+
+  ${If} $CwicoNeedShortcut = 1
+  ${AndIfNot} ${FileExists} "$SMPROGRAMS\TsuMIND\${PRODUCTNAME}.lnk"
+    CreateDirectory "$SMPROGRAMS\TsuMIND"
+    CreateShortcut "$SMPROGRAMS\TsuMIND\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
+    !ifmacrodef SetLnkAppUserModelId
+      !insertmacro SetLnkAppUserModelId "$SMPROGRAMS\TsuMIND\${PRODUCTNAME}.lnk"
+    !endif
+  ${EndIf}
 !macroend

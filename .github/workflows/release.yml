@@ -103,6 +103,15 @@ jobs:
 
       - run: npm --prefix ui ci
 
+      # APP_INTEGRITY.md 8.1 / INSTALL_LOCATIONS.md: the install-and-update gate
+      # runs BEFORE anything is drafted. Read-only, no network. Only when a
+      # release is being made: a manual artefact-only run still builds, so the
+      # installer can be inspected while the gate is red (ADR-0004, XD ticket).
+      - name: Install and update gate (blocks the release)
+        if: startsWith(github.ref, 'refs/tags/') || inputs.publish
+        shell: bash
+        run: bash .standards/scripts/check-install-update.sh --root .
+
       # A tag push drafts a release; a manual run only produces artefacts, so
       # the packaging pipeline can be exercised without leaving a half-finished
       # release behind.
@@ -135,7 +144,7 @@ jobs:
           # release carries {package}_{version}_{os}-{arch}[-{kind}] instead
           # (VERSIONING.md 2.2), which packaging/package.json,
           # tools/winget-manifest.ps1, Scoop and the website all expect:
-          # tsucwico_26.11.1901_windows-x64-setup.exe, ..._windows-x64.msi.
+          # tsucwico_26.11.1901_windows-x64-setup.exe (NSIS only since ADR-0004).
           releaseAssetNamePattern: "tsucwico_[version]_windows-[arch][setup][ext]"
           args: --verbose
 
@@ -227,7 +236,7 @@ jobs:
           set -euo pipefail
           tag="${{ github.ref_name }}"
           rm -rf dist-release && mkdir dist-release
-          gh release download "$tag" -D dist-release -p '*.exe' -p '*.msi' -p '*.sig' -p 'latest.json' -p '*.spdx.json'
+          gh release download "$tag" -D dist-release -p '*.exe' -p '*.sig' -p 'latest.json' -p '*.spdx.json'
           cd dist-release
           ls -1 | grep -v '^SHA256SUMS' | sort | xargs sha256sum > SHA256SUMS.txt
           cat SHA256SUMS.txt
@@ -277,7 +286,7 @@ jobs:
         run: |
           $bundle = "app/src-tauri/target/release/bundle"
           if (-not (Test-Path $bundle)) { $bundle = "target/release/bundle" }
-          Get-ChildItem -Recurse -Include *.msi,*.exe,*.sig $bundle |
+          Get-ChildItem -Recurse -Include *.exe,*.sig $bundle |
             ForEach-Object {
               "{0}  {1}" -f (Get-FileHash $_ -Algorithm SHA256).Hash, $_.Name
             } | Tee-Object -FilePath sha256sums.txt
@@ -312,10 +321,8 @@ jobs:
           name: installers
           if-no-files-found: error
           path: |
-            app/src-tauri/target/release/bundle/**/*.msi
             app/src-tauri/target/release/bundle/**/*.exe
             app/src-tauri/target/release/bundle/**/*.sig
-            target/release/bundle/**/*.msi
             target/release/bundle/**/*.exe
             target/release/bundle/**/*.sig
             dist-cli/*.exe
@@ -337,6 +344,6 @@ jobs:
     uses: tsumind-org/.github/.github/workflows/virustotal.yml@8a393ebd89349300637c8c57e89c12492b174e4d
     with:
       tag: ${{ github.ref_name }}
-      patterns: "tsucwico_*.exe tsucwico_*.msi"
+      patterns: "tsucwico_*.exe"
     secrets:
       VT_API_KEY: ${{ secrets.VT_API_KEY }}

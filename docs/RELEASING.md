@@ -112,9 +112,9 @@ nothing reaches users yet.
 Before publishing, confirm on the draft:
 
 - [ ] `latest.json` is attached - without it no update is ever delivered
-- [ ] The MSI and NSIS installers are attached and their sizes look sane
-- [ ] Title is `TsuCwico <version>`; files are `tsucwico_<semver>_windows-x64-setup.exe`, `..._windows-x64.msi`, `..._windows-x64-cli.exe` (`cli.exe info` runs), `..._sbom.spdx.json`
-- [ ] `SHA256SUMS.txt`, `SHA256SUMS.txt.sigstore.json` and `SHA256SUMS.txt.sig` are attached; the sums list every `.exe`, `.msi`, `.sig`, `latest.json` and the SBOM; the `cosign verify-blob` command in the notes passes
+- [ ] The NSIS installer is attached and its size looks sane (no MSI since ADR-0004)
+- [ ] Title is `TsuCwico <version>`; files are `tsucwico_<semver>_windows-x64-setup.exe`, `..._windows-x64-cli.exe` (`cli.exe info` runs), `..._sbom.spdx.json`
+- [ ] `SHA256SUMS.txt`, `SHA256SUMS.txt.sigstore.json` and `SHA256SUMS.txt.sig` are attached; the sums list every `.exe`, `.sig`, `latest.json` and the SBOM; the `cosign verify-blob` command in the notes passes
 - [ ] The build job is green, including both "carries no build-machine path" checks (ADR-0003 section 12). They run after tauri-action has already uploaded the installers, so if one fails **delete the draft** (and its tag) instead of publishing it, fix, and tag again
 - [ ] The `virustotal` job is green (or skipped without `VT_API_KEY`); a flagged file means a false-positive report first (DISTRIBUTION_TRUST.md 3)
 - [ ] **First release named TsuCwico only** (ADR-0001): on a Windows VM with a snapshot, install 26.11.1002 by MSI, launch, accept the update - one "TsuCwico" entry in Add/Remove Programs, none called tsudev-cwico; repeat with the 26.11.1002 NSIS setup
@@ -132,7 +132,8 @@ Before publishing, confirm on the draft:
   then refuses to install. Users are stuck behind a wall with a broken button,
   and the only way out is downloading a fresh installer by hand.
 
-- [ ] Ideally: install the MSI on a Windows machine and run it once
+- [ ] **First release without MSI** (ADR-0004): `tools/sandbox/` both paths (`msi`, `nsis`) - after `setup.exe /P /UPDATE` one "Tsu Cwico" entry in Add/Remove Programs, data kept, shortcut in `Start Menu\Programs\TsuMIND`
+- [ ] Ideally: install the setup on a Windows machine and run it once
 
 ### 6. Publish
 

@@ -207,7 +207,7 @@ cargo check -p cwico-win --target x86_64-pc-windows-gnu
 # Ứng dụng desktop (trên Windows)
 npm --prefix ui install
 cargo tauri dev
-cargo tauri build          # -> bộ cài MSI + NSIS
+cargo tauri build          # -> bộ cài NSIS (bỏ MSI từ ADR-0004)
 ```
 
 ### Dòng lệnh
@@ -234,7 +234,7 @@ từ, nên `--name Edge` chọn *Microsoft Edge* chứ không chọn nhầm
 - [x] Xóa tận gốc có bộ chặn an toàn
 - [x] Ứng dụng desktop song ngữ (Việt / Anh)
 - [x] CLI headless
-- [x] Bộ cài MSI và NSIS, đã build và kiểm chứng trên runner Windows
+- [x] Bộ cài NSIS (theo máy, nhóm Start Menu TsuMIND), đã build và kiểm chứng trên runner Windows
 - [x] Manifest MSIX kèm ghi chú nộp Store
 - [x] Manifest `winget` tự sinh khi phát hành
 
