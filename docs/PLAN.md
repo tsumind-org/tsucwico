@@ -146,7 +146,7 @@ Tiến độ 14/12/2026 (nhánh `chore/tm7a-doi-ten`): bộ quy ước v13.92.0 
 627 → 364 (còn lại: tên thẻ/tệp phát hành cũ, ID winget, thư mục dữ liệu DL1, host bản kê `tsudev.com` - B8/B10). (TMNC-EXCEPTION: trích tên cũ)
 `DOWNLOAD_URL` → `cwico.tsumind.com/tai-ve/`; chuỗi cổng phiên bản theo APP_INTEGRITY mới (TsuMIND/tsumind.com);
 xuất dữ liệu gộp cỡ trang khoá mới + cũ (`storedPageSizes`, test). Giữ tới B8: `productName` "Tsu Cwico", `com.tsudev.cwico`.
-Rà độc lập #157: `publisher` giữ `TsuDEV` (khoá registry thư mục cài cũ) - đổi cùng `productName` ở B8; MSIX `DisplayName`
+Rà độc lập #157: `publisher` giữ `TsuDEV` (khoá registry thư mục cài cũ) - đổi cùng `productName` ở B8; MSIX `DisplayName` (TMNC-EXCEPTION: trích tên cũ)
 "TsuCwico" phải khớp tên đặt chỗ Partner Center khi làm P2-MSIX. Còn: CI xanh + gộp PR, ảnh chụp UI/OG trên Windows (👤 nếu cần), điền mục 7 phiếu TM7.
 
 Nghiệm thu: mục 6 phiếu TM7 (trừ B8/B10); PR riêng `chore(brand)`.
