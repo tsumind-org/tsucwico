@@ -1,6 +1,6 @@
 # STATE.md - Trạng thái project
 
-> **Phiên kế tiếp:** (0) **INT1 xong mã** (INT1-5 ✅ 14/12: `--remap-path-prefix` có kiểm, `kenh-phat-hanh.yml` +
+> **Phiên kế tiếp:** (00) **RQ1 ✅ 14/12** (#160 gom 11 PR Dependabot + serde_json/wrangler, #161 getrandom 0.4; vi phạm 3 → 1, còn Scorecard ruleset - phiếu `XD-0065` ở bộ quy ước; `FuzzingID` ⇒ FUZZ1). Còn ~28 phiếu tiếp nhận MỞ (HD/DP/NB1R/UT1...) chưa lập Phase - việc kế: lập Phase tiếp nhận trong PLAN (Opus). (0) **INT1 xong mã** (INT1-5 ✅ 14/12: `--remap-path-prefix` có kiểm, `kenh-phat-hanh.yml` +
 > `app-integrity.json`; nhánh `feat/int1-5-phat-hanh`). **HD-0198 ✅** 14/12 (nhánh
 > `fix/hd-0198-go-khoa-ban-ke-cu`: chỉ ghim `tsu-versions-2026b`, bản kê ký khoá cũ ⇒ `UnknownKey`). **TM7-A ✅ 14/12** (#158 quy ước v13.92.0, #157 đổi tên; rà độc lập opus ĐẠT). Việc kế: TM7-B8/B10 CHỜ điều kiện mở (PLAN); 15 lưu ý `check-standards` (network-egress.json, huy hiệu, workflow_dispatch, check-install-update...). Sau lần Publish đầu kiểm lượt `Kênh phát hành` nâng `github` trên bản kê.
 > Nợ `scripts/nang-ban-ke.py` ✅ 14/12: đã xoá, workflow gọi `.standards/scripts/nang-ban-ke.py` (quy ước v13.92.0).
@@ -16,6 +16,7 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] **FUZZ1** `cargo-fuzz` cho `cwico-core` (bản kê + chữ ký `integrity`, `latest.json`, `.tsubak`, phân tích registry/tệp) + job CI - gỡ Scorecard `FuzzingID` #25 (THREAT_MODEL mục 5, quy ước LANGUAGE_SELECTION 5.2 fuzz bắt buộc cho mã đọc dữ liệu không tin cậy). Cần Opus.
 - [x] **LOGIN1** ✅ 27/11/2026 #127: V1-V7 + `iss` RFC 9207, CI 12/12. Phiếu ĐÓNG; đăng nhập đầu cuối trên Windows thật
   vẫn ở phiếu PRO1 bước 7 (👤).
 - [x] **STD90** ✅ 27/11/2026: chuẩn v9.0.0 + cổng `check-central-login.sh --strict` trong CI (#126).
@@ -75,6 +76,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 14/12/2026 - RQ1 rà quét sâu: #160, #161 gộp (rà độc lập opus ĐẠT); đóng 12 PR Dependabot; THREAT_MODEL mục 5 rủi ro chấp nhận; phiếu RQ1 ĐÓNG.
 - 01/12/2026 - Phiên tsucwico (INT1-2): app tải bản kê song song `latest.json` (client riêng 5 giây, không chuyển hướng,
   trần kích thước, đệm nguyên tử), `X-Tsu-App` mặc định cho tsudev.com, `426` ⇒ dấu 24 giờ, `403 untrusted_client` ⇒
   `unofficial`, lệnh `open_update` + `export_data` (`.tsubak`, lõi `cwico_core::export`); README 225 test. Quyền khoá
