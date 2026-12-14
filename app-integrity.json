@@ -20,6 +20,7 @@
     "xd": "tsumind-standards logs/handover/20261214_XD-0066_tsucwico-tauri-nang-quyen-theo-yeu-cau.md"
   },
   "version_raise": {
+    "repo": "tsumind-org/tsucwico",
     "environment": "versions",
     "workflow": ".github/workflows/kenh-phat-hanh.yml",
     "scoop": {
