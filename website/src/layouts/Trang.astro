@@ -1,5 +1,5 @@
 ---
-// Khung chung: <head> theo ECOSYSTEM_IDENTITY mục 2.2, đầu trang, chân trang nối về tsudev.com (mục 4).
+// Khung chung: <head> theo ECOSYSTEM_IDENTITY mục 2.2, đầu trang, chân trang nối về tsumind.com (mục 4).
 import '../styles/fonts.css';
 // Token chung rồi bản sắc sản phẩm (DESIGN_SYSTEM 1.2.1) - đọc thẳng bản sao chỉ-đọc của bộ quy ước.
 import '../../../.standards/tokens/tokens.css';
@@ -14,7 +14,7 @@ interface Props {
   coLoc?: boolean;      // trang có bộ lọc -> nạp /js/loc.js
 }
 const { tieuDe, moTa, duongDan, coLoc = false } = Astro.props;
-const title = tieuDe ? `${tieuDe} - ${SAN_PHAM} | TsuDEV` : `${SAN_PHAM} | TsuDEV`;
+const title = tieuDe ? `${tieuDe} - ${SAN_PHAM} | TsuMIND` : `${SAN_PHAM} | TsuMIND`;
 const ogTitle = tieuDe ? `${tieuDe} - ${SAN_PHAM}` : SAN_PHAM;
 const url = `${SITE}${duongDan}`;
 const nam = new Date().getFullYear();
@@ -26,8 +26,8 @@ const menu = [
   { href: '/nhat-ky/', ten: 'Nhật ký' },
 ];
 const dangO = (href: string) => duongDan.startsWith(href);
-// Ba lựa chọn như tsudev.com (phiếu 20261110-05 mục 3); /js/theme.js đọc data-chon-giao-dien.
-// Icon 16px nét 1.5, cùng hình với ThemeToggle của tsudev.com; màu theo currentColor.
+// Ba lựa chọn như tsumind.com (phiếu 20261110-05 mục 3); /js/theme.js đọc data-chon-giao-dien.
+// Icon 16px nét 1.5, cùng hình với ThemeToggle của tsumind.com; màu theo currentColor.
 const cheDo = [
   { ma: 'light', ten: 'Sáng', icon: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>' },
   { ma: 'dark', ten: 'Tối', icon: '<path d="M20.5 14.3A8.5 8.5 0 1 1 9.7 3.5a6.8 6.8 0 0 0 10.8 10.8Z"/>' },
@@ -36,7 +36,7 @@ const cheDo = [
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
-  name: 'Tsu Cwico',
+  name: 'TsuCwico',
   alternateName: ['cwico', 'tsudev-cwico'],
   operatingSystem: 'Windows 10, Windows 11',
   applicationCategory: 'UtilitiesApplication',
@@ -44,7 +44,7 @@ const ld = {
   license: 'https://opensource.org/licenses/MIT',
   url: SITE,
   downloadUrl: `${SITE}/tai-ve/`,
-  publisher: { '@type': 'Organization', name: 'TsuDEV', url: 'https://tsudev.com' },
+  publisher: { '@type': 'Organization', name: 'TsuMIND', url: 'https://tsumind.com' },
 };
 ---
 <!doctype html>
@@ -64,7 +64,7 @@ const ld = {
     <link rel="preload" href="/fonts/be-vietnam-pro-600-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/be-vietnam-pro-600-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="canonical" href={url}>
-    <meta property="og:site_name" content="TsuDEV">
+    <meta property="og:site_name" content="TsuMIND">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="vi_VN">
     <meta property="og:title" content={ogTitle}>
@@ -86,9 +86,9 @@ const ld = {
     <a class="bo-qua" href="#noi-dung">Bỏ qua tới nội dung</a>
     <header class="dau-trang">
       <div class="khung dau-trang__trong">
-        <a class="thuong-hieu" href="/" aria-label="Tsu Cwico - Trang chủ">
+        <a class="thuong-hieu" href="/" aria-label="TsuCwico - Trang chủ">
           <picture><source type="image/avif" srcset="/brand/logo-cwico-48.avif 1x, /brand/logo-cwico-96.avif 2x, /brand/logo-cwico-144.avif 3x"><source type="image/webp" srcset="/brand/logo-cwico-48.webp 1x, /brand/logo-cwico-96.webp 2x, /brand/logo-cwico-144.webp 3x"><img src="/brand/logo-cwico-96.webp" alt="" width="36" height="36"></picture>
-          <span>Tsu Cwico</span>
+          <span>TsuCwico</span>
         </a>
         <nav aria-label="Chính">
           <ul class="menu">
@@ -110,19 +110,19 @@ const ld = {
       <div class="khung">
         <div class="chan-trang__trong">
           <div class="chan-trang__cot">
-            <a class="thuong-hieu thuong-hieu--nho" href="https://tsudev.com" target="_blank" rel="noopener noreferrer">
-              <picture><source type="image/avif" srcset="/brand/logo-tsudev-48.avif 1x, /brand/logo-tsudev-96.avif 2x, /brand/logo-tsudev-144.avif 3x"><source type="image/webp" srcset="/brand/logo-tsudev-48.webp 1x, /brand/logo-tsudev-96.webp 2x, /brand/logo-tsudev-144.webp 3x"><img src="/brand/logo-tsudev-96.webp" alt="" width="28" height="28"></picture>
-              <span>TsuDEV</span>
+            <a class="thuong-hieu thuong-hieu--nho" href="https://tsumind.com" target="_blank" rel="noopener noreferrer">
+              <picture><source type="image/avif" srcset="/brand/logo-tsumind-48.avif 1x, /brand/logo-tsumind-96.avif 2x, /brand/logo-tsumind-144.avif 3x"><source type="image/webp" srcset="/brand/logo-tsumind-48.webp 1x, /brand/logo-tsumind-96.webp 2x, /brand/logo-tsumind-144.webp 3x"><img src="/brand/logo-tsumind-96.webp" alt="" width="28" height="28"></picture>
+              <span>TsuMIND</span>
             </a>
-            <p>Tsu Cwico là phần mềm mã nguồn mở theo giấy phép MIT, một sản phẩm của
-              <a href="https://tsudev.com" target="_blank" rel="noopener noreferrer">TsuDEV</a> - hệ sinh thái sản phẩm và công cụ phần mềm tại tsudev.com.</p>
+            <p>TsuCwico là phần mềm mã nguồn mở theo giấy phép MIT, một sản phẩm của
+              <a href="https://tsumind.com" target="_blank" rel="noopener noreferrer">TsuMIND</a> - hệ sinh thái sản phẩm và công cụ phần mềm tại tsumind.com.</p>
           </div>
-          <nav aria-label="Hệ sinh thái TsuDEV">
+          <nav aria-label="Hệ sinh thái TsuMIND">
             <ul class="chan-trang__lien-ket">
-              <li><a href="https://tsudev.com/terms" target="_blank" rel="noopener noreferrer">Điều khoản sử dụng</a></li>
-              <li><a href="https://tsudev.com/privacy" target="_blank" rel="noopener noreferrer">Chính sách riêng tư</a></li>
-              <li><a href="https://tsudev.com/projects" target="_blank" rel="noopener noreferrer">Sản phẩm khác</a></li>
-              <li><a href={UNG_HO_URL} target="_blank" rel="noopener noreferrer">Ủng hộ TsuDEV</a></li>
+              <li><a href="https://tsumind.com/terms" target="_blank" rel="noopener noreferrer">Điều khoản sử dụng</a></li>
+              <li><a href="https://tsumind.com/privacy" target="_blank" rel="noopener noreferrer">Chính sách riêng tư</a></li>
+              <li><a href="https://tsumind.com/projects" target="_blank" rel="noopener noreferrer">Sản phẩm khác</a></li>
+              <li><a href={UNG_HO_URL} target="_blank" rel="noopener noreferrer">Ủng hộ TsuMIND</a></li>
             </ul>
           </nav>
           <nav aria-label="Dự án">
@@ -136,7 +136,7 @@ const ld = {
           </nav>
         </div>
         <div class="chan-trang__cuoi">
-          <p>© {nam} TsuDEV</p>
+          <p>© {nam} TsuMIND</p>
           <div class="giao-dien" id="giao-dien" role="radiogroup" aria-label="Giao diện" hidden>
             {cheDo.map((c) => (
               <button type="button" role="radio" aria-checked={c.ma === 'dark' ? 'true' : 'false'} tabindex={c.ma === 'dark' ? '0' : '-1'}

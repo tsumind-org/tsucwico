@@ -1,12 +1,12 @@
 {
   "fields": {
-    "name": "Tsu Cwico",
-    "homepage_url": "https://cwico.tsudev.com"
+    "name": "TsuCwico",
+    "homepage_url": "https://cwico.tsumind.com"
   },
   "criteria": {
     "description_good": [
       "Met",
-      "README.md describes Tsu Cwico: a Windows debloater that scans installed software, classifies each item Safe/Caution/Critical and removes it with a restore point and registry backup first: https://github.com/tsumind-org/tsucwico/blob/main/README.md"
+      "README.md describes TsuCwico: a Windows debloater that scans installed software, classifies each item Safe/Caution/Critical and removes it with a restore point and registry backup first: https://github.com/tsumind-org/tsucwico/blob/main/README.md"
     ],
     "interact": [
       "Met",
@@ -42,7 +42,7 @@
     ],
     "sites_https": [
       "Met",
-      "Project site https://cwico.tsudev.com and the GitHub repository/releases are HTTPS only."
+      "Project site https://cwico.tsumind.com and the GitHub repository/releases are HTTPS only."
     ],
     "discussion": [
       "Met",

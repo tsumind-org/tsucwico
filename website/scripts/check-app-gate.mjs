@@ -44,10 +44,10 @@ const MONG_DOI = {
   },
   unofficial: {
     vi: ['Phiên bản không chính thức',
-      'Ứng dụng này đã bị sửa đổi hoặc không được tải từ nguồn chính thức nên không thể kết nối với hệ thống TsuDEV. Hãy tải bản chính thức tại tsudev.com.',
+      'Ứng dụng này đã bị sửa đổi hoặc không được tải từ nguồn chính thức nên không thể kết nối với hệ thống TsuMIND. Hãy tải bản chính thức tại tsumind.com.',
       ['Tải bản chính thức', 'Xuất dữ liệu']],
     en: ['Unofficial version',
-      'This app has been modified or was not downloaded from an official source, so it cannot connect to TsuDEV. Please download the official version from tsudev.com.',
+      'This app has been modified or was not downloaded from an official source, so it cannot connect to TsuMIND. Please download the official version from tsumind.com.',
       ['Download official version', 'Export data']],
   },
 };

@@ -1,16 +1,16 @@
 <div align="center">
-<a href="https://tsudev.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/brand/tsudev-wordmark-dark.png"><img src="../assets/brand/tsudev-wordmark.png" alt="TsuDEV" height="24"></picture></a>
+<a href="https://tsumind.com"><picture><source media="(prefers-color-scheme: dark)" srcset="../assets/brand/tsumind/tsumind-wordmark-240w.png"><img src="../assets/brand/tsumind/tsumind-wordmark-light-240w.png" alt="TsuMIND" height="24"></picture></a>
 
 # Code signing policy
 
-<a href="https://tsudev.com">tsudev.com</a>
+<a href="https://tsumind.com">tsumind.com</a>
 </div>
 
 ---
 
 ## Team roles
 
-Tsu Cwico is maintained by a single person, who therefore holds all three
+TsuCwico is maintained by a single person, who therefore holds all three
 roles. Should the project gain additional maintainers, this section is updated
 before their first merge.
 

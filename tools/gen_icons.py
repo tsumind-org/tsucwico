@@ -9,8 +9,8 @@ original; change the logo there, run that script, then this one).
 Outputs:
   app/src-tauri/icons/*        -> Tauri bundler (MSI / NSIS / MSIX / Linux / macOS)
 
-ui/public/brand/ is NOT touched: the Brand component there is the tsudev maker mark
-(tsudev logo + "tsudev" wordmark), not the product logo.
+ui/public/brand/ is NOT touched: the Brand component there is the tsumind maker mark
+(tsumind logo + "tsumind" wordmark), not the product logo.
 
 Run:  python3 tools/gen_icons.py
 """

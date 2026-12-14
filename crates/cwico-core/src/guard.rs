@@ -411,27 +411,29 @@ mod tests {
         // The distinction the guard has to get right: the user's synced
         // OneDrive files are untouchable, the OneDrive client's own state
         // folder is exactly what deep clean exists to remove.
-        assert_rejected(r"C:\Users\tsudev\OneDrive");
-        assert_rejected(r"C:\Users\tsudev\OneDrive\Work");
-        assert_allowed(r"C:\Users\tsudev\AppData\Local\Microsoft\OneDrive");
+        assert_rejected(r"C:\Users\tsumind\OneDrive");
+        assert_rejected(r"C:\Users\tsumind\OneDrive\Work");
+        assert_allowed(r"C:\Users\tsumind\AppData\Local\Microsoft\OneDrive");
         assert_allowed(r"C:\ProgramData\Microsoft OneDrive");
     }
 
     #[test]
     fn shared_containers_are_rejected_but_their_children_are_not() {
-        assert_rejected(r"C:\Users\tsudev\AppData\Local\Packages");
-        assert_allowed(r"C:\Users\tsudev\AppData\Local\Packages\Microsoft.YourPhone_8wekyb3d8bbwe");
-        assert_rejected(r"C:\Users\tsudev\AppData\Local\Temp");
-        assert_rejected(r"C:\Users\tsudev\AppData\Roaming\Microsoft\Windows\Start Menu\Programs");
+        assert_rejected(r"C:\Users\tsumind\AppData\Local\Packages");
+        assert_allowed(
+            r"C:\Users\tsumind\AppData\Local\Packages\Microsoft.YourPhone_8wekyb3d8bbwe",
+        );
+        assert_rejected(r"C:\Users\tsumind\AppData\Local\Temp");
+        assert_rejected(r"C:\Users\tsumind\AppData\Roaming\Microsoft\Windows\Start Menu\Programs");
     }
 
     #[test]
     fn anything_under_the_users_own_data_folders_is_rejected() {
         for p in [
-            r"C:\Users\tsudev\Documents\MyApp",
-            r"C:\Users\tsudev\Desktop\Installer",
-            r"C:\Users\tsudev\Downloads\vendor\cache",
-            r"C:\Users\tsudev\Pictures\App Cache",
+            r"C:\Users\tsumind\Documents\MyApp",
+            r"C:\Users\tsumind\Desktop\Installer",
+            r"C:\Users\tsumind\Downloads\vendor\cache",
+            r"C:\Users\tsumind\Pictures\App Cache",
         ] {
             assert_rejected(p);
         }
@@ -440,14 +442,14 @@ mod tests {
     #[test]
     fn user_profile_roots_and_known_folders_are_rejected() {
         for p in [
-            r"C:\Users\tsudev",
-            r"C:\Users\tsudev\Desktop",
-            r"C:\Users\tsudev\Documents",
-            r"C:\Users\tsudev\Downloads",
-            r"C:\Users\tsudev\AppData",
-            r"C:\Users\tsudev\AppData\Local",
-            r"C:\Users\tsudev\AppData\Roaming",
-            r"C:\Users\tsudev\OneDrive",
+            r"C:\Users\tsumind",
+            r"C:\Users\tsumind\Desktop",
+            r"C:\Users\tsumind\Documents",
+            r"C:\Users\tsumind\Downloads",
+            r"C:\Users\tsumind\AppData",
+            r"C:\Users\tsumind\AppData\Local",
+            r"C:\Users\tsumind\AppData\Roaming",
+            r"C:\Users\tsumind\OneDrive",
         ] {
             assert_rejected(p);
         }
@@ -456,8 +458,8 @@ mod tests {
     #[test]
     fn genuine_application_residue_is_allowed() {
         for p in [
-            r"C:\Users\tsudev\AppData\Local\Microsoft\OneDrive",
-            r"C:\Users\tsudev\AppData\Roaming\Skype",
+            r"C:\Users\tsumind\AppData\Local\Microsoft\OneDrive",
+            r"C:\Users\tsumind\AppData\Roaming\Skype",
             r"C:\Program Files\Vendor\Product",
             r"C:\Program Files (x86)\Vendor\Product",
             r"C:\ProgramData\Microsoft OneDrive",

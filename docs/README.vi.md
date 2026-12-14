@@ -1,21 +1,21 @@
 <div align="center">
 
-<a href="https://tsudev.com">
-  <img src="../assets/brand/tsudev-logo.png" alt="TsuDEV" width="96">
+<a href="https://tsumind.com">
+  <img src="../assets/brand/tsumind/tsumind-symbol-256.png" alt="TsuMIND" width="96" height="96">
 </a>
 
-<h1>Tsu Cwico</h1>
+<h1>TsuCwico</h1>
 
 **Bộ công cụ rà quét và gỡ bỏ phần mềm Windows chuyên sâu**
 
-Một sản phẩm của [TsuDEV](https://tsudev.com).
+Một sản phẩm của [TsuMIND](https://tsumind.com).
 
 [![CI](https://github.com/tsumind-org/tsucwico/actions/workflows/ci.yml/badge.svg)](https://github.com/tsumind-org/tsucwico/actions/workflows/ci.yml)
 [![Giấy phép: MIT](https://img.shields.io/badge/gi%E1%BA%A5y%20ph%C3%A9p-MIT-2482bd)](../LICENSE)
 [![Rust](https://img.shields.io/badge/rust-1.95%2B-ef6d18)](https://www.rust-lang.org)
 [![Quy tắc an toàn](https://img.shields.io/badge/quy%20t%E1%BA%AFc%20an%20to%C3%A0n-58-2482bd)](../data/safety-db.json)
 
-[Website](https://cwico.tsudev.com) · [tsudev.com](https://tsudev.com) · [Bắt đầu](#bắt-đầu) · [Cơ chế an toàn](#cơ-chế-an-toàn) · [English](../README.md)
+[Website](https://cwico.tsumind.com) · [tsumind.com](https://tsumind.com) · [Bắt đầu](#bắt-đầu) · [Cơ chế an toàn](#cơ-chế-an-toàn) · [English](../README.md)
 
 </div>
 
@@ -23,7 +23,7 @@ Một sản phẩm của [TsuDEV](https://tsudev.com).
 
 ## Công cụ này làm gì
 
-Windows giấu phần mềm đã cài ở ít nhất sáu nơi khác nhau. Tsu Cwico đọc tất cả,
+Windows giấu phần mềm đã cài ở ít nhất sáu nơi khác nhau. TsuCwico đọc tất cả,
 phân loại mọi thứ tìm được, và cho phép bạn gỡ những gì không cần - mà hệ điều
 hành vẫn hoạt động bình thường.
 
@@ -53,7 +53,7 @@ Quy trình gỡ bỏ gồm bốn bước cho mỗi mục:
 
 ## Hạng sản phẩm
 
-**Hạng C - ngoại tuyến** theo chuẩn tài khoản TsuDEV
+**Hạng C - ngoại tuyến** theo chuẩn tài khoản TsuMIND
 ([`AUTH_AND_ACCOUNT.md`](../.standards/docs/AUTH_AND_ACCOUNT.md) mục 1). Mọi
 chức năng chạy không cần tài khoản, không cần máy chủ: không có màn hình đăng
 nhập, không chức năng nào bị khóa sau đăng nhập. Yêu cầu mạng duy nhất là kiểm
@@ -267,7 +267,7 @@ hình an toàn và toàn bộ giao diện vốn đã sẵn sàng đa nền tản
 
 ## Quy ước phiên bản
 
-Phiên bản theo `VERSIONING.md` mục 2.2 của bộ quy ước tsudev (từ 19/11/2026):
+Phiên bản theo `VERSIONING.md` mục 2.2 của bộ quy ước tsumind (từ 19/11/2026):
 `YY.M.DDNN`, thẻ git là `v` + phiên bản, tệp `tsucwico_{phiên bản}_windows-x64-...`.
 
 | Tình huống | Thẻ | Semver trong manifest |
@@ -343,14 +343,14 @@ không hề đồng ý đánh đổi.
 
 ## Ủng hộ
 
-Tsu Cwico miễn phí và sẽ luôn miễn phí. Nếu công cụ giúp ích cho bạn, có thể ủng
-hộ TsuDEV tại **[tsudev.com/ung-ho](https://tsudev.com/ung-ho)** - tự nguyện,
+TsuCwico miễn phí và sẽ luôn miễn phí. Nếu công cụ giúp ích cho bạn, có thể ủng
+hộ TsuMIND tại **[tsumind.com/ung-ho](https://tsumind.com/ung-ho)** - tự nguyện,
 100% tới nhà phát triển, không mở khóa tính năng nào. Hộp Giới thiệu trong app
 trỏ về cùng trang đó; không bản phát hành nào chứa thông tin thanh toán.
 
 ## Tên gọi
 
-Đến bản 26.11.1002 sản phẩm tên `tsudev-cwico`; nay là **Tsu Cwico** (repo
+Đến bản 26.11.1002 sản phẩm tên `tsudev-cwico`; nay là **TsuCwico** (repo
 `tsumind-org/tsucwico`, nhãn phát hành `v*`; tới 26.11.1002 là `tsudev-cwico-v*`). Lệnh vẫn là `cwico`, mã
 winget vẫn là `tsudev.cwico`, bản đã cài tự cập nhật tại chỗ. Chi tiết:
 [ADR-0001](adr/0001-ten-san-pham-tsu-cwico.md).
@@ -359,14 +359,14 @@ winget vẫn là `tsudev.cwico`, bản đã cài tự cập nhật tại chỗ. 
 
 ## Giấy phép
 
-MIT © [TsuDEV](https://tsudev.com)
+MIT © [TsuMIND](https://tsumind.com)
 
 <div align="center">
 <br>
-<a href="https://tsudev.com">
+<a href="https://tsumind.com">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../assets/brand/tsudev-wordmark-dark.png">
-    <img src="../assets/brand/tsudev-wordmark.png" alt="TsuDEV" width="180">
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/brand/tsumind/tsumind-wordmark-240w.png">
+    <img src="../assets/brand/tsumind/tsumind-wordmark-light-240w.png" alt="TsuMIND" width="180">
   </picture>
 </a>
 </div>

@@ -4,7 +4,7 @@
 #   bash scripts/ky-updater.sh <tệp> [<tệp>...]   # ghi <tệp>.sig cạnh mỗi tệp
 #   bash scripts/ky-updater.sh --kiem             # ký thử một tệp mẫu + xác minh bằng pubkey trong tauri.conf.json
 #
-# - Khoá: ~/.tsudev-cwico/updater.key.age (mã hoá tới AGE_RECIPIENT). KHÔNG xoay khoá: các bản đã cài chỉ nhận chữ
+# - Khoá: ~/.tsudev-cwico/updater.key.age (mã hoá tới AGE_RECIPIENT). KHÔNG xoay khoá: các bản đã cài chỉ nhận chữ (TMNC-EXCEPTION: đường dẫn khoá trên máy giữ nguyên)
 #   ký của đúng khoá này (CLAUDE.md, ADR-0001).
 # - Danh tính age: AGE_IDENTITY trong ~/.config/tsumind/backup-age.env; mật khẩu khoá:
 #   TAURI_SIGNING_PRIVATE_KEY_PASSWORD trong ~/.config/tsumind/tsucwico-updater.env. Cả hai nạp bằng `set -a; .`,
@@ -14,7 +14,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-KEY_AGE="${CWICO_UPDATER_KEY_AGE:-$HOME/.tsudev-cwico/updater.key.age}"
+KEY_AGE="${CWICO_UPDATER_KEY_AGE:-$HOME/.tsudev-cwico/updater.key.age}"  # TMNC-EXCEPTION: đường dẫn khoá trên máy giữ nguyên
 AGE_ENV="$HOME/.config/tsumind/backup-age.env"
 PW_ENV="$HOME/.config/tsumind/tsucwico-updater.env"
 TAURI_CLI="@tauri-apps/cli@2"

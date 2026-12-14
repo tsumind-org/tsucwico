@@ -31,7 +31,7 @@ pub enum Channel {
     /// GitHub Releases: the NSIS/MSI installers, winget (same MSI) and the
     /// in-app updater, which all update from GitHub.
     Github,
-    /// `scoop install tsudev/tsucwico`: Scoop updates it, not the app.
+    /// `scoop install tsumind/tsucwico`: Scoop updates it, not the app.
     Scoop,
 }
 

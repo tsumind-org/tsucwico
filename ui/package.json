@@ -1,8 +1,8 @@
 {
   "name": "tsucwico-ui",
   "version": "26.11.1901",
-  "description": "Front end for Tsu Cwico \u2014 deep Windows debloater and software removal toolkit.",
-  "homepage": "https://tsudev.com",
+  "description": "Front end for TsuCwico \u2014 deep Windows debloater and software removal toolkit.",
+  "homepage": "https://tsumind.com",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test test/defaults.test.mjs test/gate.test.mjs",
+    "test": "node --experimental-strip-types --test test/defaults.test.mjs test/gate.test.mjs test/pagination.test.mjs",
     "sync:data": "node -e \"require('fs').copyFileSync('../data/tweaks.json','public/tweaks.json')\"",
     "predev": "npm run sync:data",
     "prebuild": "npm run sync:data"

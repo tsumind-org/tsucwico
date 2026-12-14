@@ -1,4 +1,4 @@
-// Kiểm tra khả năng truy cập (ACCESSIBILITY.md của tsudev) bằng axe-core: mọi trang trong dist/,
+// Kiểm tra khả năng truy cập (ACCESSIBILITY.md của TsuMIND) bằng axe-core: mọi trang trong dist/,
 // mọi chế độ giao diện (khách mới = Tối, Sáng, Tối, Hệ thống ở hệ điều hành sáng và tối - khóa tsudev-theme của /js/theme.js,
 // phiếu 20261110-05; giá trị cũ "warm" đọc thành Sáng)
 // và một lượt giả lập tắt JavaScript (chặn /js/theme.js - tắt JS thật thì axe không chạy được); quy tắc WCAG 2.0/2.1/2.2 mức A và AA. Mỗi lượt có JS còn kiểm data-theme đúng chế độ

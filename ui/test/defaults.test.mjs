@@ -1,4 +1,4 @@
-// PRODUCT_POLICY mục 1.4 (tsudev-standards v3.8.0): khởi động với ngôn ngữ hệ thống vi, en và một ngôn ngữ chưa hỗ
+// PRODUCT_POLICY mục 1.4 (tsumind-standards v3.8.0): khởi động với ngôn ngữ hệ thống vi, en và một ngôn ngữ chưa hỗ
 // trợ (ja) ⇒ đúng thứ tự vi/en → en; chưa chọn giao diện ⇒ Hệ thống. Chạy: npm --prefix ui test (Node 22, tự bỏ kiểu TS).
 import { test } from "node:test";
 import assert from "node:assert/strict";

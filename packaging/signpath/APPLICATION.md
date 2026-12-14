@@ -10,9 +10,9 @@ can see what was agreed to.
 
 ## Project
 
-**Name:** Tsu Cwico
+**Name:** TsuCwico
 **Repository:** https://github.com/tsumind-org/tsucwico
-**Website:** https://tsudev.com
+**Website:** https://tsumind.com
 **Licence:** MIT (OSI-approved, no commercial dual-licensing)
 **Language:** Rust, TypeScript
 **Platform:** Windows 10 2004+ / Windows 11

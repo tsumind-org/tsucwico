@@ -13,7 +13,7 @@
     "withGlobalTauri": false,
     "windows": [
       {
-        "title": "Tsu Cwico - Windows Debloater",
+        "title": "TsuCwico - Windows Debloater",
         "width": 1280,
         "height": 820,
         "minWidth": 940,
@@ -51,12 +51,12 @@
       "../../data/safety-db.json": "data/safety-db.json",
       "../../data/tweaks.json": "data/tweaks.json"
     },
-    "copyright": "Copyright (c) 2026 TsuDEV",
+    "copyright": "Copyright (c) 2026 TsuMIND",
     "category": "Utility",
     "shortDescription": "Deep Windows debloater and software removal toolkit",
     "longDescription": "Scan every corner of Windows (installed programs, UWP/AppX packages, services, scheduled tasks and autostart entries), then remove what you do not need, safely. Every item is classified Safe, Caution or Critical; critical system components cannot be removed at all. A System Restore Point and .reg backups are taken before anything changes.",
     "publisher": "TsuDEV",
-    "homepage": "https://tsudev.com",
+    "homepage": "https://tsumind.com",
     "windows": {
       "digestAlgorithm": "sha256",
       "nsis": {

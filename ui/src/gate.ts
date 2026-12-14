@@ -85,12 +85,12 @@ const LOCK: Record<Locale, { title: string; body: (next: string, current: string
 const UNOFFICIAL: Record<Locale, { title: string; body: string; primary: string }> = {
   vi: {
     title: "Phiên bản không chính thức",
-    body: "Ứng dụng này đã bị sửa đổi hoặc không được tải từ nguồn chính thức nên không thể kết nối với hệ thống TsuDEV. Hãy tải bản chính thức tại tsudev.com.",
+    body: "Ứng dụng này đã bị sửa đổi hoặc không được tải từ nguồn chính thức nên không thể kết nối với hệ thống TsuMIND. Hãy tải bản chính thức tại tsumind.com.",
     primary: "Tải bản chính thức",
   },
   en: {
     title: "Unofficial version",
-    body: "This app has been modified or was not downloaded from an official source, so it cannot connect to TsuDEV. Please download the official version from tsudev.com.",
+    body: "This app has been modified or was not downloaded from an official source, so it cannot connect to TsuMIND. Please download the official version from tsumind.com.",
     primary: "Download official version",
   },
 };
@@ -113,4 +113,41 @@ export function newerVersion(status: UpdateStatus): string {
 }
 
 /** Rows-per-page choices kept by `pagination.ts`, for "Xuất dữ liệu". */
-export const PAGE_SIZE_PREFIX = "tsudev.pagesize.";
+export const PAGE_SIZE_PREFIX = "tsumind.pagesize.";
+/** Khoá trước đợt đổi tên (TM7): chỉ đọc khi khoá mới trống. */
+export const LEGACY_PAGE_SIZE_PREFIX = "tsudev.pagesize."; // TMNC-EXCEPTION: đọc cài đặt cũ, không ghi
+
+/** The storage calls `storedPageSizes` needs (window.localStorage fits). */
+export interface PageSizeStore {
+  readonly length: number;
+  key(index: number): string | null;
+  getItem(key: string): string | null;
+}
+
+/**
+ * Every remembered page size, by table. A value under the new key wins; an old
+ * `tsudev.pagesize.*` value still counts when the new one is missing, so an TMNC-EXCEPTION: nói về khoá cũ
+ * export right after the rename does not drop the user's choices.
+ */
+export function storedPageSizes(store: PageSizeStore): Record<string, number> {
+  const current: Record<string, number> = {};
+  const legacy: Record<string, number> = {};
+  for (let i = 0; i < store.length; i += 1) {
+    const key = store.key(i);
+    if (!key) continue;
+    let into: Record<string, number>;
+    let table: string;
+    if (key.startsWith(PAGE_SIZE_PREFIX)) {
+      into = current;
+      table = key.slice(PAGE_SIZE_PREFIX.length);
+    } else if (key.startsWith(LEGACY_PAGE_SIZE_PREFIX)) {
+      into = legacy;
+      table = key.slice(LEGACY_PAGE_SIZE_PREFIX.length);
+    } else {
+      continue;
+    }
+    const size = Number(store.getItem(key));
+    if (Number.isInteger(size) && size > 0) into[table] = size;
+  }
+  return { ...legacy, ...current };
+}

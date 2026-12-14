@@ -374,7 +374,7 @@ export interface UpdateProgress {
 }
 
 // ---------------------------------------------------------------------------
-// TsuDEV account (optional sign-in, ADR-0002 P2) - mirrors account.rs
+// TsuMIND account (optional sign-in, ADR-0002 P2) - mirrors account.rs
 // ---------------------------------------------------------------------------
 
 export type Badge = "pro" | "donor" | "both" | "none";

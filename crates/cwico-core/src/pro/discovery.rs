@@ -1,4 +1,4 @@
-//! OpenID Connect discovery of the one TsuDEV sign-in gateway
+//! OpenID Connect discovery of the one TsuMIND sign-in gateway
 //! (AUTH_AND_ACCOUNT 2 and 2.1): the app learns the provider's endpoints
 //! from the issuer instead of writing them down, so the gateway can move or
 //! be fixed once for every product.

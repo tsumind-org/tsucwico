@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://cwico.tsudev.com/sitemap.xml
+Sitemap: https://cwico.tsumind.com/sitemap.xml

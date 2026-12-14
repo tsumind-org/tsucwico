@@ -1,4 +1,4 @@
-//! Version gate, second source: the signed TsuDEV version manifest
+//! Version gate, second source: the signed TsuMIND version manifest
 //! (ADR-0003, APP_INTEGRITY 1-2).
 //!
 //! `update.rs` asks GitHub's `latest.json` whether a newer *installable*

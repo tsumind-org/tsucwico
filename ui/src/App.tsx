@@ -51,7 +51,7 @@ import { TweaksView } from "./components/TweaksView";
 import { UpdateGate } from "./components/UpdateGate";
 import { UnofficialNotice } from "./components/UnofficialNotice";
 import {
-  PAGE_SIZE_PREFIX,
+  storedPageSizes,
   RECHECK_INTERVAL_MS,
   dueOnResume,
   gateKind,
@@ -130,14 +130,9 @@ export default function App() {
 
   /** Display settings carried by "Xuất dữ liệu"; Rust re-validates them. */
   const exportSettings = (): ExportSettings => {
-    const pageSizes: Record<string, number> = {};
+    let pageSizes: Record<string, number> = {};
     try {
-      for (let i = 0; i < localStorage.length; i += 1) {
-        const key = localStorage.key(i);
-        if (!key?.startsWith(PAGE_SIZE_PREFIX)) continue;
-        const size = Number(localStorage.getItem(key));
-        if (Number.isInteger(size) && size > 0) pageSizes[key.slice(PAGE_SIZE_PREFIX.length)] = size;
-      }
+      pageSizes = storedPageSizes(localStorage);
     } catch {
       /* storage unavailable: export without page sizes */
     }

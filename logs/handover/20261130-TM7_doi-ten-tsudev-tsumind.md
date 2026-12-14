@@ -130,7 +130,7 @@ Phân loại repo: **sản phẩm**.
 ## 7. Kết quả xử lý (agent repo `tsucwico` điền)
 
 - B11 (30/11/2026, phiên điều phối projects-40): URL `tsudev-org` -> `tsumind-org` - tsucwico#132 (đã merge). Dòng còn lại là chủ đích (lịch sử, danh tính ký bản cũ, tên cũ bất khả xâm phạm). Các mục B khác: phiên repo tự làm.
--
+- B0-B7, B9 (14/12/2026, Phase TM7-A): tsucwico#157 `chore(brand)`. Quy ước v13.92.0; dòng `tsu ?dev` ngoài `.standards/`, `logs/`, CHANGELOG 627 → 364; `check-naming` strict thoát 0 (116 mẫu allowlist theo nội dung + 37 `TMNC-EXCEPTION`), bước strict trong `standards.yml`. Ngoại lệ: thẻ/tệp phát hành cũ, ID winget `tsudev.cwico`, thư mục dữ liệu `tsudev-cwico` (DL1), `productName` "Tsu Cwico" + `com.tsudev.cwico` (B8), host bản kê `tsudev.com` (tsumind.com chưa phục vụ bản kê - 404 14/12), email `@tsudev.com` (TM10). Khoá `tsudev.pagesize.*` đọc cũ/ghi mới + test. Phần chờ: Phase TM7-B8, TM7-B10 trong `docs/PLAN.md`.
 
 ---
 

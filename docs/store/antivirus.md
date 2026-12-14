@@ -1,4 +1,4 @@
-# Sổ antivirus / báo nhầm - Tsu Cwico
+# Sổ antivirus / báo nhầm - TsuCwico
 
 Theo `.standards/docs/DISTRIBUTION_TRUST.md` mục 3, 3.1 và mẫu `.standards/docs/templates/TRUST_TICKET.md` mục D.
 Phiếu: `logs/handover/20261122-AV1_bao-nham-antivirus.md`, `logs/handover/20261119-VT1_*`.
@@ -15,7 +15,7 @@ Phiếu: `logs/handover/20261122-AV1_bao-nham-antivirus.md`, `logs/handover/2026
 | 26.11.1901 (nháp) | `tsucwico_26.11.1901_windows-x64-setup.exe` (NSIS) | `28d7b74c990bdf54d94e4921217f6a8181eb609a65b3dc021f7a43d47add2537` | **3/74** | CrowdStrike `win/grayware_confidence_60% (D)`, APEX `Malicious`, Trapmine `malicious.moderate.ml.score` | 25/11/2026 04:36 UTC |
 | 26.11.1901 (nháp) | `tsucwico_26.11.1901_windows-x64.msi` | `cef57526eb122854ba01e34ff36f1fa3886ab47ed81dcd042323ff6a44fc4eaa` | 0/74 | - | 19/11/2026 13:33 UTC |
 
-**Nhận xét:** CLI 26.11.1901 có tài nguyên thông tin phiên bản (CompanyName TsuDEV, FileVersion; #87) ⇒ 0/74, trong khi CLI
+**Nhận xét:** CLI 26.11.1901 có tài nguyên thông tin phiên bản (CompanyName TsuMIND, FileVersion; #87) ⇒ 0/74, trong khi CLI
 26.11.1002 (chưa có) bị 3/74 ⇒ bản 26.11.1901 tự gỡ cờ CLI khi Publish. Bộ cài NSIS bị cả ba engine **học máy** gắn cờ ở
 cả hai bản (cùng khuôn NSIS của Tauri), MSI cùng nội dung luôn sạch ⇒ báo nhầm do heuristic của gói NSIS, không do mã.
 
@@ -33,7 +33,7 @@ Rà `crates/cwico-cli`, `crates/cwico-win`, `crates/cwico-core`:
   System Restore, Storage/FileSystem, Shell - đúng chức năng "rà quét phần mềm/dịch vụ/tác vụ/mục khởi động và gỡ mục người dùng
   chọn, tạo điểm khôi phục trước khi đổi". Tổ hợp này + tệp đã `strip` là lý do có thể khiến mô hình học máy gắn nhãn `Spy`/grayware.
 
-**Mô tả sản phẩm (tiếng Anh, để gửi hãng):** Tsu Cwico is an open-source (MIT) Windows debloater and software removal
+**Mô tả sản phẩm (tiếng Anh, để gửi hãng):** TsuCwico is an open-source (MIT) Windows debloater and software removal
 tool: it reads installed programs, UWP/AppX packages, services, scheduled tasks and startup entries, classifies them, and
 removes only what the user selects, creating a System Restore point and a registry backup first. It sends no user or machine data anywhere; its only network request is the app's
 update check against GitHub Releases (source: https://github.com/tsumind-org/tsucwico).

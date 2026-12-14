@@ -1,4 +1,4 @@
-//! `cwico` - the headless interface to Tsu Cwico.
+//! `cwico` - the headless interface to TsuCwico.
 //!
 //! Everything the GUI can do, scriptable. Three reasons it exists:
 //!
@@ -24,10 +24,10 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 const HELP: &str = concat!(
-    "Tsu Cwico ",
+    "TsuCwico ",
     env!("CARGO_PKG_VERSION"),
     r#" - deep Windows debloater and software removal toolkit
-https://tsudev.com
+https://tsumind.com
 
 USAGE
     cwico <COMMAND> [OPTIONS]
@@ -543,8 +543,8 @@ fn run() -> Result<ExitCode, String> {
                 });
                 println!("{}", serde_json::to_string_pretty(&value).unwrap());
             } else {
-                println!("\n  Tsu Cwico {}", env!("CARGO_PKG_VERSION"));
-                println!("  https://tsudev.com\n");
+                println!("\n  TsuCwico {}", env!("CARGO_PKG_VERSION"));
+                println!("  https://tsumind.com\n");
                 println!("  platform         {}", info.platform);
                 println!("  os               {}", info.os_description);
                 println!("  architecture     {}", info.arch);

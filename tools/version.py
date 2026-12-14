@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-The single place that knows how Tsu Cwico versions work.
+The single place that knows how TsuCwico versions work.
 
-From 19 November 2026 releases follow tsudev-standards VERSIONING.md 2.2 (v3):
+From 19 November 2026 releases follow tsumind-standards VERSIONING.md 2.2 (v3):
 the version is `YY.M.DDNN` - two-digit year, month without a leading zero,
 two-digit day, two-digit release-of-day counter - and the git tag is that
 version with a lower-case `v`:

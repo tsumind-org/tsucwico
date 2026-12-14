@@ -349,7 +349,7 @@ export function about(): AboutInfo {
   return {
     appVersion: isDemo() ? pkg.version : "26.8.1901",
     appRelease: isDemo() ? pkg.version : "26.8.1901",
-    productUrl: "https://cwico.tsudev.com",
+    productUrl: "https://cwico.tsumind.com",
     platform: {
       platform: "browser",
       osDescription: "Browser preview (no Windows backend)",
@@ -363,7 +363,7 @@ export function about(): AboutInfo {
     safeRules: 29,
     cautionRules: 11,
     criticalRules: 18,
-    backupDir: "%LOCALAPPDATA%\\tsudev-cwico\\backups",
+    backupDir: "%LOCALAPPDATA%\\tsudev-cwico\\backups", // TMNC-EXCEPTION: thư mục dữ liệu giữ nguyên (DL1)
   };
 }
 
@@ -557,7 +557,7 @@ export async function executePlan(plan: RemovalPlan): Promise<RunReport> {
     restorePoint: plan.options.createRestorePoint
       ? {
           sequenceNumber: 42,
-          description: "Tsu Cwico: before removing items",
+          description: "TsuCwico: before removing items",
           createdAt: new Date().toISOString(),
         }
       : undefined,

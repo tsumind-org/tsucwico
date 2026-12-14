@@ -1,7 +1,7 @@
 //! The CLI side of the version gate (ADR-0003 mục 11), run as a real process.
 //!
 //! The CLI reads the `426` mark the GUI leaves under
-//! `%LOCALAPPDATA%\tsudev-cwico\versions`; pointing `LOCALAPPDATA` at a temp
+//! `%LOCALAPPDATA%\tsudev-cwico\versions`; pointing `LOCALAPPDATA` at a temp // TMNC-EXCEPTION: thư mục dữ liệu giữ nguyên (DL1)
 //! folder is how the GUI's own folder is found, so nothing here is a test-only
 //! switch. A signed manifest cannot be forged with the production keys, so the
 //! manifest path is covered by the unit tests of `cwico_core::integrity`.
@@ -19,7 +19,7 @@ fn temp_root(tag: &str) -> PathBuf {
 }
 
 fn lock(root: &Path, version: &str) {
-    let store = Store::new(root.join("tsudev-cwico").join("versions"));
+    let store = Store::new(root.join("tsudev-cwico").join("versions")); // TMNC-EXCEPTION: thư mục dữ liệu giữ nguyên (DL1)
     let mark = ServerLock::new(version, Some("99.12.3101".into()), None, now_unix());
     store.save_server_lock(&mark).unwrap();
 }

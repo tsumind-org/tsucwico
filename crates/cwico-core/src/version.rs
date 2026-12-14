@@ -1,6 +1,6 @@
 //! The release-name ⇄ semver mapping.
 //!
-//! From 19/11/2026 releases follow tsudev-standards VERSIONING.md 2.2 (v3):
+//! From 19/11/2026 releases follow tsumind-standards VERSIONING.md 2.2 (v3):
 //! the version is `YY.M.DDNN` and the tag is `v` + that version. The semver
 //! Cargo, the MSI bundler and the updater use carries day and release-of-day
 //! counter in its patch field; semver forbids a leading zero, so days 1-9 drop
@@ -25,11 +25,11 @@
 
 use crate::error::{Error, Result};
 
-/// Machine name of the product (Tsu Cwico), and the prefix of every release name.
+/// Machine name of the product (TsuCwico), and the prefix of every release name.
 pub const PRODUCT: &str = "tsucwico";
 
 /// The prefix releases carried up to 26.11.1002, before the product was renamed
-/// Tsu Cwico (docs/adr/0001). Old tags and CHANGELOG headings still use it, so
+/// TsuCwico (docs/adr/0001). Old tags and CHANGELOG headings still use it, so
 /// it keeps parsing; nothing new is ever named with it.
 pub const LEGACY_PRODUCT: &str = "tsudev-cwico";
 

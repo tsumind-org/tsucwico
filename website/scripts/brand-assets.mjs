@@ -222,17 +222,22 @@ async function main() {
 
   // --- Giao diện app (Tauri, `ui/public/brand/`) - phiếu LG1, BRAND_ASSETS mục 15.
   // Favicon trùng byte với website; logo sản phẩm cho header/Giới thiệu (tới 128 px
-  // hiển thị, 2x); logo TsuDEV cho khối "nhà làm" lấy từ bản website đã nhận của
-  // dây chuyền tsudev (15.5) - không cắt tay, không chép PNG rời.
+  // hiển thị, 2x); biểu tượng TsuMIND cho khối "nhà làm" sinh bên dưới.
   emit(ui('favicon-32.png'), outputs.get(pub('favicon-32x32.png')));
   emit(ui('favicon.ico'), outputs.get(pub('favicon.ico')));
   emit(ui(`logo-${CFG.id}-256.png`), await png(256));
+
+  // Biểu tượng TsuMIND cho khối "nhà làm" (chân trang website, app): sinh từ MỘT nguồn chép
+  // từ bộ quy ước (`assets/brand/tsumind/dist/symbol`, BRAND_ASSETS mục 16), không cắt tay.
+  const mind = fs.readFileSync(path.join(ROOT, 'assets/brand/tsumind/tsumind-symbol-256.png'));
+  const mindAt = (s) => sharp(mind).resize(s, s, { fit: 'contain', background: CLEAR, kernel: 'lanczos3' });
+  for (const s of [48, 96, 144]) {
+    emit(pub(`brand/logo-tsumind-${s}.webp`), await mindAt(s).webp({ quality: 90, effort: 6 }).toBuffer());
+    emit(pub(`brand/logo-tsumind-${s}.avif`), await mindAt(s).avif({ quality: 70, effort: 6 }).toBuffer());
+  }
   emit(
-    ui('logo-tsudev-96.png'),
-    await sharp(fs.readFileSync(pub('brand/logo-tsudev-144.webp')))
-      .resize(96, 96, { fit: 'contain', background: CLEAR, kernel: 'lanczos3' })
-      .png({ palette: true, quality: 92, effort: 10, compressionLevel: 9 })
-      .toBuffer()
+    ui('logo-tsumind-96.png'),
+    await mindAt(96).png({ palette: true, quality: 92, effort: 10, compressionLevel: 9 }).toBuffer()
   );
 
   // --- Ghi hoặc kiểm.

@@ -1,6 +1,6 @@
 //! # cwico-core
 //!
-//! The platform-independent half of **Tsu Cwico**, a deep Windows
+//! The platform-independent half of **TsuCwico**, a deep Windows
 //! debloater and software-removal toolkit.
 //!
 //! Nothing in this crate touches an operating system. Scanning, classifying
@@ -83,23 +83,23 @@ pub use tweaks::{Tweak, TweakCatalog, TweakCategory};
 pub use version::{current_release_name, name_for_semver, Release};
 
 /// Product name, used in restore-point descriptions and log headers.
-pub const PRODUCT_NAME: &str = "Tsu Cwico";
+pub const PRODUCT_NAME: &str = "TsuCwico";
 
 /// Product homepage. The UI links the product logo and name here.
-pub const PRODUCT_URL: &str = "https://cwico.tsudev.com";
+pub const PRODUCT_URL: &str = "https://cwico.tsumind.com";
 
 /// The official download page: "Tải bản chính thức" in the "unofficial
 /// version" screen (APP_INTEGRITY 2.3) opens only this fixed URL.
-pub const DOWNLOAD_URL: &str = "https://cwico.tsudev.com/tai-ve/";
+pub const DOWNLOAD_URL: &str = "https://cwico.tsumind.com/tai-ve/";
 
-/// The maker, TsuDEV. The "made by" block and "Visit tsudev.com" link here
+/// The maker, TsuMIND. The "made by" block and "Visit tsumind.com" link here
 /// (BRAND_ASSETS 15.5).
-pub const MAKER_URL: &str = "https://tsudev.com";
+pub const MAKER_URL: &str = "https://tsumind.com";
 
 /// The ecosystem's single donation page (PRODUCT_POLICY 7.4), tagged with this
 /// product's `client_id`. The desktop app only opens it in the browser: no
 /// account number or QR code is ever built in, and donating unlocks nothing.
-pub const DONATE_URL: &str = "https://tsudev.com/ung-ho?app=tsucwico";
+pub const DONATE_URL: &str = "https://tsumind.com/ung-ho?app=tsucwico";
 
 /// Crate version, mirroring the workspace version.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

@@ -1,5 +1,5 @@
-/* Giao diện cwico.tsudev.com - token chung (.standards/tokens/tokens.css) + bản sắc Tsu Cwico (.standards/tokens/products.css,
-   data-product="cwico": màu nhấn hue 212, bo góc `sac`, font tiêu đề Be Vietnam Pro - tsudev-standards v5.0.0). Ngôn ngữ thiết kế kiểu Supabase theo phiếu logs/handover/20261110-05 mục 4: MỘT nền liền mạch từ
+/* Giao diện cwico.tsumind.com - token chung (.standards/tokens/tokens.css) + bản sắc TsuCwico (.standards/tokens/products.css,
+   data-product="cwico": màu nhấn hue 212, bo góc `sac`, font tiêu đề Be Vietnam Pro - tsumind-standards v5.0.0). Ngôn ngữ thiết kế kiểu Supabase theo phiếu logs/handover/20261110-05 mục 4: MỘT nền liền mạch từ
    header tới footer (không dải nền khác màu, không viền ngang cắt trang), xanh chỉ ở điểm nhấn, không chuyển động nền.
    Chế độ màu do public/theme.js đặt vào data-theme; CSS không hỏi hệ điều hành. */
 
@@ -169,7 +169,7 @@ pre {
 .bang__ghi-chu { margin: 0.3rem 0 0; font-weight: 400; font-size: 0.85rem; color: var(--text-secondary); }
 .giay-phep { white-space: pre-wrap; font-size: 0.85rem; }
 
-/* Chân trang: cùng nền trang; hàng cuối "© TsuDEV" + bộ chọn giao diện */
+/* Chân trang: cùng nền trang; hàng cuối "© TsuMIND" + bộ chọn giao diện */
 .chan-trang { padding: 3rem 0 2rem; margin-top: 2rem; }
 .chan-trang__trong { display: flex; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
 .chan-trang__cot { max-width: 34rem; }

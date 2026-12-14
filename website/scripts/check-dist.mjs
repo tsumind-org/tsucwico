@@ -1,6 +1,6 @@
 // Kiểm tra bản build (chạy sau astro build, CI chặn khi lỗi):
 // - security.txt còn hạn 30-366 ngày, có mailto security@tsudev.com, Policy /security/; trang /security/ có nội dung thật;
-// - mọi trang có title đúng khuôn, og:site_name = TsuDEV, canonical, description 120-160 ký tự (ECOSYSTEM_IDENTITY mục 2.2);
+// - mọi trang có title đúng khuôn, og:site_name = TsuMIND, canonical, description 120-160 ký tự (ECOSYSTEM_IDENTITY mục 2.2);
 // - không có script/CSS nội tuyến (CSP chặn); script ngoài chỉ được là /js/loc.js, /js/hien-dan.js và /js/theme.js; không có on*="...";
 // - /js/theme.js (chống nháy màu) nạp đồng bộ trong <head>, trước mọi stylesheet; _headers giữ script-src 'self';
 // - bộ chọn giao diện Sáng/Tối/Hệ thống là radiogroup ở chân trang, mặc định Hệ thống (PRODUCT_POLICY 1.2);
@@ -14,6 +14,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), '../dist');
+// Địa chỉ gốc: website/site.json là MỘT chỗ cấu hình (B9, TM7).
+const SITE = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../site.json'), 'utf8')).site;
 const loi = [];
 const trang = new Map(); // "/duong-dan/" -> Set(id)
 const lienKet = [];      // [tep, href]
@@ -33,9 +35,10 @@ function kiemTra(tep, html) {
   trang.set(duong, new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])));
 
   const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '';
-  if (!/^(.+ - )?Tsu Cwico \| TsuDEV$/.test(title)) loi.push(`${ten}: title sai khuôn: ${title}`);
-  if (!html.includes('<meta property="og:site_name" content="TsuDEV">')) loi.push(`${ten}: thiếu og:site_name TsuDEV`);
-  if (!/<link rel="canonical" href="https:\/\/cwico\.tsudev\.com\//.test(html)) loi.push(`${ten}: thiếu canonical`);
+  if (!/^(.+ - )?TsuCwico \| TsuMIND$/.test(title)) loi.push(`${ten}: title sai khuôn: ${title}`);
+  if (!html.includes('<meta property="og:site_name" content="TsuMIND">')) loi.push(`${ten}: thiếu og:site_name TsuMIND`);
+  if (!html.includes(`<link rel="canonical" href="${SITE}/`)) loi.push(`${ten}: thiếu canonical ${SITE}`);
+  if (!html.includes(`<meta property="og:url" content="${SITE}/`)) loi.push(`${ten}: thiếu og:url ${SITE}`);
   const mota = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
   const dai = [...mota.replace(/&[a-z#0-9]+;/g, 'x')].length;
   if (dai < 120 || dai > 160) loi.push(`${ten}: description ${dai} ký tự (cần 120-160)`);
@@ -126,8 +129,10 @@ if (!/media-src 'self'/.test(readFileSync(join(dist, '_headers'), 'utf8'))) loi.
 {
   const st = readFileSync(join(dist, '.well-known/security.txt'), 'utf8');
   if (!/^Contact: mailto:security@tsudev\.com$/m.test(st)) loi.push('security.txt: thiếu Contact: mailto:security@tsudev.com');
-  if (!/^Policy: https:\/\/cwico\.tsudev\.com\/security\/$/m.test(st)) loi.push('security.txt: Policy phải là https://cwico.tsudev.com/security/');
-  if (!/^Canonical: https:\/\/cwico\.tsudev\.com\/\.well-known\/security\.txt$/m.test(st)) loi.push('security.txt: Canonical sai');
+  if (!st.split('\n').includes(`Policy: ${SITE}/security/`)) loi.push(`security.txt: Policy phải là ${SITE}/security/`);
+  if (!st.split('\n').includes(`Canonical: ${SITE}/.well-known/security.txt`)) loi.push('security.txt: Canonical sai (lệch website/site.json)');
+  if (!readFileSync(join(dist, 'robots.txt'), 'utf8').split('\n').includes(`Sitemap: ${SITE}/sitemap.xml`)) loi.push('robots.txt: Sitemap lệch website/site.json');
+  if (!readFileSync(join(dist, 'sitemap.xml'), 'utf8').includes(`<loc>${SITE}/`)) loi.push('sitemap.xml: <loc> lệch website/site.json');
   const het = Date.parse(st.match(/^Expires: (\S+)$/m)?.[1] ?? '');
   const conNgay = (het - Date.now()) / 86_400_000;
   if (!(conNgay >= 30 && conNgay <= 366)) loi.push(`security.txt: Expires còn ${Math.round(conNgay)} ngày (cần 30-366)`);

@@ -28,8 +28,8 @@
     ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>Tsu Cwico</DisplayName>
-    <PublisherDisplayName>TsuDEV</PublisherDisplayName>
+    <DisplayName>TsuCwico</DisplayName>
+    <PublisherDisplayName>TsuMIND</PublisherDisplayName>
     <Description>Deep Windows debloater and software removal toolkit. Scan installed programs, UWP packages, services, scheduled tasks and autostart entries, then remove what you do not need - with a safety database that hard-blocks critical system components, a System Restore Point before every run, and .reg backups you can re-import yourself.</Description>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
@@ -51,7 +51,7 @@
   <Applications>
     <Application Id="cwico" Executable="cwico.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="Tsu Cwico"
+        DisplayName="TsuCwico"
         Description="Deep Windows debloater and software removal toolkit"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
