@@ -1,7 +1,7 @@
 //! The signed version manifest (APP_INTEGRITY 2.1) and its check (ADR-0003 mục 4).
 //!
 //! `versions.json.sig` is a JWS with detached payload: `<b64url(header)>..<b64url(signature)>`,
-//! header `{"alg":"EdDSA","kid":"tsu-versions-2026"}`. The signature covers
+//! header `{"alg":"EdDSA","kid":"tsu-versions-2026b"}`. The signature covers
 //! `b64url(header) + "." + b64url(the bytes downloaded)` - exactly the bytes,
 //! so nothing is parsed or normalised before the signature holds.
 //!
@@ -221,7 +221,14 @@ pub(crate) mod tests {
 
     // --- Golden vectors: the production manifest, byte for byte ------------
 
-    const GOLDEN: [(&[u8], &[u8]); 2] = [
+    /// Signed with `tsu-versions-2026b` (fetched from tsumind.com on 14/12/2026).
+    const GOLDEN: [(&[u8], &[u8]); 1] = [(
+        include_bytes!("../../../../data/versions/versions-20261214.json"),
+        include_bytes!("../../../../data/versions/versions-20261214.json.sig"),
+    )];
+
+    /// Genuine manifests signed with the withdrawn `tsu-versions-2026` (HD-0198): no longer accepted.
+    const RETIRED_GOLDEN: [(&[u8], &[u8]); 2] = [
         (
             include_bytes!("../../../../data/versions/versions-20261127.json"),
             include_bytes!("../../../../data/versions/versions-20261127.json.sig"),
@@ -231,6 +238,26 @@ pub(crate) mod tests {
             include_bytes!("../../../../data/versions/versions-20261201.json.sig"),
         ),
     ];
+
+    #[test]
+    fn manifests_signed_with_a_retired_key_are_rejected() {
+        for (manifest, sig) in RETIRED_GOLDEN {
+            let issued: Manifest = serde_json::from_slice(manifest).unwrap();
+            assert_eq!(
+                verify(manifest, sig, issued.issued_at + 1, None, keys::PRODUCTION),
+                Err(Rejected::UnknownKey)
+            );
+        }
+    }
+
+    #[test]
+    fn golden_manifest_is_signed_with_the_current_kid() {
+        let (_, sig) = GOLDEN[0];
+        let header_b64 = std::str::from_utf8(sig).unwrap().split('.').next().unwrap();
+        let header = URL_SAFE_NO_PAD.decode(header_b64).unwrap();
+        let header: serde_json::Value = serde_json::from_slice(&header).unwrap();
+        assert_eq!(header["kid"], keys::KID_2026B);
+    }
 
     #[test]
     fn production_manifests_verify_with_the_pinned_key() {
@@ -260,9 +287,10 @@ pub(crate) mod tests {
 
     #[test]
     fn production_manifest_is_not_accepted_with_a_test_key() {
-        let (manifest, sig) = GOLDEN[1];
+        let (manifest, sig) = GOLDEN[0];
+        let issued: Manifest = serde_json::from_slice(manifest).unwrap();
         assert_eq!(
-            verify(manifest, sig, T0 + 1, None, &test_keys()),
+            verify(manifest, sig, issued.issued_at + 1, None, &test_keys()),
             Err(Rejected::UnknownKey)
         );
     }

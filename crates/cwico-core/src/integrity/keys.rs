@@ -8,37 +8,25 @@
 /// One pinned Ed25519 public key: `kid` and the raw 32-byte key (JWK `x`).
 pub type PinnedKey = (&'static str, [u8; 32]);
 
-/// `kid` the manifest is signed with today. This key sat on the machine before 29/11/2026, so it counts as leaked
-/// (XK-0001 of tsumind): REMOVE it from [`PRODUCTION`] in the first release after tsumind.com reports it has switched
-/// to signing with [`KID_2026B`] (ticket HD-0029, section 2).
-pub const KID_2026: &str = "tsu-versions-2026";
-
-/// `kid` of the rotation key that replaces [`KID_2026`] (published in the JWKS on 05/12/2026, ticket HD-0029). The
-/// server does not sign with it until the apps have shipped a build that pins both.
+/// `kid` the manifest is signed with (since 11/12/2026, ticket HD-0198 of tsumind).
 pub const KID_2026B: &str = "tsu-versions-2026b";
 
-/// Production keys. `tsu-versions-2026` is the `x` of
-/// `https://tsudev.com/.well-known/tsudev/versions-jwks.json` (read 27/11 and
-/// 01/12/2026, unchanged); `tsu-versions-2026b` was read on 11/12/2026 and matches ticket HD-0029.
-/// `data/versions/jwks.json` is a copy of that file, and a test fails if the two drift apart.
-pub const PRODUCTION: &[PinnedKey] = &[
-    (
-        KID_2026,
-        [
-            0x95, 0xdd, 0x5f, 0x16, 0x80, 0x5d, 0x5a, 0x66, 0x14, 0xfe, 0x24, 0xca, 0x12, 0xaf,
-            0x3f, 0xd3, 0x1f, 0xb4, 0x28, 0x15, 0x8e, 0xa3, 0x65, 0x36, 0x28, 0x92, 0x15, 0x2c,
-            0xbf, 0x13, 0x54, 0x12,
-        ],
-    ),
-    (
-        KID_2026B,
-        [
-            0xe9, 0x62, 0xfe, 0xc2, 0x87, 0x26, 0x84, 0x92, 0xbf, 0x50, 0xb2, 0x30, 0xcb, 0xd5,
-            0x14, 0x71, 0xe7, 0x40, 0x29, 0x3e, 0x63, 0x25, 0x9d, 0xed, 0x10, 0x89, 0x62, 0xca,
-            0xd5, 0x64, 0xe2, 0xad,
-        ],
-    ),
-];
+/// Keys that were pinned once and have been withdrawn. They must never come back into [`PRODUCTION`]:
+/// `tsu-versions-2026` sat on a machine before 29/11/2026, so it counts as leaked (XK-0001 of tsumind). tsumind.com
+/// stopped signing with it and dropped it from the JWKS on 11/12/2026; this build removes it (ticket HD-0198).
+pub const RETIRED: &[&str] = &["tsu-versions-2026"];
+
+/// Production keys. `tsu-versions-2026b` is the `x` of
+/// `https://tsumind.com/.well-known/tsudev/versions-jwks.json` (read 11/12 and 14/12/2026, unchanged; matches tickets
+/// HD-0029 and HD-0198). `data/versions/jwks.json` is a copy of that file, and a test fails if the two drift apart.
+pub const PRODUCTION: &[PinnedKey] = &[(
+    KID_2026B,
+    [
+        0xe9, 0x62, 0xfe, 0xc2, 0x87, 0x26, 0x84, 0x92, 0xbf, 0x50, 0xb2, 0x30, 0xcb, 0xd5, 0x14,
+        0x71, 0xe7, 0x40, 0x29, 0x3e, 0x63, 0x25, 0x9d, 0xed, 0x10, 0x89, 0x62, 0xca, 0xd5, 0x64,
+        0xe2, 0xad,
+    ],
+)];
 
 /// The key for `kid`, if pinned.
 pub fn find<'a>(keys: &'a [PinnedKey], kid: &str) -> Option<&'a [u8; 32]> {
@@ -77,10 +65,23 @@ mod tests {
     }
 
     #[test]
-    fn both_rotation_kids_are_pinned() {
-        assert!(find(PRODUCTION, KID_2026).is_some());
+    fn only_the_current_kid_is_pinned() {
+        assert_eq!(PRODUCTION.len(), 1);
         assert!(find(PRODUCTION, KID_2026B).is_some());
-        assert_ne!(find(PRODUCTION, KID_2026), find(PRODUCTION, KID_2026B));
+    }
+
+    #[test]
+    fn retired_kids_are_not_pinned() {
+        for kid in RETIRED {
+            assert!(
+                find(PRODUCTION, kid).is_none(),
+                "`{kid}` was withdrawn (HD-0198)"
+            );
+            assert!(
+                !JWKS.contains(&format!("\"{kid}\"")),
+                "`{kid}` is back in data/versions/jwks.json"
+            );
+        }
     }
 
     #[test]

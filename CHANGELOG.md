@@ -32,9 +32,11 @@ Older releases were tagged `tsudev-cwico-v26.8.19` (= `26.8.1901`) and
   warning. `info --json` reports `versionGate` (`channel`, `locked`, `latest`,
   `exitCode`). Nothing cached, or a cache that fails verification, never blocks.
 
-- Version-manifest gate pins a second signing key, `tsu-versions-2026b`, next to `tsu-versions-2026` (tsumind ticket
-  HD-0029 / XK-0001, key rotation). The first key is dropped in the first release after tsumind.com reports it signs with
-  the second one. Tests: both `kid`s pinned and equal to `data/versions/jwks.json`.
+- Version-manifest gate pins only `tsu-versions-2026b` (tsumind tickets HD-0029, HD-0198 / XK-0001, key rotation).
+  tsumind.com signs with it and dropped `tsu-versions-2026` from its JWKS on 11 Dec 2026; a manifest signed with the
+  old key is now rejected as an unknown key. Tests: the pinned key equals `data/versions/jwks.json` (same bytes as
+  production on 14 Dec 2026), a production manifest signed with the new key verifies, genuine manifests signed with the
+  old key are rejected, and a withdrawn `kid` cannot come back into the table.
 
 ### Changed
 
