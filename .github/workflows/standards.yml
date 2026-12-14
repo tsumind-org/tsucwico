@@ -52,7 +52,7 @@ jobs:
           win = conf["bundle"]["windows"]
           paths = list(conf["bundle"]["icon"]) + [
               win["nsis"][k] for k in ("installerIcon", "headerImage", "sidebarImage")
-          ] + [win["wix"][k] for k in ("bannerPath", "dialogImagePath")]
+          ]  # no "wix" block since ADR-0004 (NSIS only)
           missing = [p for p in paths if not (base / p).is_file()]
           if missing:
               sys.exit(f"tauri.conf.json trỏ tới tệp không có: {missing}")
