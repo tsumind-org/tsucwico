@@ -256,9 +256,11 @@ Nghiệm thu: `check-logo-nen.py` đạt; ảnh vàng cập nhật; axe 0.
 
 ## Phase HD-0007 - Cổng tên TsuMIND chặt
 
-- [ ] Website: canonical, ảnh chia sẻ, liên kết `tsudev.com` ⇒ `tsumind.com` (địa chỉ mới trả 200 trước)
-- [ ] Chỗ giữ tên cũ (khoá ký, repo cũ, `identifier` - DL1, lịch sử) khai `TMNC-EXCEPTION`/`allowlist-legacy.txt`
-- [ ] `NAMING_LEGACY=full NAMING_STRICT=1 .standards/scripts/check-naming.sh` đạt, bật trong CI
+Đo 14/12: cổng `NAMING_LEGACY=full NAMING_STRICT=1` ĐÃ chạy trong CI (TM7-A), `allowlist-legacy.txt` có; còn rà miền cũ ở website.
+
+- [ ] Website: các URL miền cũ còn lại (`security.txt`, `wrangler.jsonc`, `noi-dung.ts`, `tin-cay.ts`, `security.astro`) - đổi sang
+  `tsumind.com` khi địa chỉ mới trả 200; chỗ phải giữ (route 301, URL lịch sử) khai trong `allowlist-legacy.txt`
+- [ ] Điền Kết quả HD-0007, đóng phiếu
 
 ## Phase DP-0005 - Tuyên bố liên tục khoá ký
 
@@ -291,7 +293,7 @@ Phiếu không cần mã sản phẩm, chỉ đo + điền Kết quả: AM1, HD3
 (phần quy trình), `20261114-01`, `20261116-01`.
 
 - [ ] Gỡ ghi chú "chờ chủ dự án duyệt" có gốc ADR-0014/0015/0020/0023 ở `AGENTS.md`/STATE/PLAN (giữ 4 rào chắn); dòng bản quyền
-  `TsuDEV` ⇒ `TsuMIND` ở `LICENSE`/`NOTICE`/siêu dữ liệu
+  tên cũ ⇒ `TsuMIND` ở `LICENSE`/`NOTICE`/siêu dữ liệu (đo 14/12: `LICENSE` không còn tên cũ)
 - [ ] Bước 👤 trong STATE phân nhóm A/B/C (ADR-0014 2.5): nhóm A tự làm
 - [ ] Ruleset đổi tên `main-protection`/`release-tags` (chỉ trường `name`, phiên điều phối nếu thiếu quyền ⇒ phiếu `XD`)
 - [ ] `tsu-phieu kiem` đạt; `tsu-phieu don --kiem` rồi dọn phiếu đóng; dọn nhánh remote đã gộp (đo 14/12: nhiều nhánh `chore/*` cũ)
