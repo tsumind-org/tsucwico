@@ -420,7 +420,9 @@ mod tests {
     #[test]
     fn shared_containers_are_rejected_but_their_children_are_not() {
         assert_rejected(r"C:\Users\tsumind\AppData\Local\Packages");
-        assert_allowed(r"C:\Users\tsumind\AppData\Local\Packages\Microsoft.YourPhone_8wekyb3d8bbwe");
+        assert_allowed(
+            r"C:\Users\tsumind\AppData\Local\Packages\Microsoft.YourPhone_8wekyb3d8bbwe",
+        );
         assert_rejected(r"C:\Users\tsumind\AppData\Local\Temp");
         assert_rejected(r"C:\Users\tsumind\AppData\Roaming\Microsoft\Windows\Start Menu\Programs");
     }

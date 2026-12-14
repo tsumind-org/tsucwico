@@ -141,7 +141,7 @@ There is no staged rollout - press it when you are confident.
 
 Publishing also starts `.github/workflows/kenh-phat-hanh.yml` (ADR-0003 section 13),
 which raises `products.tsucwico.channels.github.latest` on the signed version
-manifest (`tsumind.com/.well-known/tsudev/versions.json`) to this version. From
+manifest (`tsumind.com/.well-known/tsudev/versions.json`) to this version. From <!-- TMNC-EXCEPTION: đường dẫn /tsudev/ do máy chủ trung tâm đặt -->
 then on even copies whose `latest.json` check fails show the lock screen. The
 `scoop` channel is raised only once `bucket/tsucwico.json` in
 `tsumind-org/scoop-bucket` carries this version and its CLI file; the workflow

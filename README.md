@@ -63,7 +63,7 @@ Removal runs a four-step flow per item:
 function runs with no account and no server: there is no sign-in screen, and
 nothing is gated behind one. The only network requests are the update checks:
 `latest.json` on GitHub Releases and the signed version manifest on
-tsudev.com (ADR-0003) - described under [Roadmap](#roadmap). They send no
+tsudev.com (ADR-0003) - described under [Roadmap](#roadmap). They send no <!-- TMNC-EXCEPTION: bản kê phiên bản do máy chủ trung tâm phục vụ, đổi host ở B10 -->
 data about the machine and fail open when offline. The `cwico` CLI makes no
 network request; while the app has seen a newer version it refuses
 `remove --apply` with exit code 3.

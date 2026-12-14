@@ -90,9 +90,9 @@ pub const PRODUCT_URL: &str = "https://cwico.tsumind.com";
 
 /// The official download page: "Tải bản chính thức" in the "unofficial
 /// version" screen (APP_INTEGRITY 2.3) opens only this fixed URL.
-pub const DOWNLOAD_URL: &str = "https://cwico.tsudev.com/tai-ve/";
+pub const DOWNLOAD_URL: &str = "https://cwico.tsumind.com/tai-ve/";
 
-/// The maker, TsuDEV. The "made by" block and "Visit tsudev.com" link here
+/// The maker, TsuMIND. The "made by" block and "Visit tsumind.com" link here
 /// (BRAND_ASSETS 15.5).
 pub const MAKER_URL: &str = "https://tsumind.com";
 

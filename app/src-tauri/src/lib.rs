@@ -89,7 +89,7 @@ impl AppState {
     }
 }
 
-/// `%LOCALAPPDATA%\tsudev-cwico`: backups, and the version-gate cache the
+/// `%LOCALAPPDATA%\tsudev-cwico`: backups, and the version-gate cache the  // TMNC-EXCEPTION: thư mục dữ liệu giữ nguyên (DL1)
 /// CLI also reads. The folder name stays as installed builds wrote it (DL1).
 fn data_root() -> PathBuf {
     std::env::var("LOCALAPPDATA")
@@ -357,7 +357,7 @@ async fn export_data(
             .dialog()
             .file()
             .set_file_name(cwico_core::export::default_file_name(now))
-            .add_filter("Tsu Cwico", &[cwico_core::export::EXTENSION])
+            .add_filter("TsuCwico", &[cwico_core::export::EXTENSION])
             .blocking_save_file()
         else {
             return Ok(None);
@@ -410,7 +410,7 @@ fn open_download_page(app: AppHandle) -> ApiResult<()> {
         .map_err(|e| ApiError::other(format!("could not open the browser: {e}")))
 }
 
-/// Open tsudev.com (the "made by" block and About's website button).
+/// Open tsumind.com (the "made by" block and About's website button).
 /// Fixed URL for the same reason as `open_product_site`.
 #[tauri::command]
 fn open_maker_site(app: AppHandle) -> ApiResult<()> {

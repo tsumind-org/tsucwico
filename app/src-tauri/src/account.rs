@@ -1,4 +1,4 @@
-//! Optional "Sign in with TsuDEV" and the TsuDEV Pro entitlement (ADR-0002,
+//! Optional "Sign in with TsuMIND" and the TsuMIND Pro entitlement (ADR-0002,
 //! phase P2; PRODUCT_POLICY 7.4 and 7.6).
 //!
 //! Signing in is never required and never prompted: every feature works
@@ -31,9 +31,9 @@ use std::time::{Duration, Instant};
 use tauri::async_runtime::Mutex;
 use time::OffsetDateTime;
 
-/// Credential Manager target: `com.tsudev.cwico` / `tsudev-refresh-token`.
-const KEYRING_SERVICE: &str = "com.tsudev.cwico";
-const KEYRING_USER: &str = "tsudev-refresh-token";
+/// Credential Manager target: `com.tsudev.cwico` / `tsudev-refresh-token`. (TMNC-EXCEPTION: B8)
+const KEYRING_SERVICE: &str = "com.tsudev.cwico"; // TMNC-EXCEPTION: đọc token đã lưu, đổi ở B8
+const KEYRING_USER: &str = "tsudev-refresh-token"; // TMNC-EXCEPTION: đọc token đã lưu, đổi ở B8
 
 /// How long the loopback port waits for the browser to come back.
 const SIGNIN_TIMEOUT: Duration = Duration::from_secs(5 * 60);
@@ -685,17 +685,17 @@ fn read_request_line(mut stream: TcpStream) -> Option<(String, TcpStream)> {
 fn respond(stream: &mut TcpStream, ok: bool) {
     let (title, body) = if ok {
         (
-            "Đã đăng nhập - Tsu Cwico",
-            "Đã đăng nhập TsuDEV. Bạn có thể đóng thẻ này và quay lại Tsu Cwico.<br>Signed in to TsuDEV. You can close this tab and return to Tsu Cwico.",
+            "Đã đăng nhập - TsuCwico",
+            "Đã đăng nhập TsuMIND. Bạn có thể đóng thẻ này và quay lại TsuCwico.<br>Signed in to TsuMIND. You can close this tab and return to TsuCwico.",
         )
     } else {
         (
-            "Chưa đăng nhập - Tsu Cwico",
-            "Chưa đăng nhập được. Quay lại Tsu Cwico để thử lại.<br>Sign-in did not complete. Return to Tsu Cwico to try again.",
+            "Chưa đăng nhập - TsuCwico",
+            "Chưa đăng nhập được. Quay lại TsuCwico để thử lại.<br>Sign-in did not complete. Return to TsuCwico to try again.",
         )
     };
-    // Product favicon, embedded so the tab shows Tsu Cwico with nothing else
-    // fetched (ticket LG1; same bytes as cwico.tsudev.com's favicon).
+    // Product favicon, embedded so the tab shows TsuCwico with nothing else
+    // fetched (ticket LG1; same bytes as cwico.tsumind.com's favicon).
     use base64::Engine as _;
     let icon = base64::engine::general_purpose::STANDARD
         .encode(include_bytes!("../../../ui/public/brand/favicon-32.png"));

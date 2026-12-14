@@ -16,18 +16,8 @@
 ^tools/sandbox/
 # hook dọn bản cài tsudev-cwico cũ + khoá registry theo productName (B8)
 ^app/src-tauri/installer/hooks.nsh:
-# INT1-2 (phiên khác đang sửa) - dọn ở phiên đó
-^crates/cwico-core/src/integrity/
-# INT1-2 (phiên khác đang sửa)
-^app/src-tauri/src/integrity.rs:
-# INT1-2 (phiên khác đang sửa)
-^app/src-tauri/src/account.rs:
-# INT1-2 (phiên khác đang sửa)
-^app/src-tauri/src/update.rs:
 # đăng nhập/OIDC tsudev.com chờ TM5
 ^crates/cwico-core/src/pro/
-# PLAN: mục INT1 do phiên khác giữ; dòng TM7 là trích dẫn tên cũ
-^docs/PLAN.md:
 # tệp do bộ quy ước đồng bộ (không sửa tay)
 ^scripts/check-standards.sh:
 # tệp do bộ quy ước đồng bộ (không sửa tay)
@@ -72,7 +62,6 @@
 ^docs/THREAT_MODEL\.md:[0-9]*:.*%LOCALAPPDATA%\\com\.tsudev\.cwico
 ^docs/THREAT_MODEL\.md:[0-9]*:.*//tsudev\.com
 ^docs/THREAT_MODEL\.md:[0-9]*:.*com\.tsudev\.cwico
-^docs/THREAT_MODEL\.md:[0-9]*:.*tsudev
 ^docs/THREAT_MODEL\.md:[0-9]*:.*tsudev-refresh-token
 ^docs/THREAT_MODEL\.md:[0-9]*:.*tsudev\.com
 ^docs/THREAT_MODEL\.md:[0-9]*:.*tsudev\.entitlements
@@ -87,10 +76,7 @@
 ^docs/store/antivirus\.md:[0-9]*:.*tsudev-cwico_26\.11\.1002_x64-cli\.exe
 ^docs/store/antivirus\.md:[0-9]*:.*tsudev-cwico_26\.11\.1002_x64-setup\.exe
 ^docs/store/antivirus\.md:[0-9]*:.*tsudev-cwico_26\.11\.1002_x64_en-US\.msi
-^packaging/msix/AppxManifest\.xml:[0-9]*:.*Tsu Cwico
-^packaging/msix/AppxManifest\.xml:[0-9]*:.*tsudev
 ^packaging/msix/AppxManifest\.xml:[0-9]*:.*tsudev\.cwico
-^packaging/msix/README\.md:[0-9]*:.*tsudev
 ^packaging/package\.json:[0-9]*:.*tsudev-cwico
 ^packaging/package\.json:[0-9]*:.*tsudev-cwico-v26\.11\.10\.2
 ^packaging/package\.json:[0-9]*:.*tsudev\.cwico
@@ -108,7 +94,6 @@
 ^tools/apply_winget_manifest\.py:[0-9]*:.*\.\.\./download/tsudev-cwico-v26\.8\.19
 ^tools/apply_winget_manifest\.py:[0-9]*:.*Tsu Cwico
 ^tools/apply_winget_manifest\.py:[0-9]*:.*github\.com/tsudev-org/tsudev-cwico
-^tools/apply_winget_manifest\.py:[0-9]*:.*tsudev
 ^tools/apply_winget_manifest\.py:[0-9]*:.*tsudev-cwico
 ^tools/apply_winget_manifest\.py:[0-9]*:.*tsudev-cwico_
 ^tools/apply_winget_manifest\.py:[0-9]*:.*tsudev\.cwico
@@ -124,21 +109,32 @@
 ^tools/version\.py:[0-9]*:.*tsudev-cwico-v26\.8\.19\.2
 ^tools/winget-manifest\.ps1:[0-9]*:.*tsudev-cwico-v26\.11\.10\.2
 ^tools/winget-manifest\.ps1:[0-9]*:.*tsudev\.cwico
-^ui/src/pagination\.ts:[0-9]*:.*TsuDEV
 ^website/public/\.well-known/security\.txt:[0-9]*:.*security@tsudev\.com
-^website/public/js/loc\.js:[0-9]*:.*TsuDEV
 ^website/scripts/check-a11y\.mjs:[0-9]*:.*tsudev-theme
 ^website/scripts/check-dist\.mjs:[0-9]*:.*security@tsudev
 ^website/scripts/check-dist\.mjs:[0-9]*:.*security@tsudev\.com
 ^website/scripts/check-theme\.mjs:[0-9]*:.*tsudev-theme
 ^website/src/layouts/Trang\.astro:[0-9]*:.*tsudev-cwico
 ^website/src/lib/noi-dung\.ts:[0-9]*:.*//pkg\.tsudev\.com
-^website/src/lib/noi-dung\.ts:[0-9]*:.*tsudev
 ^website/src/lib/noi-dung\.ts:[0-9]*:.*tsudev-cwico
 ^website/src/lib/noi-dung\.ts:[0-9]*:.*tsudev-cwico-v26\.11\.10\.2
 ^website/src/pages/dong-lenh\.astro:[0-9]*:.*%LOCALAPPDATA%\\\\tsudev-cwico
 ^website/src/pages/security\.astro:[0-9]*:.*\.\\\\tsudev-cwico_
 ^website/src/pages/security\.astro:[0-9]*:.*security@tsudev\.com
 ^website/src/pages/tai-ve\.astro:[0-9]*:.*//github\.com/microsoft/winget-pkgs/tree/master/manifests/t/tsudev
-^website/src/pages/tai-ve\.astro:[0-9]*:.*tsudev
 ^website/wrangler\.jsonc:[0-9]*:.*cwico\.tsudev\.com
+# test chuyển khoá cỡ trang: cố ý dùng khoá cũ tsudev.pagesize.*
+^ui/test/pagination\.test\.mjs:
+
+# Cổng phiên bản (INT1): bản kê, JWKS, 426/403 vẫn do tsudev.com phục vụ (tsumind.com chưa có bản kê, đo 14/12/2026 = 404);
+# đổi host ở Phase TM7-B10. URL cũ giữ song song tới TM11; vector test chặn URL giả mạo; đường cài "Tsu Cwico" của bản đã phát hành (B8).
+^crates/cwico-core/src/integrity/[a-z_]*\.rs:[0-9]*:.*\(tsudev\.com\|tsudev-org/tsucwico\|tsudev-cwico\|tsudev/tsucwico\|\\Tsu Cwico\\\|urls_are_fixed_https_on_tsudev\|/\.well-known/tsudev/\)
+^app/src-tauri/src/integrity\.rs:[0-9]*:.*\(tsudev\.com\|tsudev-cwico\)
+^app/src-tauri/src/account\.rs:[0-9]*:.*tsudev\.com
+# PLAN: đường dẫn tệp khoá trên máy (~/.config/tsudev/...) và trích tên cũ trong mục TM7
+^docs/PLAN\.md:[0-9]*:.*\(~/\.config/tsudev/\|TsuDEV → TsuMIND\|tsudev\.pagesize\|com\.tsudev\.cwico\|tsudev\.cwico\|tsudev-org/tsudev-cwico\)
+# MSIX: Publisher giữ chỗ, thay bằng giá trị Partner Center (P2-MSIX)
+^packaging/msix/AppxManifest\.xml:[0-9]*:.*CN=tsudev
+^packaging/msix/README\.md:[0-9]*:.*CN=tsudev
+# thư mục manifest winget ID cũ tsudev.cwico (cầu nối ở Phase TM7-B10)
+^tools/apply_winget_manifest\.py:[0-9]*:.*"t" / "tsudev" / "cwico"

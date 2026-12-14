@@ -12,14 +12,15 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { LEGACY_PAGE_SIZE_PREFIX, PAGE_SIZE_PREFIX } from "./gate.ts";
 
 export const PAGE_SIZES = [10, 20, 50, 100, 200] as const;
 export type PageSize = (typeof PAGE_SIZES)[number];
 export const DEFAULT_PAGE_SIZE: PageSize = 10;
 
-const storageKey = (table: string) => `tsumind.pagesize.${table}`;
+const storageKey = (table: string) => `${PAGE_SIZE_PREFIX}${table}`;
 /** Khóa cũ (trước đợt đổi tên thương hiệu): chỉ ĐỌC khi khóa mới trống. */
-const legacyStorageKey = (table: string) => `tsudev.pagesize.${table}`; // TMNC-EXCEPTION: đọc cài đặt cũ, không ghi
+const legacyStorageKey = (table: string) => `${LEGACY_PAGE_SIZE_PREFIX}${table}`;
 
 export function isPageSize(value: unknown): value is PageSize {
   return PAGE_SIZES.includes(value as PageSize);

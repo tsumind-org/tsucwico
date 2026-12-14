@@ -1,7 +1,7 @@
 /**
  * "Phiên bản không chính thức" (APP_INTEGRITY 2.3, ADR-0003 mục 7).
  *
- * Shown when tsudev.com answered `403 {"error":"untrusted_client"}`. Same
+ * Shown when tsudev.com answered `403 {"error":"untrusted_client"}`. Same // TMNC-EXCEPTION: bản kê phiên bản do máy chủ trung tâm phục vụ, đổi host ở B10
  * frame as the update gate: verbatim wording, exactly two buttons -
  * "Tải bản chính thức" (a fixed URL held by Rust) and "Xuất dữ liệu".
  * The app never claims to be "verified": a desktop build has no attestation.

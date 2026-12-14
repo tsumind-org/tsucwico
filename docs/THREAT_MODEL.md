@@ -1,6 +1,6 @@
 # Mô hình mối đe doạ - TsuCwico
 
-> Phạm vi: đăng nhập TsuDEV tùy chọn + quyền lợi TsuDEV Pro (ADR-0002 phase P2, PRODUCT_POLICY 7.4-7.6) và cổng phiên bản
+> Phạm vi: đăng nhập TsuMIND tùy chọn + quyền lợi TsuMIND Pro (ADR-0002 phase P2, PRODUCT_POLICY 7.4-7.6) và cổng phiên bản
 > (bản kê ký, dấu `426`, CLI - ADR-0003, APP_INTEGRITY 2).
 > Phần gỡ phần mềm / dọn dẹp có lớp bảo vệ riêng ở `docs/SAFETY.md`. Cập nhật lần cuối: 14/12/2026 (INT1-4: T11-T14, mục 3 đo cả bản kê).
 
@@ -13,7 +13,7 @@
 | JWS quyền lợi + JWKS đã dùng để kiểm + mã cài đặt + mốc thông báo | `%LOCALAPPDATA%\com.tsudev.cwico\account.json` | không bí mật; JWS được kiểm lại chữ ký mỗi lần đọc |
 | Dữ liệu máy (danh sách phần mềm, kết quả quét, nhật ký) | chỉ trên máy | không bao giờ gửi đi (ADR-0002 mục 1) |
 | Khoá công khai bản kê (`kid` → 32 byte Ed25519) | hằng trong mã `cwico_core::integrity::keys` | công khai; không tệp/biến môi trường/tham số nào đổi được |
-| Bản kê đệm + `.sig`, dấu `426` | `%LOCALAPPDATA%\tsudev-cwico\versions\` (`versions.cache`, `server-lock.json`) | không bí mật; người dùng sửa được ⇒ kiểm lại chữ ký mỗi lần đọc |
+| Bản kê đệm + `.sig`, dấu `426` | `%LOCALAPPDATA%\tsudev-cwico\versions\` (`versions.cache`, `server-lock.json`) | không bí mật; người dùng sửa được ⇒ kiểm lại chữ ký mỗi lần đọc | <!-- TMNC-EXCEPTION: thư mục dữ liệu giữ nguyên (DL1) -->
 
 Ranh giới: web view (UI) ⇄ lõi Rust qua IPC Tauri. Web view KHÔNG nhận token nào; lệnh `account_*` chỉ trả
 `AccountView` (đăng nhập?, Pro?, `pro_until`, huy hiệu, số thiết bị). CSP của web view vẫn `connect-src 'self' ipc:` -
@@ -26,7 +26,7 @@ mọi lưu lượng tới tsudev.com đi từ Rust.
 | T1 | **Giả mạo quyền lợi** - sửa `account.json` để tự bật Pro, hoặc JWS `alg: none` / HS256 ký bằng khoá công khai | JWS kiểm ES256 bằng JWKS tsudev.com, chọn khoá theo `kid`, chỉ nhận `alg` = ES256, `typ` = `tsu-ent+jwt`, khoá EC P-256; kiểm `iss`, `aud` = `tsucwico`, `exp`, `exp - iat` ≤ 7 ngày. Kiểm lại MỖI lần đọc cache. Sửa JWKS trong cache cũng vô ích với máy chủ đồng bộ (P3): máy chủ tự kiểm bằng JWKS của nó | `pro::jws::tests` (thân bị sửa, khoá khác, `kid` lạ, `alg` none/HS256, `typ` sai, P-384) |
 | T2 | **Token bị đánh cắp** - mã độc cùng người dùng đọc Credential Manager | Ngoài phạm vi bảo vệ của app (cùng quyền người dùng = thua sẵn); hạn chế thiệt hại: refresh token xoay vòng (dùng lại token cũ ⇒ tsudev.com thu hồi cả grant), access token 15 phút chỉ trong bộ nhớ, scope tối thiểu `openid tsudev.entitlements` - chỉ đọc được trạng thái Pro, không đọc dữ liệu máy. Đăng xuất gọi `revocation` rồi xoá cục bộ. DPoP (gắn khoá thiết bị) bật khi tsusync hỗ trợ (tsusync ADR-0002 mục 3.2) | đọc mã `account.rs` |
 | T3 | **Cổng loopback bị chiếm** - tiến trình khác nghe trước / bắt `code` | Bind `127.0.0.1:0` (cổng ngẫu nhiên do hệ điều hành cấp, không ra mạng); `state` 128 bit chống CSRF; PKCE S256 - `code` bắt được vô dụng nếu không có `code_verifier` (chỉ trong bộ nhớ); `nonce` kiểm trong `id_token`; `iss` ở callback phải bằng issuer (RFC 9207 - discovery báo hỗ trợ nên thiếu cũng từ chối), chặn mã từ máy chủ ủy quyền khác; nhận đúng MỘT request `/callback` rồi đóng cổng; đường khác ⇒ 404; hết 5 phút ⇒ huỷ | `pro::signin::tests` (RFC 7636 phụ lục B, `state` sai/thiếu, `iss` sai/thiếu, đường lạ, POST) |
-| T4 | **Chuyển hướng giả mạo / client khác** | `redirect_uri` loopback đăng ký trên máy chủ (tsudev#339: `localhost` / đường khác ⇒ 400); `id_token` kiểm `iss`, `aud` = `tsucwico` (mảng chỉ một phần tử), `nonce`, `exp` | `pro::jws::tests::id_token_*` |
+| T4 | **Chuyển hướng giả mạo / client khác** | `redirect_uri` loopback đăng ký trên máy chủ (tsumind#339: `localhost` / đường khác ⇒ 400); `id_token` kiểm `iss`, `aud` = `tsucwico` (mảng chỉ một phần tử), `nonce`, `exp` | `pro::jws::tests::id_token_*` |
 | T5 | **Máy chủ / mạng giả** (MITM) | HTTPS bắt buộc (`https_only`), rustls + kho chứng chỉ hệ thống, không theo chuyển hướng (307 không mang `code`/token đi nơi khác). Điểm cuối OIDC đọc từ discovery `https://tsudev.com/oidc/.well-known/openid-configuration` (AUTH_AND_ACCOUNT 2.1), chỉ sau cú bấm Đăng nhập hoặc khi đã đăng nhập; tài liệu bị từ chối cả khối nếu `issuer` khác hoặc bất kỳ điểm cuối nào không phải `https://tsudev.com/...` (không cổng lạ, không userinfo) hoặc thiếu PKCE S256. Trang tài khoản/xoá/khiếu nại là enum cố định trong lõi - web view không truyền URL nào | `pro::discovery::tests`, đọc mã |
 | T6 | **Lộ dữ liệu khi chưa đăng nhập** | Không có refresh token ⇒ `account_refresh` trả ngay, 0 request; mã cài đặt chỉ sinh khi gọi quyền lợi lần đầu sau đăng nhập | đo proxy (mục 3) |
 | T7 | **Liệt kê thiết bị** | `X-Tsu-Installation` là 128 bit ngẫu nhiên (AUTH_AND_ACCOUNT 14.3), không suy từ phần cứng; app chỉ nhận về `devices_30d` (một con số) | `pro::tests::installation_id_*` |

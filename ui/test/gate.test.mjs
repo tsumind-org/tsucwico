@@ -13,6 +13,7 @@ import {
   newerVersion,
   shouldApplyRecheck,
   unofficialText,
+  storedPageSizes,
 } from "../src/gate.ts";
 
 const base = { checked: true, currentRelease: "26.11.1901", currentVersion: "26.11.1901", channel: "github" };
@@ -41,13 +42,13 @@ test("modal khoá nguyên văn 2.2 (en)", () => {
 test("modal không chính thức nguyên văn 2.3 (vi/en)", () => {
   assert.deepEqual(unofficialText("vi"), {
     title: "Phiên bản không chính thức",
-    body: "Ứng dụng này đã bị sửa đổi hoặc không được tải từ nguồn chính thức nên không thể kết nối với hệ thống TsuDEV. Hãy tải bản chính thức tại tsudev.com.",
+    body: "Ứng dụng này đã bị sửa đổi hoặc không được tải từ nguồn chính thức nên không thể kết nối với hệ thống TsuMIND. Hãy tải bản chính thức tại tsumind.com.",
     primary: "Tải bản chính thức",
     secondary: "Xuất dữ liệu",
   });
   assert.deepEqual(unofficialText("en"), {
     title: "Unofficial version",
-    body: "This app has been modified or was not downloaded from an official source, so it cannot connect to TsuDEV. Please download the official version from tsudev.com.",
+    body: "This app has been modified or was not downloaded from an official source, so it cannot connect to TsuMIND. Please download the official version from tsumind.com.",
     primary: "Download official version",
     secondary: "Export data",
   });
@@ -99,4 +100,28 @@ test("lịch kiểm: mỗi 6 giờ, quay lại sau ≥ 30 phút", () => {
 
 test("mã lỗi 426/403 từ máy chủ kích hoạt kiểm lại", () => {
   assert.deepEqual([...GATE_ERROR_CODES].sort(), ["untrusted_client", "update_required"]);
+});
+
+// B4 (TM7): "Xuất dữ liệu" mang cỡ trang dưới khoá mới tsumind.pagesize.*, vẫn lấy khoá cũ khi khoá mới trống.
+function kho(du_lieu) {
+  const khoa = Object.keys(du_lieu);
+  return { length: khoa.length, key: (i) => khoa[i] ?? null, getItem: (k) => (k in du_lieu ? du_lieu[k] : null) };
+}
+
+test("storedPageSizes: khoá mới thắng, khoá cũ bù chỗ trống, bỏ giá trị sai và khoá lạ", () => {
+  const ket_qua = storedPageSizes(
+    kho({
+      "tsumind.pagesize.apps": "50",
+      "tsudev.pagesize.apps": "20", // TMNC-EXCEPTION: khoá cũ trong test chuyển khoá
+      "tsudev.pagesize.plan": "100", // TMNC-EXCEPTION: khoá cũ trong test chuyển khoá
+      "tsumind.pagesize.log": "abc",
+      "tsudev.pagesize.log": "0", // TMNC-EXCEPTION: khoá cũ trong test chuyển khoá
+      "tsumind.theme": "dark",
+    }),
+  );
+  assert.deepEqual(ket_qua, { apps: 50, plan: 100 });
+});
+
+test("storedPageSizes: kho trống ⇒ rỗng", () => {
+  assert.deepEqual(storedPageSizes(kho({})), {});
 });

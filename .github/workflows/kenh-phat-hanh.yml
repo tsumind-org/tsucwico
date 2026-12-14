@@ -41,7 +41,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # Release mới nhất đang là thẻ kiểu cũ (tsudev-cwico-v26.11.10.2, ADR-0001) tới khi chủ dự án Publish
+      # Release mới nhất đang là thẻ kiểu cũ (tsudev-cwico-v26.11.10.2, ADR-0001) tới khi chủ dự án Publish (TMNC-EXCEPTION: trích tên thẻ cũ)
       # v26.11.1901: lượt theo lịch khi đó không có gì để nâng - bỏ qua êm thay vì đỏ mỗi 6 giờ.
       - name: Chọn phiên bản
         id: ver

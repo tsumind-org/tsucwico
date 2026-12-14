@@ -80,7 +80,7 @@ axe 0 lỗi. Bỏ `releaseNotes.ts` + ghi chú phát hành trong cổng (nội d
   chỉ cảnh báo, `info --json` có `versionGate`; 6 test lõi + 4 test tích hợp `crates/cwico-cli/tests/version_gate.rs`
 - [x] SECURITY.md cam kết 1, `docs/THREAT_MODEL.md` (mục 3 + mối đe doạ mới: giả bản kê, phát lại, khoá oan), ADR-0002
   mục 1, trang riêng tư website, README/CHANGELOG - ✅ 14/12: T11-T14; trang `/bao-mat/` lấy nguyên văn SECURITY.md,
-  `/dong-lenh/` ghi mã thoát 3; chính sách riêng tư chung ở `tsudev.com/privacy` (không thuộc repo này)
+  `/dong-lenh/` ghi mã thoát 3; chính sách riêng tư chung ở `tsumind.com/privacy` (không thuộc repo này)
 
 Nghiệm thu: test CLI đạt, `check-standards.sh` + `check-central-login.sh --strict` đạt; PR gộp.
 
@@ -134,12 +134,19 @@ bản cũ hiện modal khoá; Xuất dữ liệu mở được trên máy khác.
 
 ## Phase TM7-A - Chữ hiển thị + định danh code (B0-B7, B9)
 
-- [ ] B0 sync quy ước bản mới nhất; B1 kiểm kê (`NAMING_LEGACY=full .standards/scripts/check-naming.sh`); B2 `allowlist-legacy.txt`
-- [ ] B3 chữ hiển thị (UI vi/en, README, website, tài liệu) `TsuDEV` → `TsuMIND`, `Tsu Cwico` → `TsuCwico`
-- [ ] B4 định danh code; khoá localStorage `tsudev.pagesize.*` đọc cũ/ghi mới + test
-- [ ] B5 logo/favicon TsuMIND (`BRAND_ASSETS.md` mục 16), giữ màu nhấn cwico; B6 đường dẫn máy cũ
-- [ ] B7 cổng `check-naming.sh` strict trong CI
-- [ ] B9 website: canonical/`og:url`/sitemap về `cwico.tsumind.com` qua MỘT chỗ cấu hình (host đã trả 200 - TMD1)
+- [x] B0 sync quy ước bản mới nhất; B1 kiểm kê (`NAMING_LEGACY=full .standards/scripts/check-naming.sh`); B2 `allowlist-legacy.txt`
+- [x] B3 chữ hiển thị (UI vi/en, README, website, tài liệu) `TsuDEV` → `TsuMIND`, `Tsu Cwico` → `TsuCwico` (TMNC-EXCEPTION: trích tên cũ)
+- [x] B4 định danh code; khoá localStorage `tsudev.pagesize.*` đọc cũ/ghi mới + test
+- [x] B5 logo/favicon TsuMIND (`BRAND_ASSETS.md` mục 16), giữ màu nhấn cwico; B6 đường dẫn máy cũ
+- [x] B7 cổng `check-naming.sh` strict trong CI
+- [x] B9 website: canonical/`og:url`/sitemap về `cwico.tsumind.com` qua MỘT chỗ cấu hình (host đã trả 200 - TMD1)
+
+Tiến độ 14/12/2026 (nhánh `chore/tm7a-doi-ten`): bộ quy ước v13.92.0 (bỏ bản sao `scripts/nang-ban-ke.py`); cổng
+`NAMING_STRICT=1` thoát 0 (allowlist 116 mẫu theo nội dung + 37 `TMNC-EXCEPTION`); dòng `tsu ?dev` ngoài logs/CHANGELOG
+627 → 364 (còn lại: tên thẻ/tệp phát hành cũ, ID winget, thư mục dữ liệu DL1, host bản kê `tsudev.com` - B8/B10). (TMNC-EXCEPTION: trích tên cũ)
+`DOWNLOAD_URL` → `cwico.tsumind.com/tai-ve/`; chuỗi cổng phiên bản theo APP_INTEGRITY mới (TsuMIND/tsumind.com);
+xuất dữ liệu gộp cỡ trang khoá mới + cũ (`storedPageSizes`, test). Giữ tới B8: `productName` "Tsu Cwico", `com.tsudev.cwico`.
+Còn: CI xanh + gộp PR, ảnh chụp UI/OG trên Windows (👤 nếu cần), điền mục 7 phiếu TM7.
 
 Nghiệm thu: mục 6 phiếu TM7 (trừ B8/B10); PR riêng `chore(brand)`.
 

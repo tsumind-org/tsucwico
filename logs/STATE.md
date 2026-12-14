@@ -2,8 +2,8 @@
 
 > **Phiên kế tiếp:** (0) **INT1 xong mã** (INT1-5 ✅ 14/12: `--remap-path-prefix` có kiểm, `kenh-phat-hanh.yml` +
 > `app-integrity.json`; nhánh `feat/int1-5-phat-hanh`). **HD-0198 ✅** 14/12 (nhánh
-> `fix/hd-0198-go-khoa-ban-ke-cu`: chỉ ghim `tsu-versions-2026b`, bản kê ký khoá cũ ⇒ `UnknownKey`). Việc kế: Phase **TM7-A**; sau lần Publish đầu kiểm lượt `Kênh phát hành` nâng `github` trên bản kê.
-> Nợ: `scripts/nang-ban-ke.py` là bản sao bộ quy ước v13.89.0 - xoá khi đồng bộ `.standards` (đang v10.7.0).
+> `fix/hd-0198-go-khoa-ban-ke-cu`: chỉ ghim `tsu-versions-2026b`, bản kê ký khoá cũ ⇒ `UnknownKey`). **TM7-A mã ✅ 14/12** (nhánh `chore/tm7a-doi-ten`, worktree `.claude/worktrees/agent-ad2fb0c4bc2df56b4`: WIP 01/12 rebase + rà, quy ước v13.92.0, `check-naming` strict 0, test Rust/UI/website xanh) - còn PR + CI + gộp, điền mục 7 phiếu TM7. Sau lần Publish đầu kiểm lượt `Kênh phát hành` nâng `github` trên bản kê.
+> Nợ `scripts/nang-ban-ke.py` ✅ 14/12: đã xoá, workflow gọi `.standards/scripts/nang-ban-ke.py` (quy ước v13.92.0).
 > Nên làm (rà độc lập #155): ruleset chặn tạo thẻ `v*` trừ admin - Environment `versions` cho `tag v*` nên ai có quyền ghi
 > tạo thẻ là dùng được `TSU_VERSIONS_TOKEN`. INT1-3 ✅ 01/12 (`UpdateGate`/`UnofficialNotice` nguyên văn, đúng 2 nút, kiểm 6 giờ/30 phút, `check-app-gate.mjs` 8/8 axe 0).
 > ⚠ KHÔNG phát hành trước INT1-5. Phiếu 01/12: ACC1R/DL1/TMD1 ✅; MỞ: TM7 (Phase TM7-A), MH1+XK2 (👤 cài `age`).

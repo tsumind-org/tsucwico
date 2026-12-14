@@ -137,7 +137,7 @@ export async function openProductSite(): Promise<void> {
   return call<void>("open_product_site");
 }
 
-export const DOWNLOAD_URL = "https://cwico.tsudev.com/tai-ve/";
+export const DOWNLOAD_URL = "https://cwico.tsumind.com/tai-ve/";
 
 /** "Tải bản chính thức" (APP_INTEGRITY 2.3). Fixed URL, held by Rust. */
 export async function openDownloadPage(): Promise<void> {

@@ -30,7 +30,7 @@ npm run dev          # xem thử ở http://localhost:4321
 npm run build        # dựng vào dist/ và kiểm tra
 npm run check:a11y   # axe-core WCAG 2.2 AA mọi trang, sáng + tối (lần đầu: npx playwright install chromium)
 npm run check:app-gate  # cổng phiên bản của app (ui/dist, ?preview=lock|unofficial): nguyên văn, 2 nút, bẫy focus, axe
-npm run deploy       # build rồi wrangler deploy (cần `npx wrangler login` với tài khoản TsuDEV)
+npm run deploy       # build rồi wrangler deploy (cần `npx wrangler login` với tài khoản TsuMIND)
 ```
 
 Sau mỗi lần phát hành bản mới hoặc sửa `data/*.json`, chạy lại `npm run deploy` để trang cập nhật.
