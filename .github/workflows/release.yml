@@ -34,6 +34,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable (toolchain theo rust-toolchain.toml)
+      # ADR-0003 mục 12 (APP_INTEGRITY 5.2): panic locations and file!() otherwise embed the runner's
+      # absolute paths (D:\a\tsucwico\tsucwico\..., C:\Users\runneradmin\.cargo\registry\...).
+      # Set before rust-cache so the cache key reflects the flags; checked after each build below.
+      - name: Remap build-machine paths out of the binaries
+        shell: bash
+        run: |
+          ws=$(cygpath -w "$GITHUB_WORKSPACE")
+          ch=$(cygpath -w "${CARGO_HOME:-$USERPROFILE/.cargo}")
+          echo "RUSTFLAGS=--remap-path-prefix=$ws=/cwico --remap-path-prefix=$ch=/cargo" >> "$GITHUB_ENV"
+          echo "BUILD_PATH_WS=$ws" >> "$GITHUB_ENV"
+          echo "BUILD_PATH_HOME=$(cygpath -w "$USERPROFILE")" >> "$GITHUB_ENV"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -139,8 +150,17 @@ jobs:
           projectPath: app/src-tauri
           args: --verbose
 
+      # Before the CLI build: target/release/cwico.exe is still the desktop app here.
+      - name: Check the app binary carries no build-machine path
+        shell: bash
+        run: python3 tools/check_build_paths.py target/release/cwico.exe --path "$BUILD_PATH_WS" --path "$BUILD_PATH_HOME"
+
       - name: Build the CLI
         run: cargo build -p cwico-cli --release
+
+      - name: Check the CLI binary carries no build-machine path
+        shell: bash
+        run: python3 tools/check_build_paths.py target/release/cwico.exe --path "$BUILD_PATH_WS" --path "$BUILD_PATH_HOME"
 
       # The CLI and the desktop app are both called cwico.exe inside
       # target/release, so the CLI is copied out under a release-style name

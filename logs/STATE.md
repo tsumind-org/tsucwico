@@ -1,8 +1,11 @@
 # STATE.md - Trạng thái project
 
-> **Phiên kế tiếp:** (0) **INT1 Phase INT1-5** (phát hành: `--remap-path-prefix`, `kenh-phat-hanh.yml`) - `docs/PLAN.md`
-> + ADR-0003; INT1-4 ✅ 14/12 (CLI mã thoát 3, THREAT_MODEL T11-T14; PR nhánh `feat/int1-4-cli`). Phiếu MỞ **HD-0198**
-> (gỡ khoá `tsu-versions-2026` khỏi `keys.rs` - làm PR riêng trước phát hành kế). INT1-3 ✅ 01/12 (`UpdateGate`/`UnofficialNotice` nguyên văn, đúng 2 nút, kiểm 6 giờ/30 phút, `check-app-gate.mjs` 8/8 axe 0).
+> **Phiên kế tiếp:** (0) **INT1 xong mã** (INT1-5 ✅ 14/12: `--remap-path-prefix` có kiểm, `kenh-phat-hanh.yml` +
+> `app-integrity.json`; nhánh `feat/int1-5-phat-hanh`). Việc kế: phiếu MỞ **HD-0198** (gỡ khoá `tsu-versions-2026` khỏi
+> `keys.rs` - PR riêng trước phát hành kế); sau lần Publish đầu kiểm lượt `Kênh phát hành` nâng `github` trên bản kê.
+> Nợ: `scripts/nang-ban-ke.py` là bản sao bộ quy ước v13.89.0 - xoá khi đồng bộ `.standards` (đang v10.7.0).
+> Nên làm (rà độc lập #155): ruleset chặn tạo thẻ `v*` trừ admin - Environment `versions` cho `tag v*` nên ai có quyền ghi
+> tạo thẻ là dùng được `TSU_VERSIONS_TOKEN`. INT1-3 ✅ 01/12 (`UpdateGate`/`UnofficialNotice` nguyên văn, đúng 2 nút, kiểm 6 giờ/30 phút, `check-app-gate.mjs` 8/8 axe 0).
 > ⚠ KHÔNG phát hành trước INT1-5. Phiếu 01/12: ACC1R/DL1/TMD1 ✅; MỞ: TM7 (Phase TM7-A), MH1+XK2 (👤 cài `age`).
 > (1) **REL-TSU-1** vẫn chờ 👤 (Sandbox chưa có `ketqua/`, VT 26.11.1901 NSIS 3/51). (2) Phiếu MỞ:
 > **INT1** (Opus), **UI2** (còn Lighthouse/INP, phần B), **QR1**, SEC2-d (E8 SignPath - 👤). (3) 👤: co VHDX (phiếu DD1
@@ -26,7 +29,8 @@
   Xuất dữ liệu ở Giới thiệu, `?preview=lock|unofficial`, CI `check:app-gate` (8 lượt, axe 0).
   **INT1-4 ✅** 14/12: CLI đọc bản đệm + dấu `426`, `remove --apply` ⇒ mã thoát 3, `info --json` `versionGate`; SECURITY.md
   cam kết 1, THREAT_MODEL T11-T14 + mục 3, ADR-0002 mục 1, README/CHANGELOG, `/dong-lenh/`.
-  **Bước tiếp: Phase INT1-5** (phát hành) - xem `docs/PLAN.md`; trước đó HD-0198.
+  **INT1-5 ✅** 14/12: `release.yml` `--remap-path-prefix` + `tools/check_build_paths.py` (run 49249211712 đạt), `kenh-phat-hanh.yml`
+  (Publish/6 giờ/tay, github + scoop, lỗi ⇒ Issue), RELEASING mục 6. Còn: HD-0198; đóng phiếu INT1 sau lần Publish đầu nâng được bản kê.
 - [ ] **SEC2** Trang `/security` + `security.txt`: **mã ✅** 26/11 (#119 gộp `1c4c558`, `docs/security/trust.json`); còn deploy +
   E8 SignPath (nộp đơn - 👤) - phiếu `20261125-SEC2`. **Deploy ✅** 27/11 Worker `b64df5cd`: `/security/` có
   nội dung thật, security.txt mailto + Policy.

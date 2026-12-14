@@ -115,6 +115,7 @@ Before publishing, confirm on the draft:
 - [ ] The MSI and NSIS installers are attached and their sizes look sane
 - [ ] Title is `Tsu Cwico <version>`; files are `tsucwico_<semver>_windows-x64-setup.exe`, `..._windows-x64.msi`, `..._windows-x64-cli.exe` (`cli.exe info` runs), `..._sbom.spdx.json`
 - [ ] `SHA256SUMS.txt`, `SHA256SUMS.txt.sigstore.json` and `SHA256SUMS.txt.sig` are attached; the sums list every `.exe`, `.msi`, `.sig`, `latest.json` and the SBOM; the `cosign verify-blob` command in the notes passes
+- [ ] The build job is green, including both "carries no build-machine path" checks (ADR-0003 section 12). They run after tauri-action has already uploaded the installers, so if one fails **delete the draft** (and its tag) instead of publishing it, fix, and tag again
 - [ ] The `virustotal` job is green (or skipped without `VT_API_KEY`); a flagged file means a false-positive report first (DISTRIBUTION_TRUST.md 3)
 - [ ] **First release named Tsu Cwico only** (ADR-0001): on a Windows VM with a snapshot, install 26.11.1002 by MSI, launch, accept the update - one "Tsu Cwico" entry in Add/Remove Programs, none called tsudev-cwico; repeat with the 26.11.1002 NSIS setup
 - [ ] The release notes read the way you want them to, in a blocking dialog
@@ -137,6 +138,16 @@ Before publishing, confirm on the draft:
 
 Publishing is the moment every installed copy starts blocking on this version.
 There is no staged rollout - press it when you are confident.
+
+Publishing also starts `.github/workflows/kenh-phat-hanh.yml` (ADR-0003 section 13),
+which raises `products.tsucwico.channels.github.latest` on the signed version
+manifest (`tsumind.com/.well-known/tsudev/versions.json`) to this version. From
+then on even copies whose `latest.json` check fails show the lock screen. The
+`scoop` channel is raised only once `bucket/tsucwico.json` in
+`tsumind-org/scoop-bucket` carries this version and its CLI file; the workflow
+re-checks every 6 hours. A failure opens (or comments on) an Issue titled
+"Chưa nâng latest bản kê cho v<version>" and never touches the release. To
+re-run by hand: `gh workflow run kenh-phat-hanh.yml -f version=<YY.M.DDNN>`.
 
 ### 7. Update winget
 
@@ -178,6 +189,9 @@ app. In order of preference:
    Reverting it to a draft removes it from `releases/latest`, so copies that
    have not yet checked stop being told to update. Copies that already
    installed it are not helped.
+   The version manifest is **not** rolled back: the server never lowers
+   `latest`, so copies still below it stay locked until a newer release is
+   published - another reason fix-forward comes first.
 3. **Never delete a published release's assets** while leaving the release
    itself up. Installed copies then get a `latest.json` pointing at a file
    that no longer exists, and the mandatory gate becomes a wall with a broken
