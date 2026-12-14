@@ -255,8 +255,10 @@ pub fn stage(
     }
 }
 
-/// Remove everything [`stage`] may have left in `dir`. Used on start-up of an
-/// elevated instance and after a failed launch; a missing `dir` is fine.
+/// Remove everything [`stage`] may have left in `dir`: after a cancel or a
+/// failed launch, and before the staging folder is recreated. A missing `dir`
+/// is fine. (A package that did install stays until the next update or the
+/// uninstall - the folder is administrators-only.)
 pub fn clear(dir: &Path) -> Result<(), UpdateError> {
     match fs::symlink_metadata(dir) {
         Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),

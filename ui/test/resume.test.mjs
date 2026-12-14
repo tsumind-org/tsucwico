@@ -31,6 +31,7 @@ test("lỗi cập nhật ⇒ đúng một câu, mã lạ dùng câu chung", () =
     "update_disk",
     "update_location",
     "update_uac_declined",
+    "update_elevation",
     "update_busy",
     "update_failed",
   ];

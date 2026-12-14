@@ -323,7 +323,21 @@ pub async fn install(app: &AppHandle, flow: &Flow, elevated: bool) -> Result<(),
     })?;
 
     if !elevated {
-        return match cwico_win::selfupdate::relaunch_elevated(&exe, UPDATE_FLAG) {
+        // Already the copy `runas` started, yet not elevated (UAC switched
+        // off for a standard user): relaunching again would loop forever.
+        if launched_for_update() {
+            return Err(UpdateFailure {
+                code: "update_elevation",
+                message: "started to update but without administrator rights".into(),
+            });
+        }
+        let target = exe.clone();
+        let relaunched = tauri::async_runtime::spawn_blocking(move || {
+            cwico_win::selfupdate::relaunch_elevated(&target, UPDATE_FLAG)
+        })
+        .await
+        .map_err(UpdateFailure::other)?;
+        return match relaunched {
             Ok(()) => {
                 tracing::info!("relaunched elevated to install the update");
                 app.exit(0);
@@ -399,6 +413,19 @@ async fn install_elevated(
         &update.version,
         cwico_core::VERSION,
     )?;
+
+    // Owned by Administrators with a protected DACL, not inherited from the
+    // install folder (THREAT_MODEL T15).
+    let secured = dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        cwico_win::selfupdate::create_staging_dir(&secured)
+    })
+    .await
+    .map_err(UpdateFailure::other)?
+    .map_err(|e| UpdateFailure {
+        code: "update_location",
+        message: e.to_string(),
+    })?;
 
     let cancel = flow.flag();
     let stage_dir = dir.clone();

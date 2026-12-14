@@ -8,8 +8,15 @@ use std::os::windows::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 
 use windows::core::{HRESULT, PCWSTR};
-use windows::Win32::Foundation::ERROR_CANCELLED;
-use windows::Win32::System::Com::CoTaskMemFree;
+use windows::Win32::Foundation::{LocalFree, ERROR_CANCELLED, HLOCAL};
+use windows::Win32::Security::Authorization::{
+    ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1,
+};
+use windows::Win32::Security::{PSECURITY_DESCRIPTOR, SECURITY_ATTRIBUTES};
+use windows::Win32::Storage::FileSystem::CreateDirectoryW;
+use windows::Win32::System::Com::{
+    CoInitializeEx, CoTaskMemFree, CoUninitialize, COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE,
+};
 use windows::Win32::UI::Shell::{
     FOLDERID_ProgramFiles, SHGetKnownFolderPath, ShellExecuteExW, KF_FLAG_DEFAULT,
     SEE_MASK_NOASYNC, SHELLEXECUTEINFOW,
@@ -50,6 +57,46 @@ pub fn package_dir(exe: &Path) -> io::Result<PathBuf> {
     Ok(install.join(cwico_core::selfupdate::PACKAGE_DIR))
 }
 
+/// Owner Administrators; DACL protected (nothing inherited from the install
+/// folder) granting full control to SYSTEM and Administrators only, inherited
+/// by `tmp\` and the staged file.
+const STAGING_SDDL: &str = "O:BAD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)";
+
+/// (Re)create `dir` with [`STAGING_SDDL`]. Called by the elevated instance
+/// before `cwico_core::selfupdate::stage`, so the staging folder does not rely
+/// on whatever ACL the install folder has (a custom folder inside Program
+/// Files may let users write). A folder that is already there - possibly made
+/// by someone else - is emptied and removed first; failing that, the update
+/// stops.
+pub fn create_staging_dir(dir: &Path) -> io::Result<()> {
+    if std::fs::symlink_metadata(dir).is_ok() {
+        cwico_core::selfupdate::clear(dir).map_err(|e| io::Error::other(e.to_string()))?;
+        std::fs::remove_dir(dir)?;
+    }
+    let sddl = wide(OsStr::new(STAGING_SDDL));
+    let path = wide(dir.as_os_str());
+    // SAFETY: the descriptor is allocated by the conversion call and freed with
+    // `LocalFree` on every path; the strings outlive both calls.
+    unsafe {
+        let mut sd = PSECURITY_DESCRIPTOR::default();
+        ConvertStringSecurityDescriptorToSecurityDescriptorW(
+            PCWSTR(sddl.as_ptr()),
+            SDDL_REVISION_1,
+            &mut sd,
+            None,
+        )
+        .map_err(|e| io::Error::other(format!("security descriptor: {e}")))?;
+        let attrs = SECURITY_ATTRIBUTES {
+            nLength: std::mem::size_of::<SECURITY_ATTRIBUTES>() as u32,
+            lpSecurityDescriptor: sd.0,
+            bInheritHandle: false.into(),
+        };
+        let made = CreateDirectoryW(PCWSTR(path.as_ptr()), Some(&attrs));
+        let _ = LocalFree(Some(HLOCAL(sd.0)));
+        made.map_err(|e| io::Error::other(format!("CreateDirectoryW: {e}")))
+    }
+}
+
 /// Why relaunching elevated did not happen.
 #[derive(Debug)]
 pub enum RelaunchError {
@@ -60,7 +107,21 @@ pub enum RelaunchError {
 
 /// Start `exe args` elevated (`runas`): one UAC prompt. Returns once the
 /// elevated process has started; the caller then exits.
+///
+/// Blocks while the prompt is up: call it from a blocking thread. COM is
+/// initialised on that thread as `ShellExecuteExW` requires.
 pub fn relaunch_elevated(exe: &Path, args: &str) -> Result<(), RelaunchError> {
+    // SAFETY: paired with `CoUninitialize` below whatever the outcome.
+    let com = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) };
+    let result = shell_runas(exe, args);
+    if com.is_ok() {
+        // SAFETY: only when this call initialised COM on this thread.
+        unsafe { CoUninitialize() };
+    }
+    result
+}
+
+fn shell_runas(exe: &Path, args: &str) -> Result<(), RelaunchError> {
     let verb = wide(OsStr::new("runas"));
     let file = wide(exe.as_os_str());
     let params = wide(OsStr::new(args));

@@ -166,6 +166,7 @@ const UPDATE_FAILURE: Record<Locale, Record<string, string>> = {
     update_location:
       "Ứng dụng không nằm trong Program Files nên không tự cập nhật được, hãy tải bản cài đặt thủ công.",
     update_uac_declined: "Cập nhật cần quyền quản trị và hộp thoại xác nhận đã bị từ chối.",
+    update_elevation: "Không nhận được quyền quản trị để cập nhật, hãy tải bản cài đặt thủ công.",
     update_busy: "Một lượt cập nhật khác đang chạy.",
     update_failed: "Cập nhật không thành công, bản đang dùng vẫn giữ nguyên.",
   },
@@ -177,6 +178,7 @@ const UPDATE_FAILURE: Record<Locale, Record<string, string>> = {
     update_location:
       "This copy is not in Program Files and cannot update itself, download the installer instead.",
     update_uac_declined: "Updating needs administrator rights and the confirmation prompt was declined.",
+    update_elevation: "Administrator rights were not granted for the update, download the installer instead.",
     update_busy: "Another update is already running.",
     update_failed: "The update did not complete and this version is unchanged.",
   },
