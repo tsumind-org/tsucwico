@@ -70,6 +70,19 @@ Var CwicoNeedShortcut
   ${EndIf}
 
   ; --- 2. MSI installs ---------------------------------------------------
+  ; The MSI of 26.11.1901 lives in the same folder as this install. A running
+  ; copy (an elevated relaunch that has not exited yet) would make msiexec
+  ; schedule its deletes for the next reboot - and then remove the files this
+  ; setup is about to copy. The template's own CheckIfAppIsRunning comes later
+  ; (and has labels, so it cannot be inserted twice): stop the app here first.
+  nsis_tauri_utils::FindProcess "${MAINBINARYNAME}.exe"
+  Pop $0
+  ${If} $0 = 0
+    nsis_tauri_utils::KillProcess "${MAINBINARYNAME}.exe"
+    Pop $0
+    Sleep 500
+  ${EndIf}
+
   ; Always ask for index 0: each uninstall shrinks the list. Four rounds cover
   ; any realistic leftover; a product that refuses to go stops the loop.
   StrCpy $3 0
@@ -80,11 +93,17 @@ Var CwicoNeedShortcut
     ${EndIf}
     DetailPrint "Removing the previous MSI install $4"
     ExecWait '"$SYSDIR\msiexec.exe" /x $4 /qn /norestart' $2
-    ; 0 = done, 3010 = done but a reboot is pending, 1605 = already gone.
-    ${If} $2 <> 0
-    ${AndIf} $2 <> 3010
+    ; 0 = done, 1605 = already gone, 3010 = done but files are pending a
+    ; reboot (kept as a warning: the app was stopped above).
+    ${If} $2 = 3010
+      DetailPrint "msiexec: $4 removed, a reboot is pending (3010)"
+    ${ElseIf} $2 <> 0
     ${AndIf} $2 <> 1605
+      ; Not aborted: a silent update has nobody to answer, and the user keeps a
+      ; working app. The non-zero exit code is what tools/sandbox and the
+      ; updater log see; the old entry stays in Add/Remove Programs.
       DetailPrint "msiexec returned $2; leaving $4 in place"
+      SetErrorLevel 2
       ${Break}
     ${EndIf}
     StrCpy $CwicoNeedShortcut 1
@@ -108,7 +127,9 @@ Var CwicoNeedShortcut
     StrCpy $CwicoNeedShortcut 1
   ${EndIf}
 
+  ; /NS (no shortcuts) is honoured like the template does.
   ${If} $CwicoNeedShortcut = 1
+  ${AndIf} $NoShortcutMode <> 1
   ${AndIfNot} ${FileExists} "$SMPROGRAMS\TsuMIND\${PRODUCTNAME}.lnk"
     CreateDirectory "$SMPROGRAMS\TsuMIND"
     CreateShortcut "$SMPROGRAMS\TsuMIND\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"

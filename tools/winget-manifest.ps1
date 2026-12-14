@@ -57,13 +57,13 @@ $sha = (Get-FileHash $setup.FullName -Algorithm SHA256).Hash
 # Tauri's NSIS template registers the product under
 # HKLM\...\Uninstall\<productName>; winget matches that key name as the
 # ProductCode of a `nullsoft` installer.
-$conf0 = Get-Content "app/src-tauri/tauri.conf.json" -Raw | ConvertFrom-Json
+$conf0 = Get-Content (Join-Path $PSScriptRoot "../app/src-tauri/tauri.conf.json") -Raw | ConvertFrom-Json
 $productCode = $conf0.productName
 
 # The version always comes from the manifests. An earlier revision derived it
 # from `github.ref_name`, which produced `.../download/v26.8.1901/...` - the
 # version where the tag belongs, and a URL that 404s.
-$conf = Get-Content "app/src-tauri/tauri.conf.json" -Raw | ConvertFrom-Json
+$conf = Get-Content (Join-Path $PSScriptRoot "../app/src-tauri/tauri.conf.json") -Raw | ConvertFrom-Json
 $Version = $conf.version
 
 # The tag goes into the URL verbatim, because that is what the asset path
