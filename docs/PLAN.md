@@ -209,7 +209,7 @@ phiếu **XD-0066** ở bộ quy ước đề nghị mở mục 1A cho Tauri + n
     lần, handle chặn ghi, bộ cài mở lại app) kiểm bằng CI Windows build + Sandbox (mục dưới)
 - [x] `release.yml` chạy `.standards/scripts/check-install-update.sh` TRƯỚC bước tạo Release (8.1) - bước "Install and update gate"
 - [x] `nang-ban-ke.py --channel tu-dong --version tu-release --dry-run` (HD-0085) chạy 14/12: cấu hình hợp lệ (`version_raise.repo` ghim),
-  chốt chặn đúng - dừng mã 1 vì Release mới nhất `tsudev-cwico-v26.11.10.2` khuôn cũ / `v26.11.1901` còn nháp / Scoop còn 26.11.1002; dry-run
+  chốt chặn đúng - dừng mã 1 vì Release mới nhất còn khuôn thẻ cũ (26.11.10.2) / `v26.11.1901` còn nháp / Scoop còn 26.11.1002; dry-run
   "đạt" (mã 0) chỉ sau Publish đầu khuôn v3 (REL-TSU-1). Ruleset thẻ `v*` CHƯA có ⇒ phiếu `XD-0065-BS1` ở bộ quy ước
 - [ ] Thử nâng cấp trong Windows Sandbox (`tools/sandbox/`, đường `msi` + `nsis`) - 👤 nếu Sandbox chưa chạy được (phiếu SB1). Kèm kiểm
   luồng 2.7 (#167): một UAC, không cửa sổ bộ cài, `updates\` có DACL chỉ admin, app mở lại đúng tab; hộp UAC có hiện trước cửa sổ không
