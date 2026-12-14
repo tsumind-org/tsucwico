@@ -280,10 +280,31 @@ export async function checkForUpdate(): Promise<UpdateStatus> {
   }
 }
 
-/** Download and install the update, then restart. Only returns on failure. */
+/**
+ * "Cập nhật ngay" with a signed package (APP_INTEGRITY 2.7). Not elevated:
+ * one UAC prompt, then this window closes and the elevated copy carries on.
+ * Elevated: download, check, install, restart. Only returns on failure,
+ * with a `CwicoError` whose code picks the sentence (`updateFailureText`).
+ */
 export async function installUpdate(): Promise<void> {
   if (!isDesktop()) return fixtures.installUpdate();
   return call<void>("install_update");
+}
+
+/** "Huỷ" while downloading: `installUpdate` then fails with `update_cancelled`. */
+export async function cancelUpdate(): Promise<void> {
+  if (!isDesktop()) return fixtures.cancelUpdate();
+  return call<void>("cancel_update");
+}
+
+/** `true` in the elevated copy "Cập nhật ngay" started: begin at once. */
+export async function updateLaunch(): Promise<boolean> {
+  if (!isDesktop()) return false;
+  try {
+    return await invoke<boolean>("update_launch");
+  } catch {
+    return false;
+  }
 }
 
 /**

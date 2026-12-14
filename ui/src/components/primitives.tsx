@@ -306,13 +306,16 @@ export function Notice({
 
 /* ------------------------------------------------------------ Spinner --- */
 
-export function ProgressBar({ value }: { value?: number }) {
+export function ProgressBar({ value, label }: { value?: number; label?: string }) {
   const indeterminate = value === undefined;
   return (
     <div
       className="h-1.5 w-full overflow-hidden rounded-full"
       style={{ background: "var(--surface-sunken)" }}
       role="progressbar"
+      aria-label={label}
+      aria-valuemin={indeterminate ? undefined : 0}
+      aria-valuemax={indeterminate ? undefined : 100}
       aria-valuenow={indeterminate ? undefined : Math.round(value * 100)}
     >
       <div

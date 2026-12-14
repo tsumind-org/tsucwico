@@ -811,6 +811,7 @@ dependencies = [
  "base64 0.22.1",
  "cwico-core",
  "getrandom 0.4.3",
+ "minisign-verify",
  "p256",
  "regex",
  "ring",

@@ -51,9 +51,12 @@ Không có gì ghi vào Documents/Desktop/OneDrive hay cạnh tệp chạy (mụ
 
 ### 2.3. Cập nhật và gỡ cài đặt
 
-- **Cập nhật**: `tauri-plugin-updater`, `windows.installMode: "quiet"`, gói NSIS ký minisign tải từ `latest.json`
-  (`windows-x86_64`). Bộ cài chạy `/UPDATE` vào đúng thư mục cũ. Luồng "Cập nhật ngay" theo `APP_INTEGRITY.md` 2.7 (TOCTOU tệp tạm,
-  XD-0066 mục 2.3) còn ở Phase HD-0073 trong `docs/PLAN.md`.
+- **Cập nhật** ("Cập nhật ngay", `APP_INTEGRITY.md` 2.7, PLAN HD-0073): `tauri-plugin-updater` chỉ dùng để `check` + `download`
+  (`requireSignedVersion: true`), gói NSIS ký minisign tải từ `latest.json` (`windows-x86_64`). App chưa nâng quyền mở lại chính nó bằng
+  `runas` kèm `--cap-nhat` (một UAC); tiến trình nâng quyền tải (tiến trình + Huỷ), kiểm lại bằng `cwico_core::selfupdate`, đặt gói ở
+  `<thư mục cài>\updates\` (chỉ khi trong Program Files) dưới handle chặn ghi/xoá, chạy bộ cài `/S /UPDATE /R` với `TEMP` = `updates\tmp`
+  rồi thoát; bộ cài mở lại app bằng quyền người dùng, app mở lại đúng tab (`ui/src/resume.ts`). Không dùng `%TEMP%` của người dùng
+  (THREAT_MODEL T15). Gỡ cài đặt xoá `updates\` (hook `NSIS_HOOK_POSTUNINSTALL`).
 - **Từ bản cũ** (hook `NSIS_HOOK_PREINSTALL`): gỡ im lặng bản NSIS tên `tsudev-cwico` (`/S /UPDATE`, giữ dữ liệu) và mọi bản MSI cùng <!-- TMNC-EXCEPTION: tên bản cài cũ hook phải nhận ra -->
   UpgradeCode (`msiexec /x /qn`) ⇒ một mục trong Add/Remove Programs (ADR-0004).
 - **Gỡ cài đặt**: không đụng `%LOCALAPPDATA%\tsudev-cwico` (sao lưu `.reg` còn nguyên). Tauri chỉ xoá `%APPDATA%\com.tsudev.cwico` và <!-- TMNC-EXCEPTION: đường dẫn dữ liệu thật, giữ nguyên tới TM7-B8 (DL1) -->

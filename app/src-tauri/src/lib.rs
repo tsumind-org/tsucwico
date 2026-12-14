@@ -379,13 +379,35 @@ async fn export_data(
     .map_err(|e| ApiError::other(format!("the export task did not finish: {e}")))?
 }
 
-/// Download and install the update, then restart into it.
+/// "Cập nhật ngay" with a signed package (APP_INTEGRITY 2.7): relaunch
+/// elevated, or - already elevated - download, check, stage, install and
+/// restart. See `update::install`.
 #[tauri::command]
-async fn install_update(app: AppHandle) -> ApiResult<()> {
-    update::install(&app).await.map_err(|message| ApiError {
-        code: "update_failed".into(),
-        message,
-    })
+async fn install_update(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    flow: State<'_, update::Flow>,
+) -> ApiResult<()> {
+    let elevated = state.backend.is_elevated();
+    update::install(&app, &flow, elevated)
+        .await
+        .map_err(|e| ApiError {
+            code: e.code.into(),
+            message: e.message,
+        })
+}
+
+/// "Huỷ" during the download or the write after it. The modal stays locked.
+#[tauri::command]
+fn cancel_update(flow: State<'_, update::Flow>) {
+    flow.cancel();
+}
+
+/// `true` in the elevated instance "Cập nhật ngay" started: the update
+/// screen begins at once instead of waiting for a second click.
+#[tauri::command]
+fn update_launch() -> bool {
+    update::launched_for_update()
 }
 
 /// Open the product site in the user's browser. Used by the product logo.
@@ -592,6 +614,7 @@ pub fn run() {
                 "TsuCwico starting"
             );
             app.manage(state);
+            app.manage(update::Flow::default());
             let data = app
                 .path()
                 .app_local_data_dir()
@@ -615,6 +638,8 @@ pub fn run() {
             apply_tweaks,
             check_for_update,
             install_update,
+            cancel_update,
+            update_launch,
             open_update,
             export_data,
             open_product_site,

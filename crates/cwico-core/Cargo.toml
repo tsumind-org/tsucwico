@@ -25,15 +25,17 @@ ring        = { workspace = true }
 # `.tsubak` export (ADR-0003 mục 10). Already in the tree through the updater;
 # stored entries only, so no compression crate is added.
 zip         = { workspace = true }
+# One-click update (APP_INTEGRITY 2.7, PLAN HD-0073): the package is checked
+# again here, with the key pinned in tauri.conf.json, before it touches disk.
+# Same crates and versions tauri-plugin-updater already ships.
+minisign-verify = "0.3"
+semver      = "1"
 
 # Self-referential, so `cargo test -p cwico-core` on its own has the fixture
 # backend its integration tests need. Without it the feature only arrives
 # transitively from cwico-cli, and testing this crate in isolation fails.
 [dev-dependencies]
 cwico-core = { path = ".", features = ["mock"] }
-# The crate the Tauri updater compares versions with - used to prove an
-# installed build sees the next release as newer (VERSIONING.md 2.4).
-semver = "1"
 
 [features]
 default = []
