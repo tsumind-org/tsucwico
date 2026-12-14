@@ -55,3 +55,11 @@ ngoài header chung của HTTP (`accept`...) chỉ thêm `User-Agent` + `X-Tsu-A
 - [x] Lệnh mở trình duyệt không nhận URL từ web view (`open_pro_page`, đăng nhập dựng URL trong Rust).
 - [ ] Đo proxy mục 3 trên Windows thật (👤 hoặc phiên có máy Windows).
 - [ ] Đăng nhập đầu cuối với tài khoản thật: token ⇒ `/api/me/entitlements` ⇒ JWS `aud` = `tsucwico`.
+
+## 5. Rủi ro chấp nhận (rà quét RQ1, 14/12/2026)
+
+| Cảnh báo | Lý do chấp nhận | Gỡ khi |
+| --- | --- | --- |
+| Dependabot #19-#21 `css-what` < 8.1.0 (trung bình), `website/package-lock.json` | Chỉ ở công cụ dựng website (`astro` → `svgo` 4.1.0 → `css-select` 6 → `css-what` 7). `svgo` chỉ xử lý SVG trong chính repo lúc build - không đầu vào không tin cậy, không chạy ở app hay trang đã triển khai. Bản vá là major `css-what` 8; ép `overrides` major vượt `css-select` ^7 có thể làm hỏng tối ưu SVG im lặng. | `svgo` nâng `css-select` 7 (dùng `css-what` ^8) ⇒ Dependabot tự đề xuất |
+| `cargo audit` cảnh báo unmaintained/yanked (`chrono`, `proc-macro-error`, `zbus_*`, `zvariant*`, `glib`...) | Phụ thuộc bắc cầu của Tauri/wry, không có bản vá; 0 lỗ hổng (`cargo audit` 14/12). | Tauri nâng phụ thuộc |
+| Scorecard `CodeReviewID`, `BranchProtectionID` | Không dismiss (phiếu RQ1 mục 2.4). Ruleset `main` đã 1 người duyệt + 0 bypass; còn thiếu `required_status_checks` - ruleset do phiên điều phối áp (ADR-0011 mục 2.4). | Điều phối thêm luật `required_status_checks` |
