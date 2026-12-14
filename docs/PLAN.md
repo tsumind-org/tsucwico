@@ -184,8 +184,8 @@ phiếu **XD-0066** ở bộ quy ước đề nghị mở mục 1A cho Tauri + n
   `tools/winget-manifest.ps1` (`nullsoft`), `tools/apply_winget_manifest.py`, `packaging/package.json`, `RELEASING.md`, SECURITY/SIGNING/README,
   `tools/sandbox/` bỏ `.msi` (trang `/tai-ve/` không có MSI)
 - [x] Biên dịch thử hook NSIS: `release.yml` chạy tay run 49306740592 + 49308992268 xanh, artifact chỉ `*-setup.exe` + `.sig`, winget `nullsoft` (#164 gộp 14/12, rà độc lập opus ĐẠT CÓ GHI CHÚ - đã sửa)
-- [ ] Bảng `INSTALL_LOCATIONS.md` mục 2-3 (chương trình, dữ liệu, bộ đệm/nhật ký, lối tắt) đối chiếu bản đang phát hành ⇒ `docs/ARCHITECTURE.md`
-  (chưa có tệp) + mục Kết quả DP-0003
+- [x] Bảng `INSTALL_LOCATIONS.md` mục 2-3 (chương trình, dữ liệu, bộ đệm/nhật ký, lối tắt) đối chiếu bản đang phát hành ⇒ `docs/ARCHITECTURE.md`
+  mục 2 (14/12; lệch ⇒ TM7-B8, TM7-B10, XD-0066) + mục Kết quả DP-0003
 - [ ] Luồng "Cập nhật ngay" theo `APP_INTEGRITY.md` 2.7 + test 6 ca (a)-(f); `app-integrity.json`: `silent_update`, `update_gate.test`,
   `update_gate.silent_test` (`install_scope: "per-machine"` + `admin_required` đã khai 14/12). Kèm trả lời XD-0066 mục 2.3 (TOCTOU tệp tạm)
 - [x] `release.yml` chạy `.standards/scripts/check-install-update.sh` TRƯỚC bước tạo Release (8.1) - bước "Install and update gate"
