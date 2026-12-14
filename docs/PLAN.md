@@ -188,6 +188,21 @@ phiếu **XD-0066** ở bộ quy ước đề nghị mở mục 1A cho Tauri + n
   mục 2 (14/12; lệch ⇒ TM7-B8, TM7-B10, XD-0066) + mục Kết quả DP-0003
 - [ ] Luồng "Cập nhật ngay" theo `APP_INTEGRITY.md` 2.7 + test 6 ca (a)-(f); `app-integrity.json`: `silent_update`, `update_gate.test`,
   `update_gate.silent_test` (`install_scope: "per-machine"` + `admin_required` đã khai 14/12). Kèm trả lời XD-0066 mục 2.3 (TOCTOU tệp tạm)
+  **Thiết kế chốt 14/12 (bảo mật > tốc độ: CHẶN HẲN TOCTOU, không xin chấp nhận rủi ro như XD-0066 mục 2.3 đề nghị).** Đã đọc mã
+  `tauri-plugin-updater` 2.14.1: `download()` kiểm chữ ký trên bộ nhớ ⇒ `install()` ghi `%TEMP%\<app>-<v>-updater-*\<app>-<v>-installer.exe`,
+  đóng tệp rồi `ShellExecuteW("open")` ⇒ bộ cài theo máy bật UAC ⇒ mã độc quyền thường thay tệp trong khe đó = leo thang quyền.
+  `requireSignedVersion` đang tắt ⇒ `latest.json` bị sửa ghép được số phiên bản mới với gói ký CŨ.
+  - [ ] `plugins.updater.requireSignedVersion: true` (chữ ký CI đã ghi `version:` - đã kiểm `.sig` của run 49308992268)
+  - [ ] Bỏ `download_and_install`. App chưa nâng quyền: "Cập nhật ngay" ⇒ mở lại chính nó bằng `runas` kèm cờ cập nhật (một UAC, tệp chạy
+    ở Program Files). Tiến trình nâng quyền: `check` ⇒ `download` (tiến trình + Huỷ) ⇒ tự kiểm lại `version > hiện tại` ⇒ ghi gói vào
+    `<thư mục cài>\updates\` (con của Program Files, ACL kế thừa chỉ quản trị ghi; xoá gói cũ trước; từ chối nếu là reparse point) ⇒ mở lại
+    tệp chặn ghi/xoá (không `FILE_SHARE_WRITE|DELETE`), băm SHA-256 so với byte đã kiểm ⇒ `ShellExecuteW` bộ cài `/P /R /UPDATE` khi còn giữ
+    handle (không UAC thứ hai) ⇒ thoát. Hook `NSIS_HOOK_POSTUNINSTALL` xoá `updates\`
+  - [ ] Lưu màn hình đang mở trước khi thoát, mở lại đúng màn (2.7 bước 4); lỗi ⇒ một câu + Thử lại + Tải thủ công (bước 5)
+  - [ ] Phần kiểm tách hàm thuần (test trên Linux): (a) hợp lệ ⇒ cài + lưu màn hình; (b) byte bị sửa ⇒ dừng, không tệp; (c) chữ ký sai ⇒
+    dừng; (d) phiên bản <= hiện tại ⇒ dừng; (e) huỷ ⇒ về modal, không tệp tạm; (f) phiên bản ký ≠ phiên bản công bố ⇒ dừng
+  - [ ] Còn phải kiểm khi làm: `$PLUGINSDIR` của NSIS khi chạy nâng quyền nằm đâu (thư mục tạm người dùng ghi được ⇒ DLL plugin bị thay?)
+  - [ ] Gửi phiếu bổ sung cho XD-0066 (bộ quy ước): cách chặn trên, đề nghị ghi làm mẫu cho Tauri thay phương án chấp nhận rủi ro
 - [x] `release.yml` chạy `.standards/scripts/check-install-update.sh` TRƯỚC bước tạo Release (8.1) - bước "Install and update gate"
 - [ ] `nang-ban-ke.py --channel tu-dong --version tu-release --dry-run` đạt (HD-0085); ruleset thẻ `v*` có bảo vệ, thiếu ⇒ phiếu `XD`
 - [ ] Thử nâng cấp trong Windows Sandbox (`tools/sandbox/`, đường `msi` + `nsis`) - 👤 nếu Sandbox chưa chạy được (phiếu SB1)
