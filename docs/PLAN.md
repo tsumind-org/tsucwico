@@ -209,7 +209,9 @@ phiếu **XD-0066** ở bộ quy ước đề nghị mở mục 1A cho Tauri + n
     lần, handle chặn ghi, bộ cài mở lại app) kiểm bằng CI Windows build + Sandbox (mục dưới)
 - [x] `release.yml` chạy `.standards/scripts/check-install-update.sh` TRƯỚC bước tạo Release (8.1) - bước "Install and update gate"
 - [ ] `nang-ban-ke.py --channel tu-dong --version tu-release --dry-run` đạt (HD-0085); ruleset thẻ `v*` có bảo vệ, thiếu ⇒ phiếu `XD`
-- [ ] Thử nâng cấp trong Windows Sandbox (`tools/sandbox/`, đường `msi` + `nsis`) - 👤 nếu Sandbox chưa chạy được (phiếu SB1)
+- [ ] Thử nâng cấp trong Windows Sandbox (`tools/sandbox/`, đường `msi` + `nsis`) - 👤 nếu Sandbox chưa chạy được (phiếu SB1). Kèm kiểm
+  luồng 2.7 (#167): một UAC, không cửa sổ bộ cài, `updates\` có DACL chỉ admin, app mở lại đúng tab; hộp UAC có hiện trước cửa sổ không
+  (`hwnd` null) và WebView2 có mở được khi chuyển quyền thường ↔ nâng quyền
 - [ ] Bộ quy ước xử lý XD-0066 ⇒ đối chiếu lại `admin_required`/cổng
 
 Nghiệm thu: `check-install-update.sh` thoát 0 (phụ thuộc XD-0066); `check-standards.sh` hết 2 lưu ý cổng cài đặt; CI xanh; ADR-0004 gộp.
