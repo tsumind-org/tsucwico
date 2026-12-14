@@ -30,6 +30,9 @@ không làm rối mã). tsudev.com đã chạy: `versions.json` + `.sig` (JWS t�
 3. **Khoá công khai ghim lúc dựng**: bảng hằng `kid -> 32 byte` trong `cwico_core::integrity` (`tsu-versions-2026` lấy từ
    JWKS production, test đối chiếu tệp JWKS mẫu). Không tải JWKS lúc chạy; không biến môi trường, tham số hay tệp cấu
    hình nào đổi được khoá hoặc URL (đó là cửa bỏ qua cổng). Xoay khoá: phát hành bản ghim cả khoá mới trước.
+   *Sửa đổi 14/12/2026 (HD-0029, HD-0198)*: `tsu-versions-2026` nghi lộ (XK-0001) đã xoay sang `tsu-versions-2026b`;
+   máy chủ chuyển ký 11/12/2026 nên bảng chỉ còn `tsu-versions-2026b`; kid đã gỡ nằm trong `keys::RETIRED`, test chặn
+   ghim lại.
 4. **Thứ tự kiểm** (sai bước nào bỏ bản kê ở bước đó): `.sig` đúng 3 phần, phần giữa rỗng ⇒ header `alg == "EdDSA"`,
    `kid` có trong bảng, chữ ký 64 byte ⇒ Ed25519 trên `b64url(header) + "." + b64url(byte tải về)` ⇒ chỉ khi đó mới
    parse JSON ⇒ `v == 1`, `expires_at - issued_at <= 7 ngày`, `now < expires_at`, `issued_at >=` bản đệm (chống phát

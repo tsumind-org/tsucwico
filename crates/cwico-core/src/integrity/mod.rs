@@ -438,18 +438,20 @@ mod tests {
     }
 
     #[test]
-    fn production_manifest_of_01_12_2026_gates_by_product_and_channel() {
+    fn production_manifest_of_14_12_2026_gates_by_product_and_channel() {
         let (b, s) = (
-            include_bytes!("../../../../data/versions/versions-20261201.json").as_slice(),
-            include_bytes!("../../../../data/versions/versions-20261201.json.sig").as_slice(),
+            include_bytes!("../../../../data/versions/versions-20261214.json").as_slice(),
+            include_bytes!("../../../../data/versions/versions-20261214.json.sig").as_slice(),
         );
-        let m = verify(b, s, T0 + 1, None, keys::PRODUCTION).unwrap();
+        let issued_at = 1_797_239_677;
+        let m = verify(b, s, issued_at + 1, None, keys::PRODUCTION).unwrap();
+        assert_eq!(m.issued_at, issued_at);
         // tsucwico is not listed yet: never locked.
         assert_eq!(
             decide(&m, PRODUCT, Channel::Github, "26.11.1901"),
             Gate::Open
         );
-        // tsudisk 26.11.2702 is listed on github and scoop.
+        // tsudisk 26.12.1101 is the latest on github, 26.11.2702 on scoop.
         assert!(decide(&m, "tsudisk", Channel::Github, "26.11.2701").is_locked());
         assert_eq!(
             decide(&m, "tsudisk", Channel::Scoop, "26.11.2702"),
