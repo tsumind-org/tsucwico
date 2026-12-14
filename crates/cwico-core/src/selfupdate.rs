@@ -6,7 +6,7 @@
 //! The plugin's `download()` checks the package's minisign signature on the
 //! bytes in memory - that part is sound. Its `install()` then writes the bytes
 //! to `%TEMP%\<app>-<v>-updater-*\`, closes the file and asks the shell to run
-//! it. Tsu Cwico installs per machine (ADR-0004), so that run raises UAC, and
+//! it. TsuCwico installs per machine (ADR-0004), so that run raises UAC, and
 //! `%TEMP%` belongs to the unprivileged user: any process of theirs can swap
 //! the file between the close and the elevated start. That is a privilege
 //! escalation, not a theoretical one.
