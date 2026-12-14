@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "product": "tsucwico",
+  "channels": ["github", "scoop"],
+  "platforms": ["windows"],
+  "version_raise": {
+    "environment": "versions",
+    "workflow": ".github/workflows/kenh-phat-hanh.yml",
+    "scoop": { "manifest": "tsucwico", "asset": "tsucwico_{version}_windows-x64-cli.exe" }
+  }
+}
