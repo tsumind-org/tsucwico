@@ -45,8 +45,9 @@ echo "Host khai trong routes: ${HOSTS[*]}"
 
 # Kiểm chỉ-đọc: token đọc được custom domain của tài khoản; báo host nào sẽ được THÊM / bị GỠ khi deploy.
 API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID"
-hien=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API/workers/domains?service=tsucwico-website" \
-  | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["success"]; print("\n".join(x["hostname"] for x in d["result"]))') \
+# Giữ phản hồi trong biến rồi mới phân tích (không nối ống curl | trình thông dịch - Scorecard Pinned-Dependencies).
+phan_hoi=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API/workers/domains?service=tsucwico-website") \
+  && hien=$(python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["success"]; print("\n".join(x["hostname"] for x in d["result"]))' <<<"$phan_hoi") \
   || { echo "Không đọc được custom domain của Worker (thiếu quyền Workers Scripts?)." >&2; exit 1; }
 for h in "${HOSTS[@]}"; do grep -qxF "$h" <<<"$hien" && echo "  giữ  $h" || echo "  THÊM $h"; done
 while IFS= read -r h; do
@@ -56,8 +57,8 @@ done <<<"$hien"
 # Zone của mọi host phải nằm trong tài khoản (custom domain tự tạo DNS + chứng chỉ).
 for h in "${HOSTS[@]}"; do
   zone=${h#*.}
-  n=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/zones?name=$zone&account.id=$CLOUDFLARE_ACCOUNT_ID" \
-    | python3 -c 'import json,sys; print(len(json.load(sys.stdin)["result"]))') || n=0
+  phan_hoi=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/zones?name=$zone&account.id=$CLOUDFLARE_ACCOUNT_ID") \
+    && n=$(python3 -c 'import json,sys; print(len(json.load(sys.stdin)["result"]))' <<<"$phan_hoi") || n=0
   [[ "$n" == 1 ]] || { echo "Token không thấy zone $zone trong tài khoản - dừng." >&2; exit 1; }
 done
 echo "KIỂM ĐẠT."

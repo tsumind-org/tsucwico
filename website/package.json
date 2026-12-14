@@ -20,6 +20,6 @@
     "@axe-core/playwright": "4.14.1",
     "playwright": "1.65.2",
     "sharp": "0.35.6",
-    "wrangler": "4.171.0"
+    "wrangler": "4.173.1"
   }
 }
