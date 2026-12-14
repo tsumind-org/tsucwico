@@ -302,7 +302,7 @@ everywhere.
 cargo test
 ```
 
-**239 tests.** The ones that matter most:
+**249 tests.** The ones that matter most:
 
 * `selecting_everything_still_cannot_remove_a_critical_component` - ticks every
   row, confirms every prompt, presses go, and asserts Defender and RPC survive.
@@ -319,6 +319,10 @@ cargo test
 * `production_manifests_verify_with_the_pinned_key` - the version manifest
   tsumind.com really served (27/11 and 01/12/2026), byte for byte, against the
   key pinned in the build; one changed byte must fail.
+* `crates/cwico-core/tests/selfupdate.rs` - the six cases of the one-click
+  update (APP_INTEGRITY 2.7): a package with changed bytes, a foreign key, a
+  version that is not newer, or a signature made for another version is
+  refused before anything is written; a cancel leaves no file behind.
 
 ---
 

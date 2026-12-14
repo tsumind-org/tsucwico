@@ -24,6 +24,11 @@
 //! needs it right now to undo something. Trading a bounded risk for an
 //! unbounded one is the wrong way round.
 
+use std::future::Future;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::task::{Poll, Waker};
+
 use serde::Serialize;
 use tauri::AppHandle;
 #[cfg(windows)]
@@ -31,6 +36,140 @@ use tauri::Emitter;
 
 /// The channel install progress is emitted on.
 pub const PROGRESS_EVENT: &str = "cwico://update-progress";
+
+/// Command-line flag of the elevated instance that installs the update.
+pub const UPDATE_FLAG: &str = "--cap-nhat";
+
+/// `true` when this process was started by "Cập nhật ngay" to install the
+/// update: the UI starts it at once, without a second click.
+pub fn launched_for_update() -> bool {
+    std::env::args().skip(1).any(|a| a == UPDATE_FLAG)
+}
+
+/// Why "Cập nhật ngay" stopped. `code` is what the UI words in one sentence
+/// (APP_INTEGRITY 2.7 bước 5); `message` goes to the details and the log.
+#[derive(Debug)]
+pub struct UpdateFailure {
+    pub code: &'static str,
+    pub message: String,
+}
+
+#[cfg_attr(not(windows), allow(dead_code))]
+impl UpdateFailure {
+    fn other(e: impl std::fmt::Display) -> Self {
+        Self {
+            code: "update_failed",
+            message: e.to_string(),
+        }
+    }
+
+    fn network(e: impl std::fmt::Display) -> Self {
+        Self {
+            code: "update_network",
+            message: e.to_string(),
+        }
+    }
+
+    fn cancelled() -> Self {
+        cwico_core::selfupdate::UpdateError::Cancelled.into()
+    }
+
+    #[cfg(windows)]
+    fn from_plugin(e: tauri_plugin_updater::Error) -> Self {
+        use tauri_plugin_updater::Error as E;
+        match e {
+            E::Reqwest(_) | E::Network(_) => Self::network(e),
+            E::Minisign(_) | E::SignedVersionMismatch { .. } | E::MissingSignedVersion => Self {
+                code: "update_signature",
+                message: e.to_string(),
+            },
+            other => Self::other(other),
+        }
+    }
+}
+
+impl From<cwico_core::selfupdate::UpdateError> for UpdateFailure {
+    fn from(e: cwico_core::selfupdate::UpdateError) -> Self {
+        Self {
+            code: e.code(),
+            message: e.to_string(),
+        }
+    }
+}
+
+/// One update at a time, and the "Huỷ" button's way in.
+#[derive(Debug, Default)]
+pub struct Flow {
+    cancel: Arc<AtomicBool>,
+    waker: Mutex<Option<Waker>>,
+    running: AtomicBool,
+}
+
+#[cfg_attr(not(windows), allow(dead_code))]
+/// Clears [`Flow`]'s "running" mark when the attempt ends, however it ends.
+#[derive(Debug)]
+pub struct Running<'a>(&'a Flow);
+
+impl Drop for Running<'_> {
+    fn drop(&mut self) {
+        self.0.running.store(false, Ordering::SeqCst);
+    }
+}
+
+#[cfg_attr(not(windows), allow(dead_code))]
+impl Flow {
+    /// Start an attempt: refuses a second one, clears an old cancel.
+    pub fn begin(&self) -> Result<Running<'_>, UpdateFailure> {
+        if self.running.swap(true, Ordering::SeqCst) {
+            return Err(UpdateFailure {
+                code: "update_busy",
+                message: "an update is already in progress".into(),
+            });
+        }
+        self.cancel.store(false, Ordering::SeqCst);
+        Ok(Running(self))
+    }
+
+    /// "Huỷ": stops the download, or the write that follows it.
+    pub fn cancel(&self) {
+        self.cancel.store(true, Ordering::SeqCst);
+        if let Some(w) = self.waker.lock().ok().and_then(|mut w| w.take()) {
+            w.wake();
+        }
+    }
+
+    pub fn is_cancelled(&self) -> bool {
+        self.cancel.load(Ordering::SeqCst)
+    }
+
+    /// The flag `cwico_core::selfupdate::stage` polls between writes.
+    pub fn flag(&self) -> Arc<AtomicBool> {
+        Arc::clone(&self.cancel)
+    }
+
+    /// Run `f` unless "Huỷ" comes first; `None` when it did (and `f` was
+    /// dropped).
+    pub async fn or_cancel<F: Future>(&self, f: F) -> Option<F::Output> {
+        let mut f = std::pin::pin!(f);
+        std::future::poll_fn(|cx| {
+            if let Poll::Ready(v) = f.as_mut().poll(cx) {
+                return Poll::Ready(Some(v));
+            }
+            if self.is_cancelled() {
+                return Poll::Ready(None);
+            }
+            if let Ok(mut w) = self.waker.lock() {
+                *w = Some(cx.waker().clone());
+            }
+            // A cancel between the check and storing the waker would be lost.
+            if self.is_cancelled() {
+                return Poll::Ready(None);
+            }
+            Poll::Pending
+        })
+        .await
+    }
+}
 
 /// What the front end needs to decide whether to show the gate.
 #[derive(Debug, Clone, Serialize, Default)]
@@ -160,51 +299,119 @@ pub async fn check(app: &AppHandle) -> UpdateStatus {
     }
 }
 
-/// Download and install the update, then restart into it.
+/// "Cập nhật ngay" (APP_INTEGRITY 2.7, PLAN HD-0073).
 ///
-/// Returns only on failure: on success the process is replaced by the new
-/// version.
+/// Not elevated: checks the install folder first (no point raising UAC for a
+/// copy that cannot be updated safely), then relaunches this same binary -
+/// in Program Files - with `runas` and [`UPDATE_FLAG`], and exits. That is
+/// the only UAC prompt; the elevated instance starts the update on its own.
+///
+/// Elevated: download (progress, "Huỷ"), check against the pinned key, stage
+/// in `<install dir>\updates\` under a handle that blocks changes, start the
+/// installer silent in update mode, exit. The installer restarts the app as
+/// the signed-in user (`/R`). `tauri-plugin-updater`'s own `install()` is
+/// never called: it stages in the user's `%TEMP%` (see
+/// `cwico_core::selfupdate`).
+///
+/// Returns only on failure, or once the process is on its way out.
 #[cfg(windows)]
-pub async fn install(app: &AppHandle) -> Result<(), String> {
+pub async fn install(app: &AppHandle, flow: &Flow, elevated: bool) -> Result<(), UpdateFailure> {
+    let exe = std::env::current_exe().map_err(UpdateFailure::other)?;
+    let dir = cwico_win::selfupdate::package_dir(&exe).map_err(|e| UpdateFailure {
+        code: "update_location",
+        message: e.to_string(),
+    })?;
+
+    if !elevated {
+        return match cwico_win::selfupdate::relaunch_elevated(&exe, UPDATE_FLAG) {
+            Ok(()) => {
+                tracing::info!("relaunched elevated to install the update");
+                app.exit(0);
+                Ok(())
+            }
+            Err(cwico_win::selfupdate::RelaunchError::Declined) => Err(UpdateFailure {
+                code: "update_uac_declined",
+                message: "the administrator prompt was declined".into(),
+            }),
+            Err(cwico_win::selfupdate::RelaunchError::Other(e)) => Err(UpdateFailure::other(e)),
+        };
+    }
+
+    let _running = flow.begin()?;
+    let result = install_elevated(app, flow, dir).await;
+    if let Err(e) = &result {
+        tracing::warn!(code = e.code, error = %e.message, "update stopped");
+    }
+    result
+}
+
+#[cfg(windows)]
+async fn install_elevated(
+    app: &AppHandle,
+    flow: &Flow,
+    dir: std::path::PathBuf,
+) -> Result<(), UpdateFailure> {
+    use cwico_core::selfupdate;
     use tauri_plugin_updater::UpdaterExt;
 
-    let updater = app
-        .updater()
-        .map_err(|e| format!("updater unavailable: {e}"))?;
-
-    // Re-checked rather than carried over from `check`: the handle is not
-    // cheaply storable across commands, and a second round trip costs less
-    // than the state management would.
+    let updater = app.updater().map_err(UpdateFailure::network)?;
     let update = updater
         .check()
         .await
-        .map_err(|e| format!("could not reach the update server: {e}"))?
-        .ok_or_else(|| "there is no update to install".to_string())?;
-
+        .map_err(UpdateFailure::network)?
+        .ok_or_else(|| UpdateFailure {
+            code: "update_not_newer",
+            message: "there is no update to install".into(),
+        })?;
     tracing::info!(version = %update.version, "downloading update");
 
     let emitter = app.clone();
     let mut downloaded: u64 = 0;
-
-    update
-        .download_and_install(
-            move |chunk: usize, total: Option<u64>| {
-                downloaded += chunk as u64;
-                let _ = emitter.emit(
-                    PROGRESS_EVENT,
-                    UpdateProgress {
-                        downloaded,
-                        total,
-                        installing: false,
-                    },
-                );
-            },
-            || {
-                tracing::info!("download complete; running the installer");
-            },
-        )
+    let download = update.download(
+        move |chunk: usize, total: Option<u64>| {
+            downloaded += chunk as u64;
+            let _ = emitter.emit(
+                PROGRESS_EVENT,
+                UpdateProgress {
+                    downloaded,
+                    total,
+                    installing: false,
+                },
+            );
+        },
+        || tracing::info!("download complete; checking the package"),
+    );
+    // Dropping the download future on "Huỷ" closes the connection; the bytes
+    // only ever lived in memory.
+    let bytes = flow
+        .or_cancel(download)
         .await
-        .map_err(|e| format!("the update could not be installed: {e}"))?;
+        .ok_or_else(UpdateFailure::cancelled)?
+        .map_err(UpdateFailure::from_plugin)?;
+
+    // The plugin checked the signature already; check again here with the
+    // same pinned key, plus "newer than this build", in code that is tested.
+    let pubkey = pinned_pubkey(app)?;
+    let verified = selfupdate::verify_package(
+        &bytes,
+        &update.signature,
+        &pubkey,
+        &update.version,
+        cwico_core::VERSION,
+    )?;
+
+    let cancel = flow.flag();
+    let stage_dir = dir.clone();
+    let staged = tauri::async_runtime::spawn_blocking(move || {
+        selfupdate::stage(&stage_dir, &verified, &bytes, &cancel)
+    })
+    .await
+    .map_err(UpdateFailure::other)??;
+    if flow.is_cancelled() {
+        drop(staged);
+        let _ = selfupdate::clear(&dir);
+        return Err(UpdateFailure::cancelled());
+    }
 
     let _ = app.emit(
         PROGRESS_EVENT,
@@ -215,8 +422,41 @@ pub async fn install(app: &AppHandle) -> Result<(), String> {
         },
     );
 
-    tracing::info!("update installed; restarting");
-    app.restart();
+    // Started while `staged` still holds the file shut; the installer runs
+    // with TEMP/TMP inside `updates\`, so the plug-in DLLs NSIS unpacks are
+    // not in a folder the user can write either.
+    let temp = staged.temp_dir();
+    let spawned = std::process::Command::new(staged.path())
+        .args(selfupdate::INSTALLER_ARGS)
+        .env("TEMP", &temp)
+        .env("TMP", &temp)
+        .current_dir(&dir)
+        .spawn();
+    if let Err(e) = spawned {
+        drop(staged);
+        let _ = selfupdate::clear(&dir);
+        return Err(UpdateFailure::other(e));
+    }
+    tracing::info!("installer started; exiting so it can replace this build");
+    app.exit(0);
+    Ok(())
+}
+
+/// `plugins.updater.pubkey` - the key compiled into this build.
+#[cfg(windows)]
+fn pinned_pubkey(app: &AppHandle) -> Result<String, UpdateFailure> {
+    use tauri::Manager;
+    app.config()
+        .plugins
+        .0
+        .get("updater")
+        .and_then(|u| u.get("pubkey"))
+        .and_then(|k| k.as_str())
+        .map(str::to_owned)
+        .ok_or_else(|| UpdateFailure {
+            code: "update_signature",
+            message: "no updater key is pinned in this build".into(),
+        })
 }
 
 // ---------------------------------------------------------------------------
@@ -231,6 +471,9 @@ pub async fn check(_app: &AppHandle) -> UpdateStatus {
 }
 
 #[cfg(not(windows))]
-pub async fn install(_app: &AppHandle) -> Result<(), String> {
-    Err("updates are only delivered to Windows builds".into())
+pub async fn install(_app: &AppHandle, _flow: &Flow, _elevated: bool) -> Result<(), UpdateFailure> {
+    Err(UpdateFailure {
+        code: "update_failed",
+        message: "updates are only delivered to Windows builds".into(),
+    })
 }

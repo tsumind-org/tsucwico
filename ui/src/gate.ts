@@ -151,3 +151,39 @@ export function storedPageSizes(store: PageSizeStore): Record<string, number> {
   }
   return { ...legacy, ...current };
 }
+
+// ---------------------------------------------------------------------------
+// One-click update failures - APP_INTEGRITY 2.7 bước 5: one sentence, then
+// "Thử lại" and "Tải thủ công". The running build is untouched in every case.
+// ---------------------------------------------------------------------------
+
+const UPDATE_FAILURE: Record<Locale, Record<string, string>> = {
+  vi: {
+    update_network: "Không tải được bản cập nhật, hãy kiểm tra kết nối mạng rồi thử lại.",
+    update_signature: "Bản cập nhật tải về không qua được bước kiểm tra chữ ký nên đã bị huỷ.",
+    update_not_newer: "Bản tải về không mới hơn bản đang dùng nên đã dừng cập nhật.",
+    update_disk: "Không ghi được bản cập nhật vào máy do hết chỗ trống hoặc tệp đang bị khoá.",
+    update_location:
+      "Ứng dụng không nằm trong Program Files nên không tự cập nhật được, hãy tải bản cài đặt thủ công.",
+    update_uac_declined: "Cập nhật cần quyền quản trị và hộp thoại xác nhận đã bị từ chối.",
+    update_busy: "Một lượt cập nhật khác đang chạy.",
+    update_failed: "Cập nhật không thành công, bản đang dùng vẫn giữ nguyên.",
+  },
+  en: {
+    update_network: "The update could not be downloaded, check the connection and try again.",
+    update_signature: "The downloaded update failed its signature check and was discarded.",
+    update_not_newer: "The downloaded package is not newer than this version, so the update stopped.",
+    update_disk: "The update could not be written because the disk is full or the file is locked.",
+    update_location:
+      "This copy is not in Program Files and cannot update itself, download the installer instead.",
+    update_uac_declined: "Updating needs administrator rights and the confirmation prompt was declined.",
+    update_busy: "Another update is already running.",
+    update_failed: "The update did not complete and this version is unchanged.",
+  },
+};
+
+/** The one sentence shown when "Cập nhật ngay" stops, by error code. */
+export function updateFailureText(locale: Locale, code: string): string {
+  const table = UPDATE_FAILURE[locale];
+  return table[code] ?? table.update_failed ?? "";
+}

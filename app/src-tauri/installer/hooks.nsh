@@ -138,3 +138,16 @@ Var CwicoNeedShortcut
     !endif
   ${EndIf}
 !macroend
+
+!macro NSIS_HOOK_POSTUNINSTALL
+  ; 4. "Cập nhật ngay" stages the installer in $INSTDIR\updates (with a tmp
+  ;    folder it hands the installer as TEMP; PLAN HD-0073, APP_INTEGRITY 2.7).
+  ;    Tauri's uninstaller only removes the files it installed, then
+  ;    `RMDir "$INSTDIR"`, which fails while updates\ is there. A real uninstall
+  ;    removes both; an update (/UPDATE) leaves them - the running installer
+  ;    may be the very file in that folder.
+  ${If} $UpdateMode <> 1
+    RMDir /r "$INSTDIR\updates"
+    RMDir "$INSTDIR"
+  ${EndIf}
+!macroend

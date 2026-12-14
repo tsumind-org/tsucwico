@@ -230,6 +230,9 @@ const vi = {
   "update.installing": "Đang cài đặt…",
   "update.restarting": "Sắp khởi động lại…",
   "update.failed": "Cập nhật không thành công",
+  "update.cancel": "Huỷ",
+  "update.retry": "Thử lại",
+  "update.manual": "Tải thủ công",
   "update.checking": "Đang kiểm tra cập nhật…",
   "update.checkFailed": "Chưa kiểm tra được cập nhật",
   "update.checkFailedBody":
@@ -478,6 +481,9 @@ const en: Record<TranslationKey, string> = {
   "update.installing": "Installing…",
   "update.restarting": "Restarting…",
   "update.failed": "The update did not complete",
+  "update.cancel": "Cancel",
+  "update.retry": "Try again",
+  "update.manual": "Download manually",
   "update.checking": "Checking for updates…",
   "update.checkFailed": "Could not check for updates",
   "update.checkFailedBody":

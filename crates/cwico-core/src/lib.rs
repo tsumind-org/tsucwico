@@ -63,6 +63,7 @@ pub mod plan;
 pub mod pro;
 pub mod safety;
 pub mod scan;
+pub mod selfupdate;
 pub mod tweaks;
 pub mod version;
 

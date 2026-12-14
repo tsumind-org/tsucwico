@@ -61,7 +61,7 @@ import {
 import { Button, Notice, Panel, ProgressBar } from "./components/primitives";
 import { formatBytes } from "./i18n";
 
-type Tab = "software" | "tweaks" | "activity" | "about";
+import { RESUME_KEY, type Tab, decodeResume, encodeResume } from "./resume";
 
 const THEME_KEY = "cwico.theme";
 /** Chỉ Sáng / Tối / Hệ thống; lần đầu theo hệ thống (PRODUCT_POLICY 1, xem defaults.ts). */
@@ -79,7 +79,23 @@ export default function App() {
   const [theme, setTheme] = useState<ThemeChoice>(() => initialTheme(localStorage.getItem(THEME_KEY)));
   const [osDark, setOsDark] = useState(systemDark);
   const dark = theme === "dark" || (theme === "system" && osDark);
-  const [tab, setTab] = useState<Tab>("software");
+  // Reopen the tab the app was on before a one-click update restarted it
+  // (APP_INTEGRITY 2.7 bước 4). Read once; the elevated copy that installs
+  // leaves it for the copy the installer restarts.
+  const [tab, setTab] = useState<Tab>(() => {
+    const resumed = decodeResume(localStorage.getItem(RESUME_KEY), Date.now());
+    return resumed ?? "software";
+  });
+  const [updateLaunch, setUpdateLaunch] = useState(false);
+  useEffect(() => {
+    void api.updateLaunch().then((elevatedForUpdate) => {
+      setUpdateLaunch(elevatedForUpdate);
+      if (!elevatedForUpdate) localStorage.removeItem(RESUME_KEY);
+    });
+  }, []);
+  const saveResume = useCallback(() => {
+    localStorage.setItem(RESUME_KEY, encodeResume(tab, Date.now()));
+  }, [tab]);
 
   /** `null` while the check is still running - the app is not shown yet. */
   const [update, setUpdate] = useState<UpdateStatus | null>(null);
@@ -524,7 +540,15 @@ export default function App() {
   // stay readable; the panel cannot start anything new.
   const gate = gateToShow(update, pendingGate, running || runOpen);
   if (gate && gateKind(gate) === "lock") {
-    return <UpdateGate status={gate} locale={locale} exportSettings={exportSettings} />;
+    return (
+      <UpdateGate
+        status={gate}
+        locale={locale}
+        exportSettings={exportSettings}
+        autoStart={updateLaunch}
+        onBeforeInstall={updateLaunch ? undefined : saveResume}
+      />
+    );
   }
   if (gate && gateKind(gate) === "unofficial") {
     return <UnofficialNotice locale={locale} exportSettings={exportSettings} />;

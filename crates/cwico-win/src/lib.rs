@@ -41,6 +41,8 @@ pub mod restore;
 #[cfg(windows)]
 pub mod scanner;
 #[cfg(windows)]
+pub mod selfupdate;
+#[cfg(windows)]
 pub mod services;
 #[cfg(windows)]
 pub mod startup;

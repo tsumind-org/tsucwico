@@ -714,13 +714,29 @@ export async function exportData(_settings: ExportSettings): Promise<ExportSumma
   return { files: 4, bytes: 18_432 };
 }
 
+let updateCancelled = false;
+
+export async function cancelUpdate(): Promise<void> {
+  updateCancelled = true;
+}
+
+/** `?preview=update,fail` shows the failure state after the download. */
 export async function installUpdate(): Promise<void> {
+  updateCancelled = false;
   const total = 2_936_012;
   let downloaded = 0;
   while (downloaded < total) {
+    if (updateCancelled) {
+      throw Object.assign(new Error("the update was cancelled"), { code: "update_cancelled" });
+    }
     downloaded = Math.min(total, downloaded + 180_000);
     updateEmit?.({ downloaded, total, installing: false });
-    await sleep(90);
+    await sleep(250);
+  }
+  if (previewModes().includes("fail")) {
+    throw Object.assign(new Error("Download request failed with status: 502"), {
+      code: "update_network",
+    });
   }
   updateEmit?.({ downloaded: total, total, installing: true });
   await sleep(1500);

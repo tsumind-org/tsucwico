@@ -21,7 +21,19 @@ Older releases were tagged `tsudev-cwico-v26.8.19` (= `26.8.1901`) and
 
 ## Unreleased
 
+### Security
+
+- "Update now" no longer stages the installer in your user `%TEMP%` folder:
+  the app asks for administrator rights once, downloads the update itself,
+  checks it again against the key built into the app, and runs it from a
+  folder inside the install directory that only administrators can write.
+  A package signed for a different or older version is refused.
+
 ### Changed
+
+- "Update now" shows a Cancel button while downloading, explains a failure in
+  one sentence with Try again and Download manually, and reopens the tab you
+  were on after the restart.
 
 - One installer: the NSIS setup, still per machine (ADR-0004). The MSI is no
   longer built. Copies installed from an MSI or from the old `tsudev-cwico`
