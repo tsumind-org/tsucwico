@@ -76,6 +76,7 @@ axe 0 lỗi. Bỏ `releaseNotes.ts` + ghi chú phát hành trong cổng (nội d
 ## Phase INT1-4 - CLI + tài liệu
 
 - [ ] CLI đọc bản đệm + dấu `426` (ADR-0003 mục 11): chặn lệnh ghi, mã thoát riêng, test
+  - Tiến độ 14/12 (nhánh `feat/int1-4-cli`): lõi `offline_gate`/`lock_body_vi`/`update_hint_vi`/`CLI_EXIT_UPDATE_REQUIRED=3` + 6 test; CLI chặn `remove --apply` (mã 3), lệnh đọc chỉ cảnh báo. CÒN: test tích hợp `crates/cwico-cli/tests/` (chạy binary với `LOCALAPPDATA` tạm), `info --json` thêm trạng thái cổng, PR.
 - [ ] SECURITY.md cam kết 1, `docs/THREAT_MODEL.md` (mục 3 + mối đe doạ mới: giả bản kê, phát lại, khoá oan), ADR-0002
   mục 1, trang riêng tư website, README/CHANGELOG
 
