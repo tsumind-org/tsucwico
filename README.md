@@ -231,7 +231,7 @@ npm --prefix ui install
 cargo tauri dev
 
 # Ship it
-cargo tauri build            # -> MSI + NSIS installers
+cargo tauri build            # -> NSIS installer (no MSI since ADR-0004)
 ```
 
 ### Command line
@@ -330,7 +330,7 @@ cargo test
 - [x] Deep clean with guard rails
 - [x] Bilingual desktop app (Vietnamese / English)
 - [x] Headless CLI
-- [x] MSI and NSIS installers, built and verified on a Windows runner
+- [x] NSIS installer (per machine, Start menu group TsuMIND), built and verified on a Windows runner
 - [x] MSIX manifest and Store submission notes
 - [x] `winget` manifest generated automatically at release time
 

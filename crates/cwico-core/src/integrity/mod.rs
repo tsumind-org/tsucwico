@@ -28,7 +28,7 @@ pub const APP_HEADER: &str = "X-Tsu-App";
 /// Where this copy gets its updates from (ADR-0003 mục 6).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Channel {
-    /// GitHub Releases: the NSIS/MSI installers, winget (same MSI) and the
+    /// GitHub Releases: the NSIS installer, winget (same installer) and the
     /// in-app updater, which all update from GitHub.
     Github,
     /// `scoop install tsumind/tsucwico`: Scoop updates it, not the app.

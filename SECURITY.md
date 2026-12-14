@@ -110,8 +110,8 @@ from a tagged commit. Each release publishes `SHA256SUMS.txt`, signed keyless wi
 and build provenance attestations for every file:
 
 ```powershell
-Get-FileHash .\tsucwico_26.11.1901_windows-x64.msi -Algorithm SHA256   # compare with SHA256SUMS.txt
-gh attestation verify .\tsucwico_<version>_windows-x64.msi --repo tsumind-org/tsucwico
+Get-FileHash .\tsucwico_<version>_windows-x64-setup.exe -Algorithm SHA256   # compare with SHA256SUMS.txt
+gh attestation verify .\tsucwico_<version>_windows-x64-setup.exe --repo tsumind-org/tsucwico
 cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json `
   --certificate-identity-regexp '^https://github.com/tsumind-org/tsucwico/\.github/workflows/release\.yml@refs/tags/v' `
   --certificate-oidc-issuer https://token.actions.githubusercontent.com

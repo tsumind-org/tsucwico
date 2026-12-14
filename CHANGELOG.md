@@ -21,6 +21,16 @@ Older releases were tagged `tsudev-cwico-v26.8.19` (= `26.8.1901`) and
 
 ## Unreleased
 
+### Changed
+
+- One installer: the NSIS setup, still per machine (ADR-0004). The MSI is no
+  longer built. Copies installed from an MSI or from the old `tsudev-cwico`
+  setup are upgraded in place by the in-app update - the setup removes the
+  earlier install first, so Add/Remove Programs keeps a single "Tsu Cwico"
+  entry; settings and backups stay. The Start menu shortcut moves into a
+  `TsuMIND` group. Updates install quietly: one Windows UAC prompt when the app
+  is not already running as administrator, no installer window.
+
 ### Security
 
 - `cwico` CLI honours the version gate without going online (ADR-0003 §11): it

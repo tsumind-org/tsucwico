@@ -174,20 +174,26 @@ Phiếu nằm ở Phase/việc đã có: HD-0029 ⇒ REL-TSU-1; DL1 ⇒ TM7-B8; 
 ## Phase HD-0073 - Cài theo người dùng + cập nhật một chạm (HẠN 23/12/2026, sau đó chặn merge)
 
 Phiếu: HD-0073, DP-0003, phần còn lại HD-0085. Cần Opus (đổi nơi cài + đường nâng cấp bản đã cài).
+**Chủ dự án chốt 14/12/2026: GIỮ cài theo máy** (app tự mở lại bằng `runas` ⇒ cài theo người dùng = leo thang quyền, như XD-0059);
+phiếu **XD-0066** ở bộ quy ước đề nghị mở mục 1A cho Tauri + nâng quyền theo yêu cầu. ADR-0004.
 
-- [ ] ADR-0004: chuyển `perMachine` ⇒ `currentUser`, bỏ đích MSI (Tauri MSI luôn cài theo máy). Đường nâng cấp từ 26.11.1002/26.11.1901
-  (MSI + NSIS theo máy): bản mới phát hiện mục cài theo máy cũ ⇒ hướng dẫn gỡ/tự gỡ có xác nhận, chỉ còn MỘT mục Add/Remove Programs;
-  dữ liệu `%APPDATA%` giữ nguyên (DL1: không đổi `identifier` ở Phase này)
-- [ ] `tauri.conf.json`: `bundle.targets` bỏ `msi`, `nsis.installMode` = `currentUser`; `release.yml`, `tools/apply_winget_manifest.py`,
-  `RELEASING.md`, trang `/tai-ve/` bỏ tệp `.msi`
-- [ ] Bảng `INSTALL_LOCATIONS.md` mục 2-3 (chương trình, dữ liệu, bộ đệm/nhật ký, lối tắt) đối chiếu bản đang phát hành ⇒ mục Kết quả DP-0003
-- [ ] Luồng "Cập nhật ngay" theo `APP_INTEGRITY.md` 2.7 + test 6 ca (a)-(f); `app-integrity.json`: `install_scope` = `per-user`,
-  `silent_update`, `update_gate.test`, `update_gate.silent_test`
-- [ ] `release.yml` chạy `.standards/scripts/check-install-update.sh` TRƯỚC bước tạo Release (8.1)
+- [x] ADR-0004 (14/12): giữ `perMachine`, bỏ đích MSI; hook NSIS gỡ MSI cũ theo UpgradeCode (`MsiEnumRelatedProductsW` + `msiexec /x /qn`)
+  + NSIS tên cũ, chuyển lối tắt vào `Start Menu\Programs\TsuMIND` ⇒ một mục Add/Remove Programs; dữ liệu giữ nguyên (DL1: không đổi
+  `identifier` ở Phase này). Updater 2.10.1/2.14.1 lùi về khoá `windows-x86_64` khi thiếu `-msi` (đã đọc mã nguồn)
+- [x] `tauri.conf.json`: `targets: ["nsis"]`, `startMenuFolder: "TsuMIND"`, updater `quiet`, bỏ khối `wix`; `release.yml`,
+  `tools/winget-manifest.ps1` (`nullsoft`), `tools/apply_winget_manifest.py`, `packaging/package.json`, `RELEASING.md`, SECURITY/SIGNING/README,
+  `tools/sandbox/` bỏ `.msi` (trang `/tai-ve/` không có MSI)
+- [ ] Biên dịch thử hook NSIS: `release.yml` chạy tay (không publish) trên nhánh - artifact `installers` có `*-setup.exe`
+- [ ] Bảng `INSTALL_LOCATIONS.md` mục 2-3 (chương trình, dữ liệu, bộ đệm/nhật ký, lối tắt) đối chiếu bản đang phát hành ⇒ `docs/ARCHITECTURE.md`
+  (chưa có tệp) + mục Kết quả DP-0003
+- [ ] Luồng "Cập nhật ngay" theo `APP_INTEGRITY.md` 2.7 + test 6 ca (a)-(f); `app-integrity.json`: `silent_update`, `update_gate.test`,
+  `update_gate.silent_test` (`install_scope: "per-machine"` + `admin_required` đã khai 14/12). Kèm trả lời XD-0066 mục 2.3 (TOCTOU tệp tạm)
+- [x] `release.yml` chạy `.standards/scripts/check-install-update.sh` TRƯỚC bước tạo Release (8.1) - bước "Install and update gate"
 - [ ] `nang-ban-ke.py --channel tu-dong --version tu-release --dry-run` đạt (HD-0085); ruleset thẻ `v*` có bảo vệ, thiếu ⇒ phiếu `XD`
-- [ ] Thử nâng cấp trong Windows Sandbox (`tools/sandbox/`) - 👤 nếu Sandbox chưa chạy được (phiếu SB1)
+- [ ] Thử nâng cấp trong Windows Sandbox (`tools/sandbox/`, đường `msi` + `nsis`) - 👤 nếu Sandbox chưa chạy được (phiếu SB1)
+- [ ] Bộ quy ước xử lý XD-0066 ⇒ đối chiếu lại `admin_required`/cổng
 
-Nghiệm thu: `check-install-update.sh` thoát 0; `check-standards.sh` hết 2 lưu ý cổng cài đặt; CI xanh; ADR-0004 gộp.
+Nghiệm thu: `check-install-update.sh` thoát 0 (phụ thuộc XD-0066); `check-standards.sh` hết 2 lưu ý cổng cài đặt; CI xanh; ADR-0004 gộp.
 
 ## Phase HD-0100 - Dữ liệu ở thiết bị: gỡ Pro/đăng nhập, khai đường mạng, modal ra ngoài app
 

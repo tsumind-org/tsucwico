@@ -157,7 +157,7 @@ Trusted Signing:
           trusted-signing-account-name: ${{ secrets.TRUSTED_SIGNING_ACCOUNT }}
           certificate-profile-name: ${{ secrets.TRUSTED_SIGNING_PROFILE }}
           files-folder: app/src-tauri/target/release/bundle
-          files-folder-filter: msi,exe
+          files-folder-filter: exe
           file-digest: SHA256
           timestamp-rfc3161: http://timestamp.acs.microsoft.com
           timestamp-digest: SHA256
@@ -166,7 +166,7 @@ Trusted Signing:
 Two things to get right:
 
 * **Sign the `.exe` inside the bundle as well as the installers.** Signing
-  only the MSI leaves the application itself unsigned, and SmartScreen
+  only the setup leaves the application itself unsigned, and SmartScreen
   evaluates what actually runs.
 * **Always timestamp.** Without `timestamp-rfc3161`, every signature stops
   validating the day the certificate expires - including on releases already

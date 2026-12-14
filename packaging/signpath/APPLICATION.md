@@ -97,8 +97,8 @@ Two reasons beyond the usual:
 ## Build pipeline
 
 GitHub Actions, `.github/workflows/release.yml`, on `windows-latest`.
-Triggered by a tag matching `v*` (`v26.11.1901`). Produces an MSI (WiX) and an
-NSIS installer via the Tauri bundler, plus a CLI binary.
+Triggered by a tag matching `v*` (`v26.11.1901`). Produces an NSIS installer via the
+Tauri bundler (no MSI since ADR-0004), plus a CLI binary.
 
 A signing step would be inserted after the build and before the artefacts are
 uploaded; [`docs/SIGNING.md`](../../docs/SIGNING.md) describes where.

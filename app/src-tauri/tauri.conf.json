@@ -38,7 +38,6 @@
   "bundle": {
     "active": true,
     "targets": [
-      "msi",
       "nsis"
     ],
     "icon": [
@@ -61,6 +60,7 @@
       "digestAlgorithm": "sha256",
       "nsis": {
         "installMode": "perMachine",
+        "startMenuFolder": "TsuMIND",
         "languages": [
           "English",
           "Vietnamese"
@@ -70,14 +70,6 @@
         "headerImage": "installer/nsis-header.bmp",
         "sidebarImage": "installer/nsis-sidebar.bmp",
         "installerHooks": "installer/hooks.nsh"
-      },
-      "wix": {
-        "language": [
-          "en-US"
-        ],
-        "bannerPath": "installer/wix-banner.bmp",
-        "dialogImagePath": "installer/wix-dialog.bmp",
-        "upgradeCode": "96371ec9-5fcd-5edb-a65d-8641d9975827"
       }
     },
     "createUpdaterArtifacts": true
@@ -89,7 +81,7 @@
       ],
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDNBMDU5NzhFODY4QkU3Q0UKUldUTzU0dUdqcGNGT293UVN1Q28zbWhjNXdqL2o3NEM1OHRCWlVIQkdNWjZEZWNER1Y5S01RSlEK",
       "windows": {
-        "installMode": "passive"
+        "installMode": "quiet"
       }
     }
   }

@@ -1,11 +1,26 @@
 {
   "v": 1,
   "product": "tsucwico",
-  "channels": ["github", "scoop"],
-  "platforms": ["windows"],
+  "channels": [
+    "github",
+    "scoop"
+  ],
+  "platforms": [
+    "windows"
+  ],
+  "install_scope": "per-machine",
+  "admin_required": {
+    "reason": "Gỡ phần mềm, dịch vụ, gói AppX cho mọi người dùng, ghi HKLM và tạo điểm khôi phục cần quyền quản trị. App chạy quyền thường và tự mở lại bằng quyền quản trị (ShellExecute runas) khi người dùng bấm gỡ; tệp chạy được nâng quyền phải nằm ở Program Files (chỉ quản trị viên ghi), nếu không mã độc quyền thường thay tệp rồi chờ UAC = leo thang quyền (INSTALL_LOCATIONS.md 1A, ADR-0004).",
+    "elevation": "runas-theo-yeu-cau",
+    "source": "app/src-tauri/src/lib.rs",
+    "xd": "tsumind-standards logs/handover/20261214_XD-0066_tsucwico-tauri-nang-quyen-theo-yeu-cau.md"
+  },
   "version_raise": {
     "environment": "versions",
     "workflow": ".github/workflows/kenh-phat-hanh.yml",
-    "scoop": { "manifest": "tsucwico", "asset": "tsucwico_{version}_windows-x64-cli.exe" }
+    "scoop": {
+      "manifest": "tsucwico",
+      "asset": "tsucwico_{version}_windows-x64-cli.exe"
+    }
   }
 }

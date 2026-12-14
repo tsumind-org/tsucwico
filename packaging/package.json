@@ -29,11 +29,6 @@
       "file": "tsucwico_{version}_windows-x64-setup.exe",
       "kind": "installer",
       "installer": "nullsoft"
-    },
-    "windows-x64-msi": {
-      "file": "tsucwico_{version}_windows-x64.msi",
-      "kind": "installer",
-      "installer": "wix"
     }
   },
   "channels": [

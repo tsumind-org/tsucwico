@@ -41,7 +41,6 @@ jobs:
                    app/src-tauri/icons/icon.ico app/src-tauri/icons/32x32.png \
                    app/src-tauri/icons/128x128.png app/src-tauri/icons/128x128@2x.png \
                    app/src-tauri/installer/nsis-header.bmp app/src-tauri/installer/nsis-sidebar.bmp \
-                   app/src-tauri/installer/wix-banner.bmp app/src-tauri/installer/wix-dialog.bmp \
                    ui/public/brand/logo-cwico-256.png ui/public/brand/logo-tsumind-96.png \
                    ui/public/brand/favicon.ico ui/public/brand/favicon-32.png; do
             test -s "$f" || { echo "Thiếu tài sản bắt buộc: $f (BRAND_ASSETS.md mục 12)"; exit 1; }
@@ -53,7 +52,7 @@ jobs:
           win = conf["bundle"]["windows"]
           paths = list(conf["bundle"]["icon"]) + [
               win["nsis"][k] for k in ("installerIcon", "headerImage", "sidebarImage")
-          ] + [win["wix"][k] for k in ("bannerPath", "dialogImagePath")]
+          ]  # no "wix" block since ADR-0004 (NSIS only)
           missing = [p for p in paths if not (base / p).is_file()]
           if missing:
               sys.exit(f"tauri.conf.json trỏ tới tệp không có: {missing}")
