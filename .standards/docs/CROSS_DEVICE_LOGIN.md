@@ -1,7 +1,11 @@
-# ĐĂNG NHẬP CHÉO THIẾT BỊ BẰNG MÃ QR - mọi sản phẩm tsudev hạng A, B (v1.2.0)
+# ĐĂNG NHẬP CHÉO THIẾT BỊ BẰNG MÃ QR - mọi sản phẩm TsuMIND hạng A, B (v1.3.0)
+
+> **⚠️ LỊCH SỬ với người dùng sản phẩm từ 02/12/2026 (bộ quy ước v12.0.0, [ADR-0008](adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md))**: sản
+> phẩm TsuMIND **không có** tài khoản/đăng nhập cho người dùng. KHÔNG áp tài liệu này cho mã mới của sản phẩm; chỉ dùng để gỡ đúng chỗ ở
+> sản phẩm đã phát hành (phiếu con NB1R) và cho cổng quản trị của chủ dự án (`CONTROL_PLANE.md`).
 
 > Chuẩn bắt buộc cho tính năng "Quét để đăng nhập": dùng một thiết bị **đã đăng nhập** để đăng nhập thiết bị **mới**,
-> bằng mã QR cộng một **mã khớp** gõ tay. Áp dụng cho web, desktop và app di động có tài khoản tsudev
+> bằng mã QR cộng một **mã khớp** gõ tay. Áp dụng cho web, desktop và app di động có tài khoản TsuMIND
 > ([`AUTH_AND_ACCOUNT.md`](AUTH_AND_ACCOUNT.md) mục 1, hạng A và B; hạng C `MAY`).
 >
 > Căn cứ thiết kế: RFC 8628 (Device Authorization Grant), RFC 9449 (DPoP), bản nháp IETF
@@ -26,12 +30,12 @@
 
 | Vai | Là ai | Việc |
 | --- | --- | --- |
-| **Thiết bị xác nhận** (approver) | Thiết bị **đã đăng nhập** tài khoản tsudev | Bấm Cho phép, **hiển thị mã khớp** |
+| **Thiết bị xác nhận** (approver) | Thiết bị **đã đăng nhập** tài khoản TsuMIND | Bấm Cho phép, **hiển thị mã khớp** |
 | **Thiết bị mới** (requester) | Thiết bị muốn đăng nhập | **Gõ mã khớp**, nhận phiên |
 
 | Luồng | Ai hiện QR | Ai quét | Ví dụ |
 | --- | --- | --- | --- |
-| **Đ1 - Đẩy** | Thiết bị xác nhận (PC đã đăng nhập, mục "Đăng nhập trên điện thoại") | Thiết bị mới (app điện thoại, nút "Quét để đăng nhập" ở màn đăng nhập) | Đang dùng tsudev.com trên PC, muốn vào app Quly Thu Chi trên điện thoại |
+| **Đ1 - Đẩy** | Thiết bị xác nhận (PC đã đăng nhập, mục "Đăng nhập trên điện thoại") | Thiết bị mới (app điện thoại, nút "Quét để đăng nhập" ở màn đăng nhập) | Đang dùng tsumind.com trên PC, muốn vào app Quly Thu Chi trên điện thoại |
 | **Đ2 - Kéo** | Thiết bị mới (màn đăng nhập web/desktop, khung "Mã QR") | Thiết bị xác nhận (app điện thoại đã đăng nhập, "Quét QR") | Điện thoại đã đăng nhập, muốn vào TsuFiles trên PC |
 
 Quy tắc chung của cả hai luồng, `MUST`:
@@ -39,10 +43,10 @@ Quy tắc chung của cả hai luồng, `MUST`:
 - Mã khớp **luôn hiện trên thiết bị xác nhận** và **luôn gõ trên thiết bị mới**. Người cầm thiết bị mới phải
   nhìn thấy màn hình của thiết bị đã đăng nhập - đây là bằng chứng "cùng một người, ngồi cùng một chỗ".
 - Thiết bị xác nhận **phải bấm Cho phép** sau khi xem thông tin thiết bị mới (mục 6.3), TRƯỚC khi mã khớp hiện ra.
-- Kết quả của luồng là một **vé dùng một lần (60 giây)** mà IdP đổi thành **phiên đăng nhập tsudev.com** trên thiết bị
+- Kết quả của luồng là một **vé dùng một lần (60 giây)** mà IdP đổi thành **phiên đăng nhập tsumind.com** trên thiết bị
   mới (NextAuth, provider `qr`, như passkey). Từ phiên đó mọi app đi tiếp luồng OIDC Authorization Code + PKCE như cũ
   ([`AUTH_AND_ACCOUNT.md`](AUTH_AND_ACCOUNT.md) mục 4) - SSO có sẵn, IdP KHÔNG tự đúc authorization code ngoài luồng
-  chuẩn (v1.1.0, bản cài đặt tsudev). QR **không bao giờ** chở token, mật khẩu, khoá E2EE hay dữ liệu tài khoản.
+  chuẩn (v1.1.0, bản cài đặt TsuMIND). QR **không bao giờ** chở token, mật khẩu, khoá E2EE hay dữ liệu tài khoản.
 - App native (QR3): bộ quét trong app kiểm tiền tố rồi **mở chính URL đã quét trong trình duyệt hệ thống** (Custom
   Tab / ASWebAuthenticationSession) - trang `/x/<id>` làm phần còn lại; sau đó app gọi `/authorize` trong cùng trình
   duyệt hệ thống và nhận mã ngay nhờ phiên vừa có. Vai xác nhận trong app (Đ2) gọi `/api/xd/scan|approve` bằng access
@@ -51,16 +55,16 @@ Quy tắc chung của cả hai luồng, `MUST`:
 ## 2. Kiến trúc: chỉ IdP làm
 
 ```
- Thiết bị mới (trình duyệt / app)         tsudev.com (IdP)                    Thiết bị xác nhận
+ Thiết bị mới (trình duyệt / app)         tsumind.com (IdP)                    Thiết bị xác nhận
  --------------------------------         ----------------                    -----------------
- cookie HttpOnly `poll` <-- tạo/nhận ---- OidcPayload XdSession (chỉ băm) <---- phiên tsudev / access token
+ cookie HttpOnly `poll` <-- tạo/nhận ---- OidcPayload XdSession (chỉ băm) <---- phiên TsuMIND / access token
  thăm dò status ---------------------->   trạng thái, mã khớp (HMAC)   <---- quét / Cho phép ⇒ hiện mã
- gõ mã ⇒ cookie vé ⇒ NextAuth `qr` ---->  phiên tsudev.com ⇒ OIDC /authorize + PKCE như cũ cho mọi app
+ gõ mã ⇒ cookie vé ⇒ NextAuth `qr` ---->  phiên tsumind.com ⇒ OIDC /authorize + PKCE như cũ cho mọi app
 ```
 
-- `MUST` chỉ một nơi cài đặt: IdP `tsudev.com`. RP `MUST NOT` tự dựng phiên QR, bảng phiên, hay mã khớp riêng; RP chỉ
-  gọi API mục 7 qua gói dùng chung (`tsudev_ui` cho Flutter, `@tsudev/auth` cho web/desktop JS, crate Rust nếu có).
-- Màn xác nhận trên PC (Đ1) `MUST` là trang của IdP (`https://tsudev.com/tai-khoan/thiet-bi/qr`), mở bằng trình duyệt
+- `MUST` chỉ một nơi cài đặt: IdP `tsumind.com`. RP `MUST NOT` tự dựng phiên QR, bảng phiên, hay mã khớp riêng; RP chỉ
+  gọi API mục 7 qua gói dùng chung (`tsumind_ui` cho Flutter, `@tsumind/auth` cho web/desktop JS, crate Rust nếu có).
+- Màn xác nhận trên PC (Đ1) `MUST` là trang của IdP (`https://tsumind.com/tai-khoan/thiet-bi/qr`), mở bằng trình duyệt
   hệ thống, vì phiên đăng nhập PC đáng tin nằm ở IdP.
 - Màn đăng nhập web/desktop của RP hiện QR (Đ2) `MUST` là trang IdP (`/dang-nhap`, khung "Mã QR") trong chính luồng
   `/authorize` - RP không phải sửa gì ngoài việc bật tham số `prompt=login` như cũ.
@@ -72,7 +76,7 @@ Quy tắc chung của cả hai luồng, `MUST`:
 
 | # | Tấn công | Ví dụ | Chặn bằng (`MUST`) |
 | --- | --- | --- | --- |
-| T1 | **QRLJacking** (lừa nạn nhân quét QR của kẻ tấn công) | Trang giả "quét để nhận quà" nhúng QR Đ2 thật lấy từ máy kẻ tấn công | (a) Màn Cho phép hiện app, thiết bị, trình duyệt, **thành phố/quốc gia theo IP** của thiết bị mới + cảnh báo cố định mục 6.3; (b) khác quốc gia với thiết bị xác nhận ⇒ từ chối; (c) mã khớp phải gõ trên thiết bị mới - nạn nhân không ngồi trước máy kẻ tấn công nên không có chỗ gõ; trang giả xin "nhập mã vào đây" bị cảnh báo mục 6.3 chặn ("tsudev KHÔNG BAO GIỜ hỏi mã này qua trang/tin nhắn"); (d) thông báo + email "Đăng nhập mới bằng QR" kèm nút "Không phải tôi - đăng xuất ngay" |
+| T1 | **QRLJacking** (lừa nạn nhân quét QR của kẻ tấn công) | Trang giả "quét để nhận quà" nhúng QR Đ2 thật lấy từ máy kẻ tấn công | (a) Màn Cho phép hiện app, thiết bị, trình duyệt, **thành phố/quốc gia theo IP** của thiết bị mới + cảnh báo cố định mục 6.3; (b) khác quốc gia với thiết bị xác nhận ⇒ từ chối; (c) mã khớp phải gõ trên thiết bị mới - nạn nhân không ngồi trước máy kẻ tấn công nên không có chỗ gõ; trang giả xin "nhập mã vào đây" bị cảnh báo mục 6.3 chặn ("TsuMIND KHÔNG BAO GIỜ hỏi mã này qua trang/tin nhắn"); (d) thông báo + email "Đăng nhập mới bằng QR" kèm nút "Không phải tôi - đăng xuất ngay" |
 | T2 | Nhìn trộm/chụp QR trên màn hình | Người đứng sau chụp QR Đ1 trên PC | QR chỉ là lời mời; vẫn cần Cho phép trên PC + mã khớp hiện trên PC sau khi quét. QR đổi mỗi 30 giây, sống tối đa 120 giây |
 | T3 | **Nhầm tài khoản** (login CSRF) | Kẻ tấn công cho nạn nhân quét QR Đ1 từ PC của kẻ tấn công ⇒ app nạn nhân vào tài khoản kẻ tấn công, nhập dữ liệu thật vào đó | Thiết bị mới hiện email che (`ng***@gmail.com`) + ảnh đại diện của tài khoản sắp vào, nút "Đúng tài khoản của tôi" TRƯỚC khi nhận phiên |
 | T4 | Đoán mã khớp | Script thử mã | 40 bit, sai **3 lần** ⇒ huỷ phiên; giới hạn theo IP + tài khoản (mục 5) |
@@ -80,23 +84,31 @@ Quy tắc chung của cả hai luồng, `MUST`:
 | T6 | Phát lại | Dùng lại QR/mã/vé cũ | Mỗi bí mật dùng một lần; trạng thái chỉ đi một chiều (mục 4.3); vé đổi xong bản ghi bị xoá |
 | T7 | Rò cơ sở dữ liệu | Lộ bảng `xd_sessions` | Chỉ lưu **SHA-256** của bí mật QR, `poll_token`, mã khớp (bí mật ≥ 128 bit nên băm nhanh là đủ; mã khớp 40 bit băm **HMAC-SHA-256 với khoá máy chủ** để chặn dò ngược); bản ghi xoá sau 10 phút |
 | T8 | Thiết bị xác nhận bị chiếm | Điện thoại mất | Cho phép QR đòi **mở khoá cục bộ** (sinh trắc/PIN của app) và phiên IdP còn mới (≤ 30 ngày, không bị hạn chế mục 9 AUTH); trang Phiên đăng nhập cho đăng xuất từ xa |
-| T9 | QR độc giả mạo tên miền | QR trỏ `tsudev.com.evil.io` | Bộ quét trong app `MUST` so khớp **tuyệt đối** tiền tố `https://tsudev.com/x/`; sai ⇒ "Mã QR này không phải của tsudev", không mở liên kết |
+| T9 | QR độc giả mạo tên miền | QR trỏ `tsudev.com.evil.io` | Bộ quét trong app `MUST` so khớp **tuyệt đối** (cả scheme, host, cổng, đường dẫn) với **danh sách tiền tố cố định** (mục 4.0): `https://tsudev.com/x/` và `https://tsumind.com/x/` (giai đoạn chuyển D-15, v1.3.0); `MUST NOT` nhận subdomain, cổng khác, host đọc từ cấu hình/máy chủ hay so khớp `endsWith`/`contains`; sai ⇒ "Mã QR này không phải của TsuMIND", không mở liên kết |
 
 Rủi ro còn lại, chấp nhận có ghi nhận: người dùng cố tình đọc mã khớp cho kẻ lừa đảo qua điện thoại. Chặn bằng câu cảnh
 báo trên màn hiện mã (mục 6.3) và email sau đăng nhập; giống chuẩn OTP ngân hàng.
 
 ## 4. Giao thức
 
+**4.0 Tiền tố QR trong giai đoạn đổi tên miền** (v1.3.0, phiếu TM7X, `TSUMIND_MIGRATION.md` D-15):
+
+- Bộ quét (app, `tsumind_ui`, `@tsumind/auth`) `MUST` nhận đúng **hai** tiền tố viết cứng trong mã:
+  `https://tsudev.com/x/` và `https://tsumind.com/x/`. Danh sách này đóng: không thêm host khác, không đọc từ cấu hình
+  hay máy chủ. Tên miền cũ giữ vĩnh viễn (D-10) nên tiền tố cũ không bị gỡ.
+- IdP `MUST` **phát** QR với `https://tsumind.com/x/` (từ 04/12/2026: chưa có người dùng thật nên không cần giai đoạn chờ,
+  `NAMING_CONVENTION.md` mục 21.1). Phiên website chính đổi theo phiếu `HD-0007.tsumind`.
+
 ### 4.1. Đ2 - Kéo (thiết bị mới hiện QR)
 
 1. Thiết bị mới (trang `/login` của IdP, mục "Đăng nhập bằng mã QR") gọi `create-pull` ⇒ nhận `{id, k}`, BFF đặt cookie
-   `poll`. Hiện QR `https://tsudev.com/x/<id>?f=k#<k>` (`k` sau `#` - không vào log máy chủ/proxy). Chưa ai quét sau
+   `poll`. Hiện QR `https://tsumind.com/x/<id>?f=k#<k>` (`k` sau `#` - không vào log máy chủ/proxy). Chưa ai quét sau
    30 giây ⇒ tạo phiên mới (QR đổi).
 2. Thiết bị xác nhận quét (camera điện thoại mở `/x/<id>` bằng trình duyệt đã đăng nhập, hoặc nút "Quét QR" trong app)
    ⇒ `scan {id, k}` ⇒ thấy thông tin thiết bị mới (mục 6.3).
 3. Bấm **Cho phép** ⇒ `approve` ⇒ IdP sinh mã khớp, trả **chỉ cho** thiết bị xác nhận.
 4. Thiết bị mới thăm dò `status` thấy `awaiting_code` ⇒ hiện ô "Nhập mã hiện trên điện thoại".
-5. Gõ mã ⇒ `verify` ⇒ BFF đặt cookie vé ⇒ `signIn('qr')` ⇒ phiên tsudev.com ⇒ chuyển về `callbackUrl` (kể cả
+5. Gõ mã ⇒ `verify` ⇒ BFF đặt cookie vé ⇒ `signIn('qr')` ⇒ phiên tsumind.com ⇒ chuyển về `callbackUrl` (kể cả
    interaction OIDC của app đang chờ).
 
 ### 4.2. Đ1 - Đẩy (thiết bị đã đăng nhập hiện QR)
@@ -137,13 +149,13 @@ cùng quét một QR ⇒ chỉ thiết bị đầu thắng, thiết bị sau nh�
 
 - Mục Tài khoản của app ([`AUTH_AND_ACCOUNT.md`](AUTH_AND_ACCOUNT.md) mục 2.1) có nút **"Quét để đăng nhập"**. Quét
   xong app mở URL trong trình duyệt hệ thống; mã khớp `MUST` chỉ gõ trên trang của cổng, không gõ trong app.
-- Mở camera kèm dòng hướng dẫn: *"Trên máy tính đã đăng nhập, mở tsudev.com ⇒ Tài khoản ⇒ Đăng nhập trên điện thoại."*
+- Mở camera kèm dòng hướng dẫn: *"Trên máy tính đã đăng nhập, mở tsumind.com ⇒ Tài khoản ⇒ Đăng nhập trên điện thoại."*
 - Xin quyền camera **lúc bấm**, không lúc mở app; từ chối quyền ⇒ hướng dẫn mở Cài đặt, không chặn lối vào khác.
 
 ### 6.2. Thiết bị mới - web/desktop (Đ2)
 
 - Trang `/login` của IdP: nút "Đăng nhập bằng mã QR" trong nhóm "Thêm tuỳ chọn đăng nhập" mở khung QR.
-- Dưới QR: *"Mở app tsudev bất kỳ trên điện thoại đã đăng nhập ⇒ Quét QR."* + đồng hồ đếm ngược + nút làm mới.
+- Dưới QR: *"Mở app TsuMIND bất kỳ trên điện thoại đã đăng nhập ⇒ Quét QR."* + đồng hồ đếm ngược + nút làm mới.
 - Sau khi được Cho phép: thay QR bằng ô nhập 8 ký tự (tự nhảy ô, dán được, `autocomplete="one-time-code"`).
 
 ### 6.3. Thiết bị xác nhận - màn Cho phép và màn hiện mã
@@ -156,14 +168,14 @@ mới gửi), loại thiết bị + hệ điều hành + trình duyệt, **thàn
 > thoại, hãy bấm Từ chối.
 
 Hai nút cùng cỡ: **Từ chối** (mặc định focus) và **Cho phép**. Màn hiện mã khớp `MUST` có dòng:
-*"Nhập mã này trên thiết bị mới. tsudev không bao giờ hỏi mã này qua điện thoại, tin nhắn hay trang web khác."*
+*"Nhập mã này trên thiết bị mới. TsuMIND không bao giờ hỏi mã này qua điện thoại, tin nhắn hay trang web khác."*
 
 ### 6.4. Thông điệp chuẩn (dùng nguyên văn)
 
 | Tình huống | Nội dung |
 | --- | --- |
 | QR hết hạn | `Mã QR đã hết hạn. Đang tạo mã mới...` |
-| QR không phải của tsudev | `Mã QR này không phải của tsudev.` |
+| QR không phải của TsuMIND | `Mã QR này không phải của TsuMIND.` |
 | QR đã dùng | `Mã QR này đã được dùng. Tạo mã mới trên thiết bị kia.` |
 | Bị từ chối | `Yêu cầu đăng nhập đã bị từ chối trên thiết bị kia.` |
 | Sai mã khớp | `Mã chưa đúng. Còn {n} lần thử.` |
@@ -174,7 +186,7 @@ Hai nút cùng cỡ: **Từ chối** (mặc định focus) và **Cho phép**. M�
 
 Trình duyệt gọi BFF `POST /api/xd/<hành động>`; BFF chuyển tới auth-service `/api/identity/xd/<hành động>` (thiết bị
 mới: công khai; thiết bị xác nhận: bắt buộc phiên). `redeem` CHỈ NextAuth phía máy chủ gọi. Mã QR:
-`https://tsudev.com/x/<id>?f=k#<bí mật>` (Đ2 kéo) hoặc `?f=d` (Đ1 đẩy). Màn Đ1 trên PC: `/settings/security#qr`.
+`https://tsumind.com/x/<id>?f=k#<bí mật>` (Đ2 kéo) hoặc `?f=d` (Đ1 đẩy). Màn Đ1 trên PC: `/settings/security#qr`.
 
 | Hành động | Ai gọi | Xác thực |
 | --- | --- | --- |

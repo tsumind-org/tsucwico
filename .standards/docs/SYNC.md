@@ -1,4 +1,4 @@
-# ĐỒNG BỘ BỘ QUY ƯỚC - repo con luôn ở trạng thái mới nhất (v3.1.2)
+# ĐỒNG BỘ BỘ QUY ƯỚC - repo con luôn ở trạng thái mới nhất (v3.3.0)
 
 > Quy ước chỉ có giá trị khi mọi repo thực sự đang chạy cùng một bản. Tài liệu
 > này mô tả cơ chế bắt buộc để repo con biết mình đang ở bản nào, và biết ngay
@@ -7,7 +7,7 @@
 ## 1. Mô hình
 
 ```
-                tsudev-standards  (Public, nguồn chân lý)
+                tsumind-standards  (Public, nguồn chân lý)
                         |
                         |  scripts/sync-standards.sh  (không cần token)
                         v
@@ -74,7 +74,7 @@ touch logs/handover/.gitkeep
 
 # 6. Commit toàn bộ
 git add .standards .standards-version .gitignore logs scripts
-git commit -m "chore(standards): đồng bộ bộ quy ước tsudev v3.1.0"
+git commit -m "chore(standards): đồng bộ bộ quy ước TsuMIND v3.1.0"
 ```
 
 Sau bước này, repo con `MUST` có `AGENTS.md` ở gốc trỏ về `.standards/AGENTS.md`
@@ -98,6 +98,16 @@ lần Prettier chạy qua là đủ đổi dấu cách và xuống dòng, làm l
 dung công việc, và người ta bắt đầu học cách bỏ qua nó.
 
 Đây là lỗi có thật, gặp ngay ở repo đầu tiên áp bộ quy ước v2.
+
+### 3.2. Lần đồng bộ đầu là PR riêng
+
+Lần đồng bộ đầu (repo nhập hệ) `MUST` là **một PR riêng chỉ gồm `.standards/` + `.standards-version`** (kèm `scripts/check-standards.sh`,
+`scripts/sync-standards.sh` do gói đồng bộ đặt); phần hồ sơ repo (`AGENTS.md`, `.gitignore`, `logs/`, thay gạch dài hàng loạt...) đi PR sau,
+rebase lên `main` sau khi PR đầu đã gộp. PR thay hàng loạt (gạch dài, định dạng) `SHOULD` tách khỏi PR có thay đổi nghĩa.
+
+**Vì sao:** `.standards/` đã hơn 200 tệp; gộp chung với hồ sơ repo dễ vượt 300 tệp, ngưỡng API diff GitHub từ chối (HTTP 406) - người rà và
+`duyet-pr.py` không đọc được diff nên không duyệt được. Tách riêng thì PR đầu rà bằng cách đối chiếu `MANIFEST.sha256`
+(`./scripts/sync-standards.sh --check`), PR sau đọc được toàn diff. Nguồn: phiếu KN-0036 (wedding-sumy, 08/12/2026).
 
 ## 4. Cập nhật định kỳ
 
@@ -140,7 +150,7 @@ trước khi merge.
 > trả lời **câu thứ hai** trong khi đứng ở vị trí cổng chặn merge. Hệ quả: mỗi
 > lần trung tâm phát hành, CI trên `main` của **mọi** repo con đỏ ngay lập tức
 > dù chúng không làm gì sai, và việc ghim theo nhãn ở mục 7 trở thành vô nghĩa.
-> Chuyện này xảy ra thật ngày 25/08/2026 với repo `tsudev`.
+> Chuyện này xảy ra thật ngày 25/08/2026 với repo `tsudev` (nay `tsumind`).
 >
 > Từ `v3.1.0`, `--check` **mặc định đối chiếu với đúng nhãn ghi trong
 > `.standards-version`**. Muốn hỏi câu thứ hai thì truyền tay `--ref main`.
@@ -209,6 +219,18 @@ jobs:
           commit-message: 'chore(standards): đồng bộ bộ quy ước'
           delete-branch: true
 ```
+
+### 5.3. Sau mỗi lần đồng bộ: checklist trước khi commit (MUST - v3.2.0, phiếu KN-0002)
+
+1. **Artifact sinh từ `.standards/tokens`** (bảng màu sản phẩm, CSS biến, `*.generated.ts`...) `MUST` được sinh lại rồi chạy cổng token của
+   repo **trước** khi commit - chúng lệch im lặng khi bản sao đổi, và cổng thường chỉ chạy ở CI. `sync-standards.sh` (từ 13.17.3) in
+   `LƯU Ý: ./.standards/tokens đã đổi` kèm script npm có vẻ liên quan khi phát hiện đổi. Repo có artifact như vậy `SHOULD` đưa cổng token
+   vào pre-push.
+2. Chạy `./scripts/check-standards.sh` và mọi cổng CI chạy được cục bộ (lint, test, cổng sinh `--check`).
+3. `sync-standards.sh` in `CẢNH BÁO: scripts/sync-standards.sh khác bản trung tâm` ⇒ chép bản mới (`cp` theo dòng in ra) rồi **chạy sync lần
+   nữa**: script cố ý không tự ghi đè chính nó, nên bản sync rất cũ (< 13.10.1) chỉ chép cổng `.py` (vd. `tsu-phieu.py`) ở lần chạy thứ hai.
+4. Commit `.standards/`, `.standards-version`, `scripts/check-standards.sh`, `scripts/sync-standards.sh` (nếu đổi) và artifact vừa sinh
+   trong **cùng một PR**.
 
 ## 6. Bảo đảm toàn vẹn
 
