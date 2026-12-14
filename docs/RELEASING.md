@@ -132,7 +132,7 @@ Before publishing, confirm on the draft:
   then refuses to install. Users are stuck behind a wall with a broken button,
   and the only way out is downloading a fresh installer by hand.
 
-- [ ] **First release without MSI** (ADR-0004): `tools/sandbox/` both paths (`msi`, `nsis`) - after `setup.exe /P /UPDATE` one "Tsu Cwico" entry in Add/Remove Programs, data kept, shortcut in `Start Menu\Programs\TsuMIND`
+- [ ] **First release without MSI** (ADR-0004): `tools/sandbox/` both paths (`msi`, `nsis`) - after `setup.exe /P /UPDATE` one "Tsu Cwico" entry in Add/Remove Programs, data kept, shortcut in `Start Menu\Programs\TsuMIND` (TMNC-EXCEPTION: the entry shows productName, kept until TM7-B8)
 - [ ] Ideally: install the setup on a Windows machine and run it once
 
 ### 6. Publish

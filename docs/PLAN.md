@@ -178,7 +178,7 @@ Phiếu: HD-0073, DP-0003, phần còn lại HD-0085. Cần Opus (đổi nơi c�
 phiếu **XD-0066** ở bộ quy ước đề nghị mở mục 1A cho Tauri + nâng quyền theo yêu cầu. ADR-0004.
 
 - [x] ADR-0004 (14/12): giữ `perMachine`, bỏ đích MSI; hook NSIS gỡ MSI cũ theo UpgradeCode (`MsiEnumRelatedProductsW` + `msiexec /x /qn`)
-  + NSIS `tsudev-cwico`, chuyển lối tắt vào `Start Menu\Programs\TsuMIND` ⇒ một mục Add/Remove Programs; dữ liệu giữ nguyên (DL1: không đổi
+  + NSIS tên cũ, chuyển lối tắt vào `Start Menu\Programs\TsuMIND` ⇒ một mục Add/Remove Programs; dữ liệu giữ nguyên (DL1: không đổi
   `identifier` ở Phase này). Updater 2.10.1/2.14.1 lùi về khoá `windows-x86_64` khi thiếu `-msi` (đã đọc mã nguồn)
 - [x] `tauri.conf.json`: `targets: ["nsis"]`, `startMenuFolder: "TsuMIND"`, updater `quiet`, bỏ khối `wix`; `release.yml`,
   `tools/winget-manifest.ps1` (`nullsoft`), `tools/apply_winget_manifest.py`, `packaging/package.json`, `RELEASING.md`, SECURITY/SIGNING/README,
