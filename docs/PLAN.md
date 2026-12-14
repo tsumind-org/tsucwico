@@ -211,6 +211,8 @@ phiếu **XD-0066** ở bộ quy ước đề nghị mở mục 1A cho Tauri + n
 - [x] `nang-ban-ke.py --channel tu-dong --version tu-release --dry-run` (HD-0085) chạy 14/12: cấu hình hợp lệ (`version_raise.repo` ghim),
   chốt chặn đúng - dừng mã 1 vì Release mới nhất còn khuôn thẻ cũ (26.11.10.2) / `v26.11.1901` còn nháp / Scoop còn 26.11.1002; dry-run
   "đạt" (mã 0) chỉ sau Publish đầu khuôn v3 (REL-TSU-1). Ruleset thẻ `v*` CHƯA có ⇒ phiếu `XD-0065-BS1` ở bộ quy ước
+  (`~/projects/tsudev-standards/tsudev-standards/logs/handover/20261214_XD-0065-BS1_tsucwico-ruleset-the-v.md`)
+- [ ] ⏰ Sau Publish `v26.11.1901` (REL-TSU-1): chạy lại `nang-ban-ke.py --channel tu-dong --version tu-release --dry-run` ⇒ mã 0
 - [ ] Thử nâng cấp trong Windows Sandbox (`tools/sandbox/`, đường `msi` + `nsis`) - 👤 nếu Sandbox chưa chạy được (phiếu SB1). Kèm kiểm
   luồng 2.7 (#167): một UAC, không cửa sổ bộ cài, `updates\` có DACL chỉ admin, app mở lại đúng tab; hộp UAC có hiện trước cửa sổ không
   (`hwnd` null) và WebView2 có mở được khi chuyển quyền thường ↔ nâng quyền
