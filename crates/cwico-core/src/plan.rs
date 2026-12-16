@@ -251,7 +251,9 @@ impl RemovalPlan {
                         .safety_reason
                         .as_ref()
                         .map(|r| r.vi.clone())
-                        .unwrap_or_else(|| "classified Critical by the safety database".into()),
+                        .unwrap_or_else(|| {
+                            "thành phần Trọng yếu theo cơ sở dữ liệu an toàn".into()
+                        }),
                 });
                 continue;
             }
