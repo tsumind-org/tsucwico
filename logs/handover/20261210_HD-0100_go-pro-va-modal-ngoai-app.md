@@ -54,6 +54,6 @@ app khác) qua modal xác nhận + danh sách trắng URL ghim trong mã. Không
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: #177 (17/12/2026): gỡ Pro + đăng nhập, `legacy_cleanup`, lệnh `mo_ngoai` + `ExternalDialog` + danh sách trắng, nút Đồng hành, `network-egress.json` + cổng CI, ADR-0005, THREAT_MODEL T17/T18. Rà độc lập opus ĐẠT CÓ GHI CHÚ, đã sửa. Phiếu WEB-0044 gửi website chính. Chưa kiểm trên Windows thật: dọn Credential Manager, cờ WebView2, đo TCP.
+- **Ngày**: 17/12/2026
 - **Ghi chú cho phiên gửi**:

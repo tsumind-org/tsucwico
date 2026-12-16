@@ -33,4 +33,18 @@ Số đo là điểm khởi đầu: có thể gồm liên kết tài liệu, kh�
 
 ## Kết quả (phiên repo điền)
 
--
+Kiểm kê 17/12/2026 (sau #177, nguồn `network-egress.json` + ADR-0005):
+
+| Hạng mục | Kết quả |
+| --- | --- |
+| E1 kiểm phiên bản | `versions.json` + `.sig`, `latest.json` (host: tsudev.com, tsumind.com, github.com); chỉ gửi `User-Agent` và `X-Tsu-App` |
+| E2 tải gói | github.com, objects/release-assets.githubusercontent.com; gói ký minisign |
+| E3 cửa hàng, E4 mạng nội bộ | không có |
+| Tài khoản/đăng nhập, Pro | đã gỡ (#177); mỗi lần mở xoá dấu vết cũ |
+| Telemetry, báo lỗi qua mạng, SDK có mạng | không có |
+| Phông/CDN lúc chạy | không; CSP `connect-src` chỉ `'self'` + IPC |
+| Mở trình duyệt | chỉ lệnh `mo_ngoai` sau modal, https:443, tsumind.com và tên miền con |
+| WebView2 | kết nối của hệ điều hành, khai ở ADR-0005; chưa đo trên Windows thật |
+| CLI | không gọi mạng (test trong `unshare -n`) |
+| `exceptions` (E5) | không |
+| `allowBackup`/quyền mạng Android | không áp dụng (chưa có Android) |
