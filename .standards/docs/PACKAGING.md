@@ -1,4 +1,4 @@
-# PHÂN PHỐI VÀ CÀI ĐẶT BẰNG LỆNH (v1.6.2)
+# PHÂN PHỐI VÀ CÀI ĐẶT BẰNG LỆNH (v1.7.0)
 
 > Mọi app/tool TsuMIND có bản cài cho máy tính `SHOULD` cài được bằng **một lệnh terminal** qua trình quản lý gói
 > chính thống của từng hệ điều hành, với gói do chính TsuMIND đóng gói, ký và kiểm. Tài liệu này quy định kênh,
@@ -12,10 +12,10 @@
 | --- | --- | --- | --- |
 | Windows | **winget** (kho `microsoft/winget-pkgs`) | `winget install --id tsumind.<TenChuan> -e` | `SHOULD` cho mọi app Windows |
 | Windows | **Scoop** bucket `tsumind-org/scoop-bucket` | `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket` rồi `scoop install tsumind/<ten>` (mục 1.1) | `SHOULD` cho bản portable / CLI |
-| Debian, Ubuntu, Mint | **Kho APT** ký GPG tại `https://pkg.tsumind.com/apt` | `sudo apt install tsudev-<ten>` (sau bước thêm kho, mục 5) | `SHOULD` cho app Linux |
-| Fedora, RHEL, openSUSE | **Kho RPM** ký GPG tại `https://pkg.tsumind.com/rpm` | `sudo dnf install tsudev-<ten>` | `MAY` |
+| Debian, Ubuntu, Mint | **Kho APT** ký GPG tại `https://pkg.tsumind.com/apt` | `sudo apt install tsumind-<ten>` hoặc tên thương hiệu (sau bước thêm kho, mục 5) | `SHOULD` cho app Linux |
+| Fedora, RHEL, openSUSE | **Kho RPM** ký GPG tại `https://pkg.tsumind.com/rpm` | `sudo dnf install tsumind-<ten>` | `MAY` |
 | macOS (và Linux) | **Homebrew** tap `tsumind-org/homebrew-tap` | `brew install tsumind-org/tap/<ten>` | `SHOULD` cho app macOS |
-| Android | **GitHub Releases** + kho F-Droid riêng `https://pkg.tsumind.com/fdroid` (CHƯA triển khai - không đưa lên website) | Obtainium / thêm kho vào F-Droid | `MAY` (Play Store vẫn là kênh chính nếu có) |
+| Android | **GitHub Releases** + kho F-Droid riêng `https://pkg.tsumind.com/fdroid` (CHƯA triển khai - không đưa lên website) | Obtainium / thêm kho vào F-Droid (Obtainium cần URL repo GitHub ⇒ chỉ ghi trong README repo, KHÔNG đưa lên website - ADR-0036) | `MAY` (Play Store vẫn là kênh chính nếu có) |
 | Mọi nơi | **Lệnh cài một dòng** (mục 6) | `irm https://tsumind.com/install.ps1 \| iex` · `curl -fsSL https://tsumind.com/install.sh \| sh` | `MAY` |
 
 ### 1.1. Tên kho Scoop cục bộ (v1.4.0, phiếu HD5)
@@ -37,7 +37,7 @@ sẽ thành bản cũ có lỗ hổng mà người dùng vẫn tải.
 | Kênh | Khuôn | Ví dụ |
 | --- | --- | --- |
 | winget `PackageIdentifier` | `tsumind.<TenChuan>` (từ v1.5.0; bảng tên chuẩn `NAMING_CONVENTION.md`) | `tsumind.TsuTramon`, `tsumind.TsuFiles` |
-| Scoop, Homebrew, APT, RPM | `tsumind-<ten>` chữ thường, gạch nối ASCII; gói đã công bố `tsudev-<ten>` giữ theo mục 2.2; khuôn mới chỉ áp cho gói tạo mới | gói mới `tsumind-<ten>`; đang có `tsudev-files`, `tsudev-sound-db` |
+| Scoop, Homebrew, APT, RPM | `tsumind-<ten>` chữ thường, gạch nối ASCII; gói đã công bố `tsudev-<ten>` `MUST` đổi ở bản phát hành kế (`NAMING_CONVENTION.md` mục 21.4, HD-0217), gói cũ thành gói chuyển tiếp theo mục 2.2 | gói mới `tsumind-<ten>`; còn phải đổi `tsudev-files`, `tsudev-sound-db`, `tsudev-luyen-go-phim` |
 | Scoop, Homebrew, APT, RPM - sản phẩm có **thương hiệu riêng** (mục 2.1) | tên thương hiệu chữ thường, gạch nối ASCII | `tsuswico`, `tsucontact`, `lotus-share` |
 | Android `applicationId` | `com.tsumind.<ten>`; mã đã phát hành `com.tsudev.<ten>` đổi theo `TSUMIND_MIGRATION.md` mục 0.5 | `com.tsumind.lotus` |
 
@@ -54,7 +54,7 @@ sẽ thành bản cũ có lỗ hổng mà người dùng vẫn tải.
   phối (Debian/Ubuntu/Fedora), của Homebrew core/cask chính thức, hay của dự án gốc khi là bản fork. Kiểm trước khi
   công bố: `apt-cache policy <ten>`, `dnf info <ten>`, `brew info --cask <ten>`, `scoop search <ten>` trên máy sạch.
 - Tên `MUST` được ghi đích danh ở repo kho gói (`tsumind-org/linux-packages` `products.json` khóa `tenRieng`) và trong
-  `packaging/package.json` của sản phẩm. Không ghi đích danh thì CI kho gói dùng khuôn `tsudev-<ten>`.
+  `packaging/package.json` của sản phẩm. Không ghi đích danh thì CI kho gói dùng khuôn `tsumind-<ten>` (đổi từ `tsudev-<ten>`, HD-0217 - phiếu con kho gói).
 - Tên gói **mới** chọn thương hiệu ngay từ đầu thì không có gì để chuyển. Sản phẩm **đã công bố** gói theo khuôn cũ mà
   muốn đổi sang tên thương hiệu thì `MUST` theo mục 2.2.
 
@@ -69,7 +69,7 @@ repo cũ ở `AGENTS.md` mục 4. Đổi tên gói không bao giờ là "xoá t�
 | RPM | Gói mới khai `Provides: <ten-cu> = V` + `Obsoletes: <ten-cu> < V` (nfpm: `provides` + `replaces`), theo Fedora Packaging Guidelines "Renaming/Replacing" | Thiếu `Provides:` - gói khác `Requires: <ten-cu>` sẽ gãy |
 | Homebrew (tap riêng) | **Giữ** cask tên cũ, `deprecate! date: ..., because: "is renamed to <moi>", replacement_cask: "<moi>"`, vẫn trỏ bản mới | `cask_renames.json` - với tap bên thứ ba **không** chuyển máy đã cài (đã thử 12/11/2026, CI đỏ) |
 | Scoop | **Giữ** manifest tên cũ, vẫn trỏ bản mới (cùng `autoupdate`), `notes` ghi lệnh chuyển: `scoop uninstall <cu>; scoop install tsumind/<moi>` | Xoá manifest cũ - `scoop update` báo "không tìm thấy" và máy cài dừng ở bản cũ |
-| winget | Mã đã duyệt (`tsudev.SWICO`, `tsudev.cwico`): **cầu nối hai mã** theo mục 2.3. Mã chưa từng được duyệt: thay thẳng bằng mã mới | Xoá manifest mã cũ; nộp mã mới mà không có bản cầu nối ở mã cũ |
+| winget | Mã đã duyệt (`tsudev.SWICO`, `tsudev.cwico`): nộp mã mới `tsumind.<Ten>` ở bản phát hành kế (HD-0217), mã cũ giữ tới khi mã mới được duyệt; cầu nối hai mã theo mục 2.3 chỉ khi sản phẩm đã có người dùng thật (`NAMING_CONVENTION.md` mục 21.1). Mã chưa từng được duyệt (PR còn chờ): đóng PR, nộp lại bằng mã mới | Xoá manifest mã cũ; nộp mã mới mà không có bản cầu nối ở mã cũ |
 | Android | `applicationId` **không bao giờ đổi** (Play và mọi trình cập nhật coi là app khác); chỉ đổi tên hiển thị | - |
 
 - Danh sách tên cũ `MUST` ghi trong `packaging/package.json` khóa `linux.formerNames` (và tương đương cho Scoop/Homebrew
@@ -106,16 +106,16 @@ winget, Scoop, công thức Homebrew, cấu hình `nfpm` (deb/rpm) và khối "C
 ```json
 {
   "schema": 1,
-  "name": "tsudev-files",
+  "name": "tsumind-files",
   "winget": "tsumind.TsuFiles",
   "homepage": "https://files.tsumind.com",
   "license": "MIT",
   "description": { "vi": "Quản lý tệp nhanh, an toàn", "en": "Fast, secure file manager" },
   "assets": {
-    "windows-x64":  { "file": "tsudev-files-{version}-win-x64.zip",  "kind": "portable", "bin": "tsudev-files.exe" },
-    "linux-x64":    { "file": "tsudev-files-{version}-linux-x64.tar.gz", "kind": "tar", "bin": "tsudev-files" },
-    "linux-arm64":  { "file": "tsudev-files-{version}-linux-arm64.tar.gz", "kind": "tar", "bin": "tsudev-files" },
-    "macos-arm64":  { "file": "tsudev-files-{version}-osx-arm64.tar.gz", "kind": "tar", "bin": "tsudev-files" }
+    "windows-x64":  { "file": "tsumind-files-{version}-win-x64.zip",  "kind": "portable", "bin": "tsumind-files.exe" },
+    "linux-x64":    { "file": "tsumind-files-{version}-linux-x64.tar.gz", "kind": "tar", "bin": "tsumind-files" },
+    "linux-arm64":  { "file": "tsumind-files-{version}-linux-arm64.tar.gz", "kind": "tar", "bin": "tsumind-files" },
+    "macos-arm64":  { "file": "tsumind-files-{version}-osx-arm64.tar.gz", "kind": "tar", "bin": "tsumind-files" }
   },
   "channels": ["winget", "scoop", "apt", "rpm", "brew"]
 }
@@ -133,15 +133,16 @@ Không viết tay manifest từng kênh rồi để lệch nhau. Tệp sinh ra g
   phẩm chỉ cần phát hành đúng tên tệp đã khai ở `assets`.
 - Scoop / Homebrew theo cùng nguyên tắc: bucket/tap tự sinh manifest từ Release, repo sản phẩm không giữ token ghi vào
   chúng.
-- Repo sản phẩm **private** (vd. TsuGameLabs) `MUST` có repo công khai riêng `<org>/tsudev-<id>-releases` chỉ chứa
+- Repo sản phẩm **private** (vd. TsuGameLabs) `MUST` có repo công khai riêng `<org>/tsumind-<id>-releases` (repo đã có tên `tsudev-<id>-releases` giữ tên, không đổi - mục 4 `AGENTS.md`) chỉ chứa
   `README.md`, `LICENSE`, `packaging/package.json` và GitHub Releases. Kho gói và trình cập nhật đọc từ repo đó; mã
   nguồn vẫn private. Không dùng token đọc repo private cho việc này.
 
 ## 4. Chữ ký và kiểm chứng (bắt buộc với mọi kênh)
 
 1. Mỗi bản phát hành `MUST` có `SHA256SUMS` liệt kê mọi tệp tải về, và `MUST` có **chứng thực nguồn gốc build**
-   bằng `actions/attest-build-provenance` (Sigstore, miễn phí cho repo public). Người dùng kiểm bằng
-   `gh attestation verify <tệp> -R tsumind-org/<repo>`.
+   bằng `actions/attest-build-provenance` (Sigstore, miễn phí cho repo public). Lệnh kiểm `gh attestation verify <tệp> -R tsumind-org/<repo>`
+   chỉ ghi trong README repo và hồ sơ nộp duyệt; website/app hướng dẫn người dùng kiểm bằng SHA-256 + chữ ký công bố trên website (v1.7.0,
+   ADR-0036 - không lộ tên repo trên bề mặt người dùng thấy).
 2. Manifest winget / Scoop / Homebrew `MUST` ghim SHA-256 của tệp tải về; CI sinh từ `SHA256SUMS`, không chép tay.
    **Dữ liệu Release là dữ liệu không tin cậy** (v1.6.0, phiếu KN-0019): công cụ sinh manifest/cask/gói `MUST` lọc theo danh sách cho phép
    trước khi ghi - phiên bản khớp trọn `[0-9][0-9A-Za-z.-]{0,63}`, mã băm khớp trọn `[0-9a-f]{64}`; sai ⇒ dừng, không ghi. `MUST` có test
@@ -184,6 +185,8 @@ Mỗi kênh có một danh mục máy đọc, **sinh cùng lần** với kho/man
 | APT + RPM | `https://pkg.tsumind.com/catalog.json` |
 | Scoop | `https://raw.githubusercontent.com/tsumind-org/scoop-bucket/main/catalog.json` |
 | Homebrew | `https://raw.githubusercontent.com/tsumind-org/homebrew-tap/main/catalog.json` |
+
+Địa chỉ danh mục, URL tệp cài trong manifest và URL git của bucket/tap là **lớp máy** (ADR-0036): giữ nguyên, website chỉ đọc chúng lúc build.
 
 - `schema: 1`. Mỗi gói có tối thiểu: `name`, `version`, `homepage`, `arch`, `install` (lệnh ngắn), `installFull` (kèm
   bước thêm kho/bucket/tap) và `replacedBy` (`null` hoặc tên mới khi gói đã đổi tên, mục 2.2). Danh mục APT/RPM thêm
@@ -238,6 +241,12 @@ hành tệp vào repo `-releases` công khai (mục 3.1).
   `navigator.userAgentData` / `userAgent`.
 - Trang `/apps` của tsumind.com liệt kê lệnh cài của mọi sản phẩm, vân tay khóa GPG và cách kiểm chứng.
 - Kênh chưa có gói thật thì **không** hiện tab (không hiện lệnh sẽ báo "không tìm thấy gói").
+- **Lệnh có URL GitHub được giữ công khai** (v1.7.0, chủ dự án 16/12/2026, `PRODUCT_POLICY.md` 3.10 điểm 3): lệnh cần URL GitHub để chạy (vd.
+  `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket`) hiện nguyên văn trong khối mã có nút chép. `MUST NOT` biến URL
+  trong lệnh thành liên kết bấm được, `MUST NOT` thêm nút/liên kết riêng tới repo bucket/tap, Release hay Org; nút "Tải về" dẫn trang trên
+  miền TsuMIND. Đổi lệnh sang địa chỉ `tsumind.com` chỉ sau khi đã đo lệnh chạy được qua địa chỉ đó.
+- Trường hiển thị trong manifest (`homepage` Scoop/Homebrew, `PackageUrl`/`PublisherUrl`/`ReleaseNotesUrl`/`LicenseUrl` winget) `SHOULD`
+  trỏ website TsuMIND từ bản phát hành kế (`winget show` hiện các trường này cho người dùng); URL tệp cài, `checkver`, `autoupdate` giữ GitHub.
 
 ### 8.1. Lệnh sinh lúc build từ danh mục (từ v1.2.0)
 

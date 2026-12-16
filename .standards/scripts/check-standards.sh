@@ -514,8 +514,9 @@ if sc is None:
     loi.append('thiếu "install_scope" ("per-user" cho máy tính, "sandbox" cho Android/iOS/Web - INSTALL_LOCATIONS.md mục 1)')
 elif sc not in ("per-user", "sandbox", "per-machine"):
     loi.append(f'"install_scope" = {sc!r} - chỉ nhận "per-user", "sandbox", hoặc "per-machine" kèm admin_required (INSTALL_LOCATIONS.md mục 1, 1A)')
-elif sc == "per-machine" and not (isinstance(d.get("admin_required"), dict) and isinstance(d["admin_required"].get("reason"), str) and d["admin_required"]["reason"].strip() and isinstance(d["admin_required"].get("manifest"), str) and d["admin_required"]["manifest"].strip()):
-    loi.append('"install_scope" = "per-machine" phải kèm "admin_required": {"reason", "manifest"} (INSTALL_LOCATIONS.md mục 1A; check-install-update.sh kiểm sâu)')
+elif sc == "per-machine" and not (isinstance(d.get("admin_required"), dict) and isinstance(d["admin_required"].get("reason"), str) and d["admin_required"]["reason"].strip()
+                                  and any(isinstance(d["admin_required"].get(k), str) and d["admin_required"][k].strip() for k in ("manifest", "source"))):
+    loi.append('"install_scope" = "per-machine" phải kèm "admin_required": {"reason", "manifest"} hoặc {"reason", "elevation": "runas-theo-yeu-cau", "source"} (INSTALL_LOCATIONS.md mục 1A; check-install-update.sh kiểm sâu)')
 elif sc == "sandbox" and may_tinh:
     loi.append('"install_scope" = "sandbox" nhưng "platforms" có máy tính - phải "per-user"')
 su = d.get("silent_update")
@@ -619,6 +620,7 @@ PY
     warn "thiếu $IU_GATE - nâng bộ quy ước lên >= 13.76.1 (./scripts/sync-standards.sh; bản cũ hơn thiếu cổng trong sync-scripts.list)"
   elif iu_out="$(bash "$IU_GATE" --root "$ROOT" 2>&1)"; then
     pass "cài theo người dùng, Start Menu TsuMIND, cập nhật một chạm (check-install-update.sh)"
+    while IFS= read -r iu_l; do [[ -n "$iu_l" ]] && warn "cổng cài đặt: $iu_l"; done < <(printf '%s\n' "$iu_out" | sed -n 's/^ *LƯU Ý //p')
   else
     iu_tom="$(printf '%s\n' "$iu_out" | sed -n 's/^ *TRƯỢT //p' | head -4 | paste -sd ';' -)"
     [[ -n "$iu_tom" ]] || iu_tom="cổng lỗi: $(printf '%s\n' "$iu_out" | tail -2 | paste -sd ' ' -)"
@@ -828,6 +830,61 @@ if [[ -d logs/handover || -d docs/adr ]]; then
          done <<< "$ph_out" ;;
       *) while IFS= read -r ln; do [[ -n "$ln" ]] && warn "${ln#LƯU Ý: }"; done <<< "$ph_out" ;;
     esac
+  fi
+fi
+
+# 5m. Mã gói/định danh cài đặt `tsudev` → `tsumind` (NAMING_CONVENTION.md mục 21.4, HD-0217, chủ dự án 15/12/2026): manifest
+#     winget/Scoop, gói APT/RPM, app-integrity.json, network-egress.json, lệnh cài ở README/website. LƯU Ý tới hết 31/01/2027, TRƯỢT từ
+#     01/02/2027. Logic + test: scripts/check-ma-goi.py, test-check-ma-goi.py. Bộ quy ước cũ chưa có cổng ⇒ LƯU Ý.
+echo
+echo "5m. Mã gói tsudev → tsumind (NAMING_CONVENTION.md mục 21.4)"
+MG_GATE="$STD_DIR/scripts/check-ma-goi.py"
+[[ $IS_CENTRAL == 1 ]] && MG_GATE="scripts/check-ma-goi.py"
+if [[ ! -f "$MG_GATE" ]]; then
+  warn "thiếu $MG_GATE - nâng bộ quy ước lên >= 13.98.0 (./scripts/sync-standards.sh)"
+else
+  # Hạn + ngày hôm nay xử lý trong check-ma-goi.py (--han; STANDARDS_TODAY chỉ nhận khi STANDARDS_TEST=1) - có ca kiểm thử.
+  mg_out="$(python3 -I "$MG_GATE" --root "$ROOT" --han 20270201 2>&1)"; mg_rc=$?
+  mg_mien="$(printf '%s\n' "$mg_out" | sed -n 's/^LƯU Ý //p' | head -1 | cut -c1-200)"
+  [[ -n "$mg_mien" ]] && warn "mã gói: $mg_mien"
+  if [[ $mg_rc == 0 ]]; then
+    pass "không còn mã gói tsudev ở manifest, tệp khai, lệnh cài (check-ma-goi.py)"
+  else
+    mg_n="$(printf '%s\n' "$mg_out" | grep -c '^VI PHẠM' || true)"
+    mg_tom="$(printf '%s\n' "$mg_out" | sed -n 's/^VI PHẠM //p' | head -3 | cut -c1-140 | paste -sd ';' -)"
+    [[ -n "$mg_tom" ]] || mg_tom="cổng lỗi: $(printf '%s\n' "$mg_out" | tail -2 | paste -sd ' ' -)"
+    if [[ $mg_rc == 3 ]]; then
+      warn "$mg_n dòng còn mã gói tsudev (hạn 01/02/2027, sau đó chặn merge; chạy python3 -I $MG_GATE --root . xem đủ): $mg_tom"
+    else
+      fail "$mg_n dòng còn mã gói tsudev (đổi ở bản phát hành kế, mục 21.4): $mg_tom"
+    fi
+  fi
+fi
+
+# 5n. Không dẫn tới repo/Org GitHub của hệ trên bề mặt người dùng thấy (PRODUCT_POLICY.md mục 3.10, ADR-0036, HD-0220, chủ dự án
+#     16/12/2026). Giữ URL lớp máy (updater, winget, Scoop) và lệnh cài sao chép được. LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027.
+#     Logic + test: scripts/check-lien-ket-github.py, test-check-lien-ket-github.py. Bộ quy ước cũ chưa có cổng ⇒ LƯU Ý.
+echo
+echo "5n. Liên kết GitHub của hệ trên bề mặt người dùng thấy (PRODUCT_POLICY.md mục 3.10)"
+LK_GATE="$STD_DIR/scripts/check-lien-ket-github.py"
+[[ $IS_CENTRAL == 1 ]] && LK_GATE="scripts/check-lien-ket-github.py"
+if [[ ! -f "$LK_GATE" ]]; then
+  warn "thiếu $LK_GATE - nâng bộ quy ước lên >= 13.99.0 (./scripts/sync-standards.sh)"
+else
+  lk_out="$(python3 -I "$LK_GATE" --root "$ROOT" --han 20270301 2>&1)"; lk_rc=$?
+  lk_mien="$(printf '%s\n' "$lk_out" | sed -n 's/^LƯU Ý //p' | paste -sd ';' - | cut -c1-300)"
+  [[ -n "$lk_mien" ]] && warn "liên kết GitHub: $lk_mien"
+  if [[ $lk_rc == 0 ]]; then
+    pass "không còn liên kết GitHub của hệ trên bề mặt người dùng thấy (check-lien-ket-github.py)"
+  else
+    lk_n="$(printf '%s\n' "$lk_out" | grep -c '^VI PHẠM' || true)"
+    lk_tom="$(printf '%s\n' "$lk_out" | sed -n 's/^VI PHẠM //p' | head -3 | cut -c1-140 | paste -sd ';' -)"
+    [[ -n "$lk_tom" ]] || lk_tom="cổng lỗi: $(printf '%s\n' "$lk_out" | tail -2 | paste -sd ' ' -)"
+    if [[ $lk_rc == 3 ]]; then
+      warn "$lk_n dòng còn dẫn tới GitHub của hệ (hạn 01/03/2027, sau đó chặn merge; chạy python3 -I $LK_GATE --root . xem đủ): $lk_tom"
+    else
+      fail "$lk_n dòng còn dẫn tới GitHub của hệ (mục 3.10, đánh dấu GHLINK-MAY nếu là lớp máy): $lk_tom"
+    fi
   fi
 fi
 
