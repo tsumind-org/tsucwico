@@ -45,7 +45,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
     return (
       <div role="alert" className="flex min-h-screen items-center justify-center bg-[var(--surface-app)] p-6">
         <div className="w-full max-w-xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-6 shadow-sm">
-          <Brand size="md" />
+          <Brand size="md" linked={false} />
           <h1 className="mt-5 text-lg font-semibold text-[var(--text-primary)]">
             Giao diện gặp lỗi hiển thị
           </h1>

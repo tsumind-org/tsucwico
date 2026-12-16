@@ -109,8 +109,26 @@ for (const che of ['lock', 'unofficial']) {
       if (theme === 'light' && locale === 'vi') {
         await dialog.getByRole('button', { name: nut[1] }).click();
         await dialog.getByText('Đã xuất dữ liệu').waitFor({ timeout: 5_000 }).catch(() => sai('Xuất dữ liệu không báo kết quả'));
-        await dialog.getByRole('button', { name: nut[0] }).click();
+        // Lối ra trình duyệt: modal xác nhận trước (PRODUCT_POLICY 3.9). Huỷ/Esc ⇒ không mở, không báo "đã mở".
         const mongBao = che === 'lock' ? 'Đã mở trang tải bản mới' : 'Đã mở trang tải bản chính thức';
+        await page.evaluate(() => {
+          window.__daMo = [];
+          window.open = (url) => { window.__daMo.push(String(url)); return null; };
+        });
+        const xacNhan = page.locator('dialog[data-external-dialog][open]');
+        for (const cach of ['Huỷ', 'Escape']) {
+          await dialog.getByRole('button', { name: nut[0] }).click();
+          await xacNhan.waitFor({ timeout: 5_000 });
+          const focus = await page.evaluate(() => document.activeElement?.textContent?.trim());
+          if (focus !== 'Huỷ') sai(`modal xác nhận: focus mặc định ở "${focus}"`);
+          if (cach === 'Escape') await page.keyboard.press('Escape');
+          else await xacNhan.getByRole('button', { name: 'Huỷ' }).click();
+          await xacNhan.waitFor({ state: 'detached', timeout: 5_000 }).catch(() => sai(`${cach} không đóng modal xác nhận`));
+          if ((await page.evaluate(() => window.__daMo.length)) !== 0) sai(`${cach} mà vẫn mở trình duyệt`);
+          if (await dialog.getByText(mongBao).count()) sai(`${cach} mà vẫn báo đã mở`);
+        }
+        await dialog.getByRole('button', { name: nut[0] }).click();
+        await xacNhan.getByRole('button', { name: /^Mở / }).click();
         await dialog.getByText(mongBao).waitFor({ timeout: 5_000 }).catch(() => sai(`${nut[0]} không báo kết quả`));
         if ((await dialog.count()) !== 1) sai('cổng biến mất sau khi bấm nút');
         const axe2 = await new AxeBuilder({ page }).withTags(tags).analyze();

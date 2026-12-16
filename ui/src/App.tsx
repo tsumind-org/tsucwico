@@ -10,7 +10,7 @@
  * so the front end cannot invent a shortcut around the safety gate.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import * as api from "./api";
 import { CwicoError } from "./api";
 import { formatDateTime, translator } from "./i18n";
@@ -38,13 +38,12 @@ import type {
   Tweak,
   TweakOutcome,
 } from "./types";
-import type { AccountView, RenewalNotice as RenewalNoticeData } from "./types";
 import { DEFAULT_PLAN_OPTIONS, DEFAULT_SCAN_OPTIONS } from "./types";
 import { Brand, MakerBrand } from "./components/Brand";
 import { AboutView } from "./components/AboutView";
+import { ExternalDialog } from "./components/ExternalDialog";
 import { ConfirmCaution } from "./components/ConfirmCaution";
 import { PlanDialog } from "./components/PlanDialog";
-import { RenewalNotice } from "./components/RenewalNotice";
 import { RunPanel, eventToLine, type LogLine } from "./components/RunPanel";
 import { SoftwareTable } from "./components/SoftwareTable";
 import { TweaksView } from "./components/TweaksView";
@@ -128,20 +127,6 @@ export default function App() {
   const [tweaks, setTweaks] = useState<Tweak[]>([]);
   const [tweakBusy, setTweakBusy] = useState(false);
   const [tweakOutcomes, setTweakOutcomes] = useState<TweakOutcome[]>([]);
-  // Device count for the "several devices, no Pro" notice, or null.
-  const [account, setAccount] = useState<AccountView>({
-    signedIn: false,
-    proActive: false,
-    proUntil: 0,
-    badge: "none",
-    devices30d: 0,
-    sessionExpired: false,
-    notice: null,
-  });
-  const [renewal, setRenewal] = useState<RenewalNoticeData | null>(null);
-  const busyRef = useRef(false);
-  busyRef.current = running;
-
   const t = translator(locale);
 
   /** Display settings carried by "Xuất dữ liệu"; Rust re-validates them. */
@@ -266,52 +251,16 @@ export default function App() {
     };
   }, []);
 
-  // Start-up: the cached account, then a refresh (signed out = no network).
-  // The only notice that may open by itself is the renewal reminder / expiry
-  // notice of PRODUCT_POLICY 7.6 - and only for someone who bought Pro; the
-  // rule is in `cwico_core::pro`. Nothing else invites to sign in, buy Pro or
-  // donate on its own (PRODUCT_POLICY 3.8, AUTH_AND_ACCOUNT 14.4).
+  // Nothing invites to donate on its own (PRODUCT_POLICY 3.8). Only keys that
+  // older builds left behind are cleared here.
   useEffect(() => {
     try {
-      for (const key of api.LEGACY_LOCAL_KEYS) localStorage.removeItem(key);
+      for (const key of Object.keys(localStorage)) {
+        if (api.isLegacyLocalKey(key)) localStorage.removeItem(key);
+      }
     } catch {
       /* storage unavailable: nothing to clean */
     }
-    void (async () => {
-      const cached = await api.accountStatus().catch(() => null);
-      if (cached) setAccount(cached);
-      const fresh = await api.accountRefresh().catch(() => api.accountStatus().catch(() => null));
-      if (fresh) setAccount(fresh);
-      const due = await api.proRenewalNotice(null).catch(() => null);
-      if (due) setRenewal(due);
-    })();
-  }, []);
-
-  // Coming back after >= 30 minutes in the background is a new "open" for
-  // 7.6; the 30-minute rule itself lives in Rust. Never mid-task: skipped
-  // while a run is going or the user is typing.
-  useEffect(() => {
-    let hiddenAt: number | null = null;
-    const onVisibility = () => {
-      if (document.visibilityState === "hidden") {
-        hiddenAt = Date.now();
-        return;
-      }
-      if (hiddenAt === null) return;
-      const since = hiddenAt;
-      hiddenAt = null;
-      const typing = document.activeElement?.matches("input, textarea, select") ?? false;
-      if (busyRef.current || typing) return;
-      void api
-        .accountRefresh()
-        .then(setAccount)
-        .catch(() => undefined)
-        .then(() => api.proRenewalNotice(since))
-        .then((due) => due && setRenewal(due))
-        .catch(() => undefined);
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
   useEffect(() => {
@@ -541,6 +490,8 @@ export default function App() {
   const gate = gateToShow(update, pendingGate, running || runOpen);
   if (gate && gateKind(gate) === "lock") {
     return (
+      <>
+      <ExternalDialog locale={locale} />
       <UpdateGate
         status={gate}
         locale={locale}
@@ -548,10 +499,16 @@ export default function App() {
         autoStart={updateLaunch}
         onBeforeInstall={updateLaunch ? undefined : saveResume}
       />
+      </>
     );
   }
   if (gate && gateKind(gate) === "unofficial") {
-    return <UnofficialNotice locale={locale} exportSettings={exportSettings} />;
+    return (
+      <>
+        <ExternalDialog locale={locale} />
+        <UnofficialNotice locale={locale} exportSettings={exportSettings} />
+      </>
+    );
   }
 
   return (
@@ -834,8 +791,6 @@ export default function App() {
           <AboutView
             info={about}
             locale={locale}
-            account={account}
-            onAccountChange={setAccount}
             exportSettings={exportSettings}
           />
         )}
@@ -902,6 +857,8 @@ export default function App() {
         onExecute={() => void execute(false)}
       />
 
+      <ExternalDialog locale={locale} />
+
       <RunPanel
         open={runOpen}
         locale={locale}
@@ -910,16 +867,6 @@ export default function App() {
         lines={lines}
         report={runReport}
         onClose={() => setRunOpen(false)}
-      />
-
-      <RenewalNotice
-        notice={renewal}
-        locale={locale}
-        onRenew={() => {
-          setRenewal(null);
-          void api.openProPage();
-        }}
-        onClose={() => setRenewal(null)}
       />
 
     </div>

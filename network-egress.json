@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "product": "tsucwico",
+  "update_hosts": [
+    "tsudev.com",
+    "tsumind.com",
+    "github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com"
+  ],
+  "store": [],
+  "local_network": false,
+  "allow_open_in_browser": [
+    "tsumind.com",
+    "cwico.tsumind.com",
+    "raw.githubusercontent.com",
+    "rustup.rs"
+  ],
+  "exceptions": [],
+  "os_components": [
+    {
+      "name": "webview2",
+      "when": "window-open",
+      "adr": "docs/adr/0005-du-lieu-o-thiet-bi.md",
+      "disclosed_in": "SECURITY.md"
+    }
+  ],
+  "scan_exclude": []
+}

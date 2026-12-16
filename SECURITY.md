@@ -94,9 +94,16 @@ a bug, not a trade-off:
    nothing but a payload signed by the pinned key) - no filesystem, shell or
    HTTP plugin. Everything else the front end can do goes through this
    project's own commands, which are individually reviewable.
-5. **`open_product_site` takes no URL.** It always opens `https://tsumind.com`.
-   A command that accepted an arbitrary URL would be a phishing primitive if
-   the web view were ever compromised.
+5. **Links leave the app only through one checked command.** `mo_ngoai` opens
+   an `https` address on port 443 whose host is `tsumind.com` or a subdomain,
+   and only after the user confirms in a dialog that names the address. The
+   front end has no opener permission and the logo marks are buttons, not
+   links. A command that accepted an arbitrary URL would be a phishing
+   primitive if the web view were ever compromised.
+   Windows' WebView2 component, which draws the window, may itself contact
+   Microsoft services while the window is open; that traffic is not made by
+   this project's code and is described in
+   [ADR-0005](docs/adr/0005-du-lieu-o-thiet-bi.md).
 6. **Every destructive run is recoverable.** A restore point and `.reg`
    exports precede the first destructive step, and the run aborts if the
    restore point cannot be created.

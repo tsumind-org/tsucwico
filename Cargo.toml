@@ -26,7 +26,7 @@ default-members = [
 version      = "26.11.1901"
 edition      = "2021"
 # 1.95: the highest `rust-version` among locked dependencies (windows 0.100
-# family; sha2 0.11 needs 1.88, p256 0.14 / elliptic-curve 0.14 need 1.87).
+# family; sha2 0.11 needs 1.88).
 # Re-check after dependency bumps: `cargo metadata` rust_version maximum.
 rust-version = "1.95"
 authors      = ["TsuMIND <contact@tsudev.com>"] # TMNC-EXCEPTION: email chờ TM10
@@ -48,14 +48,9 @@ time        = { version = "0.3", features = ["formatting", "macros", "parsing"] 
 rayon       = "1.10"
 walkdir     = "2"
 regex       = "1"
-# OS CSPRNG for the 128-bit installation id (AUTH_AND_ACCOUNT 14.3).
-getrandom   = "0.4"
-# ES256 check of the TsuMIND entitlement JWS (PRODUCT_POLICY 7.4) - RustCrypto,
-# pure Rust, verify only.
-p256        = { version = "0.14", default-features = false, features = ["ecdsa", "std"] }
 base64      = "0.22"
 # Ed25519 check of the signed version manifest (ADR-0003 mục 2). Already in the
-# tree through rustls (updater, sign-in); only the verify API is used.
+# tree through rustls (updater); only the verify API is used.
 ring        = "0.17"
 sha2        = "0.11"
 url         = "2"

@@ -11,8 +11,8 @@ use cwico_core::{
     Engine, PlanOptions, RemovalPlan, RunReport, SafetyDatabase, ScanOptions, ScanReport,
     Selection, TweakCatalog,
 };
-pub mod account;
 pub mod integrity;
+mod legacy_cleanup;
 pub mod update;
 
 use serde::Serialize;
@@ -320,22 +320,12 @@ async fn check_for_update(
 }
 
 /// "Update now" when the updater has no package to install (the manifest or
-/// a `426` got there first, or Scoop manages the install). Takes no URL:
-/// it opens only the URL this side verified and allow-listed, or returns the
-/// Scoop command for the UI to show and copy (ADR-0003 mục 9).
+/// a `426` got there first, or Scoop manages the install). Opens nothing: it
+/// returns the Scoop command to show and copy, or the allow-listed page for
+/// the UI to ask about and then hand to `mo_ngoai` (ADR-0003 mục 9, ADR-0005).
 #[tauri::command]
-fn open_update(
-    app: AppHandle,
-    integrity: State<'_, Arc<integrity::Integrity>>,
-) -> ApiResult<integrity::UpdateAction> {
-    let action = integrity.update_action();
-    if let integrity::UpdateAction::Open { url } = &action {
-        use tauri_plugin_opener::OpenerExt;
-        app.opener()
-            .open_url(url, None::<&str>)
-            .map_err(|e| ApiError::other(format!("could not open the browser: {e}")))?;
-    }
-    Ok(action)
+fn open_update(integrity: State<'_, Arc<integrity::Integrity>>) -> integrity::UpdateAction {
+    integrity.update_action()
 }
 
 /// "Xuất dữ liệu" (APP_INTEGRITY I6, ADR-0003 mục 10): a native save dialog
@@ -410,128 +400,21 @@ fn update_launch() -> bool {
     update::launched_for_update()
 }
 
-/// Open the product site in the user's browser. Used by the product logo.
-///
-/// Restricted to the product's own site: a command that opens any URL is a
-/// phishing primitive if the web view is ever compromised.
+/// The only command that opens the browser. The UI calls it after the user
+/// confirmed (PRODUCT_POLICY 3.9); the URL is checked again here, because a
+/// command that opens any URL is a phishing primitive if the web view is ever
+/// compromised.
 #[tauri::command]
-fn open_product_site(app: AppHandle) -> ApiResult<()> {
+fn mo_ngoai(app: AppHandle, url: String) -> ApiResult<()> {
+    let Some(url) = cwico_core::external::allowed_external_url(&url) else {
+        return Err(ApiError {
+            code: "url_not_allowed".into(),
+            message: "this address is not one TsuCwico opens".into(),
+        });
+    };
     use tauri_plugin_opener::OpenerExt;
     app.opener()
-        .open_url(cwico_core::PRODUCT_URL, None::<&str>)
-        .map_err(|e| ApiError::other(format!("could not open the browser: {e}")))
-}
-
-/// "Tải bản chính thức" (APP_INTEGRITY 2.3): the product's download page.
-/// Fixed URL for the same reason as `open_product_site`.
-#[tauri::command]
-fn open_download_page(app: AppHandle) -> ApiResult<()> {
-    use tauri_plugin_opener::OpenerExt;
-    app.opener()
-        .open_url(cwico_core::DOWNLOAD_URL, None::<&str>)
-        .map_err(|e| ApiError::other(format!("could not open the browser: {e}")))
-}
-
-/// Open tsumind.com (the "made by" block and About's website button).
-/// Fixed URL for the same reason as `open_product_site`.
-#[tauri::command]
-fn open_maker_site(app: AppHandle) -> ApiResult<()> {
-    use tauri_plugin_opener::OpenerExt;
-    app.opener()
-        .open_url(cwico_core::MAKER_URL, None::<&str>)
-        .map_err(|e| ApiError::other(format!("could not open the browser: {e}")))
-}
-
-/// Open the TsuMIND donation page in the user's browser (About panel).
-///
-/// Fixed URL for the same reason as `open_product_site`.
-#[tauri::command]
-fn open_donate_page(app: AppHandle) -> ApiResult<()> {
-    use tauri_plugin_opener::OpenerExt;
-    app.opener()
-        .open_url(cwico_core::DONATE_URL, None::<&str>)
-        .map_err(|e| ApiError::other(format!("could not open the browser: {e}")))
-}
-
-/// Renewal reminder / expiry notice of PRODUCT_POLICY 7.6. `last_active_ms`
-/// is when the window last went to the background (`None` on a cold start).
-#[tauri::command]
-async fn pro_renewal_notice(
-    account: State<'_, account::Account>,
-    last_active_ms: Option<i64>,
-) -> Result<Option<cwico_core::pro::renewal::RenewalNotice>, ()> {
-    Ok(account.renewal_notice(last_active_ms).await)
-}
-
-impl From<account::AccountError> for ApiError {
-    fn from(e: account::AccountError) -> Self {
-        Self {
-            code: e.code().into(),
-            message: e.message(),
-        }
-    }
-}
-
-/// The account as cached - offline, instant.
-#[tauri::command]
-async fn account_status(account: State<'_, account::Account>) -> Result<account::AccountView, ()> {
-    Ok(account.view().await)
-}
-
-/// Re-reads the entitlement if signed in and the cache is stale (or
-/// `force`). Signed out ⇒ no network at all.
-#[tauri::command]
-async fn account_refresh(
-    account: State<'_, account::Account>,
-    force: Option<bool>,
-) -> ApiResult<account::AccountView> {
-    Ok(account.refresh(force.unwrap_or(false)).await?)
-}
-
-/// Opens the system browser on tsumind.com and waits for it to come back.
-#[tauri::command]
-async fn account_sign_in(
-    app: AppHandle,
-    account: State<'_, account::Account>,
-) -> ApiResult<account::AccountView> {
-    use tauri_plugin_opener::OpenerExt;
-    let opener = app.opener();
-    Ok(account
-        .sign_in(|url| {
-            opener
-                .open_url(url, None::<&str>)
-                .map_err(|e| format!("could not open the browser: {e}"))
-        })
-        .await?)
-}
-
-#[tauri::command]
-fn account_sign_in_cancel(account: State<'_, account::Account>) {
-    account.cancel_sign_in();
-}
-
-#[tauri::command]
-async fn account_sign_out(account: State<'_, account::Account>) -> ApiResult<account::AccountView> {
-    Ok(account.sign_out().await?)
-}
-
-/// Opens one of the sign-in gateway's pages (account, deletion, "why sign
-/// in", appeal). The UI names the page; the URL is fixed in the core.
-#[tauri::command]
-fn open_account_page(app: AppHandle, page: cwico_core::pro::AccountPage) -> ApiResult<()> {
-    use tauri_plugin_opener::OpenerExt;
-    app.opener()
-        .open_url(page.url(), None::<&str>)
-        .map_err(|e| ApiError::other(format!("could not open the browser: {e}")))
-}
-
-/// Opens the TsuMIND Pro page. Takes no URL for the same reason as
-/// `open_product_site`.
-#[tauri::command]
-fn open_pro_page(app: AppHandle) -> ApiResult<()> {
-    use tauri_plugin_opener::OpenerExt;
-    app.opener()
-        .open_url(cwico_core::pro::PRO_URL, None::<&str>)
+        .open_url(url, None::<&str>)
         .map_err(|e| ApiError::other(format!("could not open the browser: {e}")))
 }
 
@@ -615,18 +498,14 @@ pub fn run() {
             );
             app.manage(state);
             app.manage(update::Flow::default());
-            let data = app
-                .path()
-                .app_local_data_dir()
-                .unwrap_or_else(|_| std::env::temp_dir().join("tsucwico"));
+            legacy_cleanup::run(app.path().app_local_data_dir().ok().as_deref());
             let signals = Arc::new(integrity::Signals::new(
                 integrity::default_dir(&data_root()),
             ));
             app.manage(Arc::new(integrity::Integrity::new(
                 integrity::default_dir(&data_root()),
-                Arc::clone(&signals),
+                signals,
             )));
-            app.manage(account::Account::load(data, signals));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -642,18 +521,7 @@ pub fn run() {
             update_launch,
             open_update,
             export_data,
-            open_product_site,
-            open_download_page,
-            open_maker_site,
-            open_donate_page,
-            open_pro_page,
-            pro_renewal_notice,
-            account_status,
-            account_refresh,
-            account_sign_in,
-            account_sign_in_cancel,
-            account_sign_out,
-            open_account_page,
+            mo_ngoai,
             open_backup_dir,
             relaunch_as_admin,
         ])

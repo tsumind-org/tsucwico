@@ -372,37 +372,3 @@ export interface UpdateProgress {
   total?: number;
   installing: boolean;
 }
-
-// ---------------------------------------------------------------------------
-// TsuMIND account (optional sign-in, ADR-0002 P2) - mirrors account.rs
-// ---------------------------------------------------------------------------
-
-export type Badge = "pro" | "donor" | "both" | "none";
-
-/** `AccountView` of the Tauri shell. Carries no token. */
-export interface AccountView {
-  signedIn: boolean;
-  proActive: boolean;
-  /** Unix seconds; 0 when the account never had Pro. */
-  proUntil: number;
-  badge: Badge;
-  devices30d: number;
-  /** Signed out because the session ran out (AUTH_AND_ACCOUNT 14.4.2.5). */
-  sessionExpired: boolean;
-  /** Restriction or suspension decided by the server (14.4.3). */
-  notice: AccountNotice | null;
-}
-
-export interface AccountNotice {
-  state: "restricted" | "suspended" | "locked" | "pending_deletion";
-  /** Machine-readable reason, e.g. `account_suspended`. */
-  reason: string | null;
-}
-
-/** `cwico_core::pro::AccountPage` - fixed pages of the sign-in gateway. */
-export type AccountPage = "profile" | "deletion" | "why-sign-in" | "appeal";
-
-/** `cwico_core::pro::renewal::RenewalNotice` (PRODUCT_POLICY 7.6). */
-export type RenewalNotice =
-  | { kind: "renew"; daysLeft: number; proUntil: number }
-  | { kind: "expired"; proUntil: number };

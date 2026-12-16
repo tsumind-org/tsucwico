@@ -12,9 +12,6 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
   AboutInfo,
-  AccountPage,
-  AccountView,
-  RenewalNotice,
   ApiError,
   PlanOptions,
   ProgressEvent,
@@ -33,6 +30,7 @@ import type {
 } from "./types";
 import * as fixtures from "./fixtures";
 import { GATE_ERROR_CODES } from "./gate";
+import { createExternalGate } from "./external";
 
 const PROGRESS_EVENT = "cwico://progress";
 const UPDATE_PROGRESS_EVENT = "cwico://update-progress";
@@ -122,124 +120,36 @@ export async function applyTweaks(
   return call<TweakOutcome[]>("apply_tweaks", { ids, enable, dryRun });
 }
 
-/**
- * Open https://tsumind.com.
- *
- * The Rust command takes no URL: it always opens the product site. A command
- * that accepted an arbitrary URL would be a phishing primitive if the web
- * view were ever compromised.
- */
-export async function openProductSite(): Promise<void> {
+// Every way out of the app. None of these opens anything by itself: they ask
+// `externalGate`, and `ExternalDialog` calls `confirm()`. Rust checks the URL
+// again against its pinned allowlist (`mo_ngoai`).
+export const externalGate = createExternalGate(async (url) => {
   if (!isDesktop()) {
-    window.open("https://cwico.tsumind.com", "_blank", "noopener,noreferrer");
+    window.open(url, "_blank", "noopener,noreferrer");
     return;
   }
-  return call<void>("open_product_site");
-}
+  return call<void>("mo_ngoai", { url });
+});
 
+export const PRODUCT_URL = "https://cwico.tsumind.com/";
 export const DOWNLOAD_URL = "https://cwico.tsumind.com/tai-ve/";
-
-/** "Tải bản chính thức" (APP_INTEGRITY 2.3). Fixed URL, held by Rust. */
-export async function openDownloadPage(): Promise<void> {
-  if (!isDesktop()) {
-    window.open(DOWNLOAD_URL, "_blank", "noopener,noreferrer");
-    return;
-  }
-  return call<void>("open_download_page");
-}
-
-export async function openMakerSite(): Promise<void> {
-  if (!isDesktop()) {
-    window.open("https://tsumind.com", "_blank", "noopener,noreferrer");
-    return;
-  }
-  return call<void>("open_maker_site");
-}
-
-/** The ecosystem donation page; the app never embeds account details (PRODUCT_POLICY 7.4). */
+export const MAKER_URL = "https://tsumind.com/";
 export const DONATE_URL = "https://tsumind.com/ung-ho?app=tsucwico";
-export const PRO_URL = "https://tsumind.com/pro?app=tsucwico"; // chỉ dùng khi xem trước trên trình duyệt; bản Windows lấy URL từ Rust (đổi host OIDC ở TM5);
 
-/**
- * Local keys of notices that no longer exist - the "several devices, no Pro"
- * notice (PRODUCT_POLICY 7.3, removed) and the LG3 sign-in reminder
- * (AUTH_AND_ACCOUNT 14.4). Deleted at start-up; mirrors
- * `cwico_core::pro::LEGACY_LOCAL_KEYS`.
- */
-export const LEGACY_LOCAL_KEYS = [
-  "tsu.pro_notice.last_shown",
-  "tsu.signin_reminder.next_at",
-  "tsu.signin_reminder.dismiss_count",
-] as const;
-
-/**
- * Renewal reminder or expiry notice due now (PRODUCT_POLICY 7.6), decided in
- * `cwico_core::pro::renewal`. `lastActiveMs` = when the window last went to
- * the background, null on a cold start.
- */
-export async function proRenewalNotice(lastActiveMs: number | null): Promise<RenewalNotice | null> {
-  if (!isDesktop()) return fixtures.proRenewalNotice();
-  return call<RenewalNotice | null>("pro_renewal_notice", { lastActiveMs });
+export function openProductSite(): Promise<boolean> {
+  return externalGate.request({ url: PRODUCT_URL, destination: "product" });
 }
 
-/** The account as cached: offline, instant. */
-export async function accountStatus(): Promise<AccountView> {
-  if (!isDesktop()) return fixtures.account();
-  return call<AccountView>("account_status");
+export function openDownloadPage(): Promise<boolean> {
+  return externalGate.request({ url: DOWNLOAD_URL, destination: "download" });
 }
 
-/** Re-reads the entitlement when signed in; signed out = no network at all. */
-export async function accountRefresh(force = false): Promise<AccountView> {
-  if (!isDesktop()) return fixtures.account();
-  return call<AccountView>("account_refresh", { force });
+export function openMakerSite(): Promise<boolean> {
+  return externalGate.request({ url: MAKER_URL, destination: "home" });
 }
 
-/** Opens the system browser on tsumind.com; resolves once the user is back. */
-export async function accountSignIn(): Promise<AccountView> {
-  if (!isDesktop()) return fixtures.account();
-  return call<AccountView>("account_sign_in");
-}
-
-export async function accountSignInCancel(): Promise<void> {
-  if (!isDesktop()) return;
-  return call<void>("account_sign_in_cancel");
-}
-
-export async function accountSignOut(): Promise<AccountView> {
-  if (!isDesktop()) return fixtures.signedOut();
-  return call<AccountView>("account_sign_out");
-}
-
-const ACCOUNT_PAGES: Record<AccountPage, string> = {
-  profile: "https://tsudev.com/settings/profile", // TMNC-EXCEPTION: chờ TM5
-  deletion: "https://tsudev.com/settings/security", // TMNC-EXCEPTION: chờ TM5
-  "why-sign-in": "https://tsumind.com/privacy#dang-nhap", // TMNC-EXCEPTION: chờ TM5
-  appeal: "https://tsumind.com/rules#bao-cao", // TMNC-EXCEPTION: chờ TM5
-};
-
-/** A fixed page of the sign-in gateway; on the desktop Rust holds the URL. */
-export async function openAccountPage(page: AccountPage): Promise<void> {
-  if (!isDesktop()) {
-    window.open(ACCOUNT_PAGES[page], "_blank", "noopener,noreferrer");
-    return;
-  }
-  return call<void>("open_account_page", { page });
-}
-
-export async function openProPage(): Promise<void> {
-  if (!isDesktop()) {
-    window.open(PRO_URL, "_blank", "noopener,noreferrer");
-    return;
-  }
-  return call<void>("open_pro_page");
-}
-
-export async function openDonatePage(): Promise<void> {
-  if (!isDesktop()) {
-    window.open(DONATE_URL, "_blank", "noopener,noreferrer");
-    return;
-  }
-  return call<void>("open_donate_page");
+export function openDonatePage(): Promise<boolean> {
+  return externalGate.request({ url: DONATE_URL, destination: "support" });
 }
 
 export async function openBackupDir(): Promise<void> {
@@ -312,9 +222,14 @@ export async function updateLaunch(): Promise<boolean> {
  * the Rust side verified, or returns the Scoop command to show. Takes no URL
  * on purpose (ADR-0003 mục 9).
  */
-export async function openUpdate(): Promise<UpdateAction> {
-  if (!isDesktop()) return fixtures.openUpdate();
-  return call<UpdateAction>("open_update");
+// `null`: the user cancelled at the confirmation.
+export async function openUpdate(): Promise<UpdateAction | null> {
+  const action = !isDesktop() ? await fixtures.openUpdate() : await call<UpdateAction>("open_update");
+  if (action.kind === "open") {
+    const opened = await externalGate.request({ url: action.url, destination: "download" });
+    if (!opened) return null;
+  }
+  return action;
 }
 
 /**
@@ -345,4 +260,10 @@ export async function onProgress(
 ): Promise<UnlistenFn> {
   if (!isDesktop()) return fixtures.onProgress(handler);
   return listen<ProgressEvent>(PROGRESS_EVENT, (event) => handler(event.payload));
+}
+
+// `true` for a localStorage key left by builds that had Pro or the optional
+// login (ADR-0030). Such keys are deleted at start-up.
+export function isLegacyLocalKey(key: string): boolean {
+  return key.startsWith("tsu.pro_") || key.startsWith("tsu.sign");
 }

@@ -126,6 +126,10 @@ export function UpdateGate({
     setPhase("opening");
     try {
       const next = await api.openUpdate();
+      if (!next) {
+        setPhase("idle");
+        return;
+      }
       setAction(next);
       if (next.kind === "scoop") {
         const ok = await navigator.clipboard

@@ -53,7 +53,7 @@ export function dueOnResume(hiddenAtMs: number | null, nowMs: number): boolean {
   return hiddenAtMs !== null && nowMs - hiddenAtMs >= RESUME_AFTER_MS;
 }
 
-/** Error codes from account calls that mean "check the gate again now". */
+/** Command error codes that mean "check the gate again now". */
 export const GATE_ERROR_CODES: readonly string[] = ["update_required", "untrusted_client"];
 
 // ---------------------------------------------------------------------------
