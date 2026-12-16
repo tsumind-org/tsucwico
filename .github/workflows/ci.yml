@@ -39,6 +39,7 @@ jobs:
         run: |
           cargo test --no-run -p cwico-core -p cwico-cli --features cwico-core/mock
           sudo unshare -n -- runuser -u "$USER" -- env "PATH=$PATH" "HOME=$HOME" \
+            "CARGO_HOME=$CARGO_HOME" "CARGO_INCREMENTAL=$CARGO_INCREMENTAL" "CARGO_TERM_COLOR=$CARGO_TERM_COLOR" \
             cargo test --offline -p cwico-core -p cwico-cli --features cwico-core/mock
 
       - name: Check the test count quoted in the README

@@ -44,8 +44,8 @@ function Mark({
   linked = true,
 }: BrandProps & { href: string; label: string; logo: string; name: string; onOpen: () => Promise<unknown> }) {
   const scale = SIZES[size];
-  const open = (event: React.MouseEvent | React.KeyboardEvent) => {
-    event.preventDefault();
+  // A button, not a link: no context menu entry can open the address without the confirmation dialog.
+  const open = () => {
     void onOpen();
   };
   if (!linked) {
@@ -59,13 +59,9 @@ function Mark({
     );
   }
   return (
-    <a
-      href={href}
+    <button
+      type="button"
       onClick={open}
-      onAuxClick={(event) => event.preventDefault()}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") open(event);
-      }}
       title={href.replace("https://", "")}
       className={`group inline-flex items-center ${scale.gap} rounded-lg px-1 py-0.5 no-underline transition-opacity hover:opacity-85 ${className}`}
     >
@@ -85,7 +81,7 @@ function Mark({
       )}
       {/* Accessible name = visible text + this hint (WCAG 2.5.3 label in name; an aria-label dropped the tagline). */}
       <span className="sr-only"> - {label}</span>
-    </a>
+    </button>
   );
 }
 
