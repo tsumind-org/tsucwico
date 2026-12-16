@@ -250,7 +250,7 @@ impl RemovalPlan {
                     detail: item
                         .safety_reason
                         .as_ref()
-                        .map(|r| r.en.clone())
+                        .map(|r| r.vi.clone())
                         .unwrap_or_else(|| "classified Critical by the safety database".into()),
                 });
                 continue;

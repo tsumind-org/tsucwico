@@ -53,8 +53,8 @@
     },
     "copyright": "Copyright (c) 2026 TsuMIND",
     "category": "Utility",
-    "shortDescription": "Deep Windows debloater and software removal toolkit",
-    "longDescription": "Scan every corner of Windows (installed programs, UWP/AppX packages, services, scheduled tasks and autostart entries), then remove what you do not need, safely. Every item is classified Safe, Caution or Critical; critical system components cannot be removed at all. A System Restore Point and .reg backups are taken before anything changes.",
+    "shortDescription": "Bộ công cụ rà quét và gỡ bỏ phần mềm Windows chuyên sâu",
+    "longDescription": "Rà quét mọi nơi Windows lưu phần mềm (chương trình đã cài, gói UWP/AppX, dịch vụ, tác vụ lập lịch, mục khởi động) rồi gỡ những thứ không cần một cách an toàn. Mỗi mục được xếp An toàn, Cẩn trọng hoặc Trọng yếu; thành phần trọng yếu không thể gỡ. Điểm khôi phục hệ thống và bản sao lưu .reg được tạo trước khi thay đổi.",
     "publisher": "TsuDEV",
     "homepage": "https://tsumind.com",
     "windows": {
@@ -63,10 +63,9 @@
         "installMode": "perMachine",
         "startMenuFolder": "TsuMIND",
         "languages": [
-          "English",
           "Vietnamese"
         ],
-        "displayLanguageSelector": true,
+        "displayLanguageSelector": false,
         "installerIcon": "icons/icon.ico",
         "headerImage": "installer/nsis-header.bmp",
         "sidebarImage": "installer/nsis-sidebar.bmp",

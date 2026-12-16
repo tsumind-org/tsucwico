@@ -6,7 +6,7 @@ Trang sản phẩm của cwico: [Astro](https://astro.build) dựng trang tĩnh,
 và tự cài adapter SSR - xem chú thích trong `wrangler.jsonc`.
 
 * **Một nguồn chân lý.** Số quy tắc, danh mục quy tắc và tinh chỉnh đọc từ `data/safety-db.json`, `data/tweaks.json`
-  lúc build; trang Cơ chế an toàn là mục "Cơ chế an toàn" của `docs/README.vi.md`; Nhật ký và Bảo mật là
+  lúc build; trang Cơ chế an toàn là mục "Cơ chế an toàn" của `README.md`; Nhật ký và Bảo mật là
   `CHANGELOG.md`, `SECURITY.md`; ảnh lấy từ `docs/screenshots/`, video từ `docs/video/`. Sửa nội dung ở đó, không sửa
   trong `website/`.
 * Phiên bản, liên kết tải và SHA-256 lấy từ GitHub Releases lúc build (trường `digest` GitHub tự tính).

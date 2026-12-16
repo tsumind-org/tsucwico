@@ -74,8 +74,8 @@ pub use backend::{Event, EventSink, NullSink, PlatformBackend, PlatformInfo, Ste
 pub use engine::{Engine, ItemOutcome, RunReport, StepOutcome};
 pub use error::{Error, Result};
 pub use model::{
-    Action, Architecture, InstallScope, ItemState, Locale, LocalizedText, SafetyClass,
-    SoftwareItem, SourceKind,
+    Action, Architecture, InstallScope, ItemState, LocalizedText, SafetyClass, SoftwareItem,
+    SourceKind,
 };
 pub use plan::{PlanOptions, PlannedItem, RejectedSelection, RemovalPlan, Selection, Step};
 pub use safety::{SafetyDatabase, SafetyRule, Verdict};

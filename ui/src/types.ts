@@ -356,7 +356,6 @@ export type UpdateAction = { kind: "open"; url: string } | { kind: "scoop"; comm
 /** Display settings exported with "Xuất dữ liệu" (`cwico_core::export::Settings`). */
 export interface ExportSettings {
   theme?: string;
-  language?: string;
   pageSizes?: Record<string, number>;
 }
 

@@ -369,7 +369,7 @@ mod tests {
     fn a_tweak_without_a_revert_path_reports_why() {
         let tweak: Tweak = serde_json::from_str(
             r#"{"id":"one.way","category":"cleanup",
-                "title":{"en":"t","vi":"t"},"description":{"en":"d","vi":"d"},
+                "title":{"vi":"t"},"description":{"vi":"d"},
                 "safety":"caution",
                 "apply":[{"op":"runCommand","program":"cwico:clean-temp","args":[]}]}"#,
         )

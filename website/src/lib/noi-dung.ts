@@ -116,7 +116,6 @@ export function chuanHoa(s: string): string {
 const TRANG_MD: Record<string, string> = {
   'CHANGELOG.md': '/nhat-ky/',
   'SECURITY.md': '/bao-mat/',
-  'docs/README.vi.md': '/',
   'README.md': '/',
   'data/safety-db.json': '/co-so-du-lieu/',
   'data/tweaks.json': '/tinh-chinh/',
@@ -195,7 +194,7 @@ export function renderMd(md: string, tepMd: string): string {
     .replace(/<pre>/g, '<pre tabindex="0">');
 }
 
-/** Một mục `## ...` của tệp Markdown (tới mục `##` kế tiếp), dùng để ghép nội dung README tiếng Việt. */
+/** Một mục `## ...` của tệp Markdown (tới mục `##` kế tiếp), dùng để ghép nội dung README. */
 export function mucMd(tepMd: string, tieuDe: string): string {
   const md = docTep(tepMd);
   const dau = md.indexOf(`\n## ${tieuDe}\n`);

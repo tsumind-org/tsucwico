@@ -21,6 +21,12 @@ Older releases were tagged `tsudev-cwico-v26.8.19` (= `26.8.1901`) and
 
 ## Unreleased
 
+### Chỉ tiếng Việt (ADR-0021)
+
+- Giao diện, bộ cài, cơ sở dữ liệu an toàn và danh mục tinh chỉnh chỉ còn tiếng Việt; bỏ mục chọn ngôn ngữ và việc dò
+  ngôn ngữ của Windows. Lựa chọn "English" đã lưu được coi như tiếng Việt.
+- CLI bỏ cờ `--locale`.
+
 ### Removed
 
 - TsuMIND Pro and the optional TsuMIND sign-in are gone. TsuCwico has no
