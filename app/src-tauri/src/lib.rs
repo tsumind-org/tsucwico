@@ -320,22 +320,12 @@ async fn check_for_update(
 }
 
 /// "Update now" when the updater has no package to install (the manifest or
-/// a `426` got there first, or Scoop manages the install). Takes no URL:
-/// it opens only the URL this side verified and allow-listed, or returns the
-/// Scoop command for the UI to show and copy (ADR-0003 mục 9).
+/// a `426` got there first, or Scoop manages the install). Opens nothing: it
+/// returns the Scoop command to show and copy, or the allow-listed page for
+/// the UI to ask about and then hand to `mo_ngoai` (ADR-0003 mục 9, ADR-0005).
 #[tauri::command]
-fn open_update(
-    app: AppHandle,
-    integrity: State<'_, Arc<integrity::Integrity>>,
-) -> ApiResult<integrity::UpdateAction> {
-    let action = integrity.update_action();
-    if let integrity::UpdateAction::Open { url } = &action {
-        use tauri_plugin_opener::OpenerExt;
-        app.opener()
-            .open_url(url, None::<&str>)
-            .map_err(|e| ApiError::other(format!("could not open the browser: {e}")))?;
-    }
-    Ok(action)
+fn open_update(integrity: State<'_, Arc<integrity::Integrity>>) -> integrity::UpdateAction {
+    integrity.update_action()
 }
 
 /// "Xuất dữ liệu" (APP_INTEGRITY I6, ADR-0003 mục 10): a native save dialog
@@ -410,46 +400,21 @@ fn update_launch() -> bool {
     update::launched_for_update()
 }
 
-/// Open the product site in the user's browser. Used by the product logo.
-///
-/// Restricted to the product's own site: a command that opens any URL is a
-/// phishing primitive if the web view is ever compromised.
+/// The only command that opens the browser. The UI calls it after the user
+/// confirmed (PRODUCT_POLICY 3.9); the URL is checked again here, because a
+/// command that opens any URL is a phishing primitive if the web view is ever
+/// compromised.
 #[tauri::command]
-fn open_product_site(app: AppHandle) -> ApiResult<()> {
+fn mo_ngoai(app: AppHandle, url: String) -> ApiResult<()> {
+    let Some(url) = cwico_core::external::allowed_external_url(&url) else {
+        return Err(ApiError {
+            code: "url_not_allowed".into(),
+            message: "this address is not one TsuCwico opens".into(),
+        });
+    };
     use tauri_plugin_opener::OpenerExt;
     app.opener()
-        .open_url(cwico_core::PRODUCT_URL, None::<&str>)
-        .map_err(|e| ApiError::other(format!("could not open the browser: {e}")))
-}
-
-/// "Tải bản chính thức" (APP_INTEGRITY 2.3): the product's download page.
-/// Fixed URL for the same reason as `open_product_site`.
-#[tauri::command]
-fn open_download_page(app: AppHandle) -> ApiResult<()> {
-    use tauri_plugin_opener::OpenerExt;
-    app.opener()
-        .open_url(cwico_core::DOWNLOAD_URL, None::<&str>)
-        .map_err(|e| ApiError::other(format!("could not open the browser: {e}")))
-}
-
-/// Open tsumind.com (the "made by" block and About's website button).
-/// Fixed URL for the same reason as `open_product_site`.
-#[tauri::command]
-fn open_maker_site(app: AppHandle) -> ApiResult<()> {
-    use tauri_plugin_opener::OpenerExt;
-    app.opener()
-        .open_url(cwico_core::MAKER_URL, None::<&str>)
-        .map_err(|e| ApiError::other(format!("could not open the browser: {e}")))
-}
-
-/// Open the TsuMIND donation page in the user's browser (About panel).
-///
-/// Fixed URL for the same reason as `open_product_site`.
-#[tauri::command]
-fn open_donate_page(app: AppHandle) -> ApiResult<()> {
-    use tauri_plugin_opener::OpenerExt;
-    app.opener()
-        .open_url(cwico_core::DONATE_URL, None::<&str>)
+        .open_url(url, None::<&str>)
         .map_err(|e| ApiError::other(format!("could not open the browser: {e}")))
 }
 
@@ -556,10 +521,7 @@ pub fn run() {
             update_launch,
             open_update,
             export_data,
-            open_product_site,
-            open_download_page,
-            open_maker_site,
-            open_donate_page,
+            mo_ngoai,
             open_backup_dir,
             relaunch_as_admin,
         ])

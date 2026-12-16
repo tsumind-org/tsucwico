@@ -42,7 +42,7 @@ function Mark({
   tagline,
   className = "",
   linked = true,
-}: BrandProps & { href: string; label: string; logo: string; name: string; onOpen: () => Promise<void> }) {
+}: BrandProps & { href: string; label: string; logo: string; name: string; onOpen: () => Promise<unknown> }) {
   const scale = SIZES[size];
   const open = (event: React.MouseEvent | React.KeyboardEvent) => {
     event.preventDefault();
@@ -62,6 +62,7 @@ function Mark({
     <a
       href={href}
       onClick={open}
+      onAuxClick={(event) => event.preventDefault()}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") open(event);
       }}

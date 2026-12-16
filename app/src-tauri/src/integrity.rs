@@ -38,9 +38,8 @@ pub const FETCH_TIMEOUT: Duration = Duration::from_secs(5);
 /// Error bodies of a refused manifest request are read up to this size.
 pub const MAX_ERROR_BODY: usize = 4 * 1024;
 
-/// Where "Update now" goes when nothing more specific was verified, and the
-/// command a Scoop user runs: shared with the CLI, so both say the same.
-pub use cwico_core::integrity::{scoop_command, RELEASES_URL};
+/// The command a Scoop user runs: shared with the CLI, so both say the same.
+pub use cwico_core::integrity::scoop_command;
 
 /// The channel of the running executable (`scoop` or `github`).
 pub fn current_channel() -> Channel {
@@ -383,12 +382,14 @@ pub fn update_action(channel: Channel, gate: &Gate) -> UpdateAction {
             command: scoop_command(),
         };
     }
+    // The manifest may name a GitHub page; the browser is only sent to a
+    // TsuMIND one (ADR-0036), otherwise to the product's download page.
     let url = match gate {
-        Gate::Locked { url: Some(url), .. } => allowed_update_url(url),
+        Gate::Locked { url: Some(url), .. } => cwico_core::external::allowed_external_url(url),
         _ => None,
     };
     UpdateAction::Open {
-        url: url.unwrap_or_else(|| RELEASES_URL.to_string()),
+        url: url.unwrap_or_else(|| cwico_core::DOWNLOAD_URL.to_string()),
     }
 }
 
@@ -550,34 +551,30 @@ mod tests {
                 command: "scoop update tsucwico".into()
             }
         );
-        assert_eq!(
-            update_action(
-                Channel::Github,
-                &locked(LockSource::Manifest, Some("https://evil.example/"))
-            ),
-            UpdateAction::Open {
-                url: RELEASES_URL.into()
-            }
+        let opens = |gate: &Gate, expected: &str| {
+            assert_eq!(
+                update_action(Channel::Github, gate),
+                UpdateAction::Open {
+                    url: expected.into()
+                },
+                "{gate:?}"
+            );
+        };
+        // Outside the browser allowlist, GitHub and the old domain included.
+        for url in [
+            "https://evil.example/",
+            "https://github.com/tsumind-org/tsucwico/releases/latest",
+            "https://tsudev.com/tai/cwico",
+        ] {
+            opens(
+                &locked(LockSource::Manifest, Some(url)),
+                cwico_core::DOWNLOAD_URL,
+            );
+        }
+        opens(
+            &locked(LockSource::Server, Some("https://tsumind.com/apps")),
+            "https://tsumind.com/apps",
         );
-        assert_eq!(
-            update_action(
-                Channel::Github,
-                &locked(LockSource::Server, Some("https://tsudev.com/tai/cwico"))
-            ),
-            UpdateAction::Open {
-                url: "https://tsudev.com/tai/cwico".into()
-            }
-        );
-        assert_eq!(
-            update_action(Channel::Github, &Gate::Open),
-            UpdateAction::Open {
-                url: RELEASES_URL.into()
-            }
-        );
-        // The fallback itself passes the allow-list.
-        assert_eq!(
-            allowed_update_url(RELEASES_URL).as_deref(),
-            Some(RELEASES_URL)
-        );
+        opens(&Gate::Open, cwico_core::DOWNLOAD_URL);
     }
 }

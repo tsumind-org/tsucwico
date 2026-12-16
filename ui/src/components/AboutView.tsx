@@ -12,7 +12,8 @@ import type { AboutInfo, ExportSettings, ExportSummary, Locale } from "../types"
 import { formatBytes, formatDate, translator } from "../i18n";
 import { Brand, MakerBrand } from "./Brand";
 import { Button, Notice, Panel } from "./primitives";
-import { exportData, openBackupDir, openDonatePage, openProductSite } from "../api";
+import { exportData, openBackupDir, openProductSite } from "../api";
+import { SupportButton } from "./SupportButton";
 
 export function AboutView({
   info,
@@ -70,11 +71,8 @@ export function AboutView({
           <Button variant="primary" onClick={() => void openProductSite()}>
             {t("about.website")} ↗
           </Button>
-          <Button onClick={() => void openDonatePage()}>{t("about.donate")} ↗</Button>
+          <SupportButton locale={locale} />
         </div>
-        <p className="text-[12px]" style={{ color: "var(--text-muted)" }}>
-          {t("about.donateNote")}
-        </p>
         <p className="flex items-center gap-1.5 text-[12px]" style={{ color: "var(--text-muted)" }}>
           {t("about.madeBy")} <MakerBrand size="sm" />
         </p>

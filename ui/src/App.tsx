@@ -41,6 +41,7 @@ import type {
 import { DEFAULT_PLAN_OPTIONS, DEFAULT_SCAN_OPTIONS } from "./types";
 import { Brand, MakerBrand } from "./components/Brand";
 import { AboutView } from "./components/AboutView";
+import { ExternalDialog } from "./components/ExternalDialog";
 import { ConfirmCaution } from "./components/ConfirmCaution";
 import { PlanDialog } from "./components/PlanDialog";
 import { RunPanel, eventToLine, type LogLine } from "./components/RunPanel";
@@ -489,6 +490,8 @@ export default function App() {
   const gate = gateToShow(update, pendingGate, running || runOpen);
   if (gate && gateKind(gate) === "lock") {
     return (
+      <>
+      <ExternalDialog locale={locale} />
       <UpdateGate
         status={gate}
         locale={locale}
@@ -496,10 +499,16 @@ export default function App() {
         autoStart={updateLaunch}
         onBeforeInstall={updateLaunch ? undefined : saveResume}
       />
+      </>
     );
   }
   if (gate && gateKind(gate) === "unofficial") {
-    return <UnofficialNotice locale={locale} exportSettings={exportSettings} />;
+    return (
+      <>
+        <ExternalDialog locale={locale} />
+        <UnofficialNotice locale={locale} exportSettings={exportSettings} />
+      </>
+    );
   }
 
   return (
@@ -847,6 +856,8 @@ export default function App() {
         onDryRun={() => void execute(true)}
         onExecute={() => void execute(false)}
       />
+
+      <ExternalDialog locale={locale} />
 
       <RunPanel
         open={runOpen}

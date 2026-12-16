@@ -22,7 +22,8 @@
         "center": true,
         "decorations": true,
         "theme": null,
-        "dragDropEnabled": false
+        "dragDropEnabled": false,
+        "additionalBrowserArgs": "--disable-background-networking --disable-component-update --disable-domain-reliability --no-pings --disable-sync --disable-client-side-phishing-detection --disable-breakpad --metrics-recording-only --disable-features=msSmartScreenProtection,msWebOOUI,msPdfOOUI,msEdgeDiagnosticData,msImplicitSignin,msEdgeTranslate,AutofillServerCommunication,OptimizationHints,MediaRouter,SpareRendererForSitePerProcess"
       }
     ],
     "security": {

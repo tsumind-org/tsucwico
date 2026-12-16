@@ -30,6 +30,7 @@ import type {
 } from "./types";
 import * as fixtures from "./fixtures";
 import { GATE_ERROR_CODES } from "./gate";
+import { createExternalGate } from "./external";
 
 const PROGRESS_EVENT = "cwico://progress";
 const UPDATE_PROGRESS_EVENT = "cwico://update-progress";
@@ -119,54 +120,36 @@ export async function applyTweaks(
   return call<TweakOutcome[]>("apply_tweaks", { ids, enable, dryRun });
 }
 
-/**
- * Open https://tsumind.com.
- *
- * The Rust command takes no URL: it always opens the product site. A command
- * that accepted an arbitrary URL would be a phishing primitive if the web
- * view were ever compromised.
- */
-export async function openProductSite(): Promise<void> {
+// Every way out of the app. None of these opens anything by itself: they ask
+// `externalGate`, and `ExternalDialog` calls `confirm()`. Rust checks the URL
+// again against its pinned allowlist (`mo_ngoai`).
+export const externalGate = createExternalGate(async (url) => {
   if (!isDesktop()) {
-    window.open("https://cwico.tsumind.com", "_blank", "noopener,noreferrer");
+    window.open(url, "_blank", "noopener,noreferrer");
     return;
   }
-  return call<void>("open_product_site");
-}
+  return call<void>("mo_ngoai", { url });
+});
 
+export const PRODUCT_URL = "https://cwico.tsumind.com/";
 export const DOWNLOAD_URL = "https://cwico.tsumind.com/tai-ve/";
-
-/** "Tải bản chính thức" (APP_INTEGRITY 2.3). Fixed URL, held by Rust. */
-export async function openDownloadPage(): Promise<void> {
-  if (!isDesktop()) {
-    window.open(DOWNLOAD_URL, "_blank", "noopener,noreferrer");
-    return;
-  }
-  return call<void>("open_download_page");
-}
-
-export async function openMakerSite(): Promise<void> {
-  if (!isDesktop()) {
-    window.open("https://tsumind.com", "_blank", "noopener,noreferrer");
-    return;
-  }
-  return call<void>("open_maker_site");
-}
-
-/** The ecosystem donation page; the app never embeds account details (PRODUCT_POLICY 7.4). */
+export const MAKER_URL = "https://tsumind.com/";
 export const DONATE_URL = "https://tsumind.com/ung-ho?app=tsucwico";
-// `true` for a localStorage key left by builds that had Pro or the optional
-// login (ADR-0030). Such keys are deleted at start-up.
-export function isLegacyLocalKey(key: string): boolean {
-  return key.startsWith("tsu.pro_") || key.startsWith("tsu.sign");
+
+export function openProductSite(): Promise<boolean> {
+  return externalGate.request({ url: PRODUCT_URL, destination: "product" });
 }
 
-export async function openDonatePage(): Promise<void> {
-  if (!isDesktop()) {
-    window.open(DONATE_URL, "_blank", "noopener,noreferrer");
-    return;
-  }
-  return call<void>("open_donate_page");
+export function openDownloadPage(): Promise<boolean> {
+  return externalGate.request({ url: DOWNLOAD_URL, destination: "download" });
+}
+
+export function openMakerSite(): Promise<boolean> {
+  return externalGate.request({ url: MAKER_URL, destination: "home" });
+}
+
+export function openDonatePage(): Promise<boolean> {
+  return externalGate.request({ url: DONATE_URL, destination: "support" });
 }
 
 export async function openBackupDir(): Promise<void> {
@@ -239,9 +222,14 @@ export async function updateLaunch(): Promise<boolean> {
  * the Rust side verified, or returns the Scoop command to show. Takes no URL
  * on purpose (ADR-0003 mục 9).
  */
-export async function openUpdate(): Promise<UpdateAction> {
-  if (!isDesktop()) return fixtures.openUpdate();
-  return call<UpdateAction>("open_update");
+// `null`: the user cancelled at the confirmation.
+export async function openUpdate(): Promise<UpdateAction | null> {
+  const action = !isDesktop() ? await fixtures.openUpdate() : await call<UpdateAction>("open_update");
+  if (action.kind === "open") {
+    const opened = await externalGate.request({ url: action.url, destination: "download" });
+    if (!opened) return null;
+  }
+  return action;
 }
 
 /**
@@ -272,4 +260,10 @@ export async function onProgress(
 ): Promise<UnlistenFn> {
   if (!isDesktop()) return fixtures.onProgress(handler);
   return listen<ProgressEvent>(PROGRESS_EVENT, (event) => handler(event.payload));
+}
+
+// `true` for a localStorage key left by builds that had Pro or the optional
+// login (ADR-0030). Such keys are deleted at start-up.
+export function isLegacyLocalKey(key: string): boolean {
+  return key.startsWith("tsu.pro_") || key.startsWith("tsu.sign");
 }

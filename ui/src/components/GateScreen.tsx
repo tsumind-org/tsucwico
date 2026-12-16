@@ -48,6 +48,8 @@ export function GateScreen({
     primaryRef.current?.focus();
     // Esc must not close or leave the gate, wherever focus happens to be.
     const swallowEscape = (event: globalThis.KeyboardEvent) => {
+      // The external-link confirmation sits above the gate and owns Esc.
+      if (document.querySelector("dialog[data-external-dialog][open]")) return;
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
@@ -61,6 +63,7 @@ export function GateScreen({
   useEffect(() => {
     const pull = (event: FocusEvent) => {
       const dialog = dialogRef.current;
+      if (document.querySelector("dialog[data-external-dialog][open]")) return;
       if (dialog && event.target instanceof Node && !dialog.contains(event.target)) {
         primaryRef.current?.focus();
       }

@@ -10,8 +10,8 @@ export const REPO_URL = `https://github.com/${REPO}`;
 /** Địa chỉ gốc website: đọc từ website/site.json (MỘT chỗ cấu hình, cùng astro.config.mjs). */
 export const SITE: string = cauHinhSite.site;
 export const SAN_PHAM = 'TsuCwico';
-/** Trang Ủng hộ trung tâm của hệ sinh thái (quyết định 20261112-02): site sản phẩm chỉ trỏ về đây, không nhúng STK/QR. */
-export const UNG_HO_URL = 'https://tsumind.com/ung-ho';
+/** Trang Đồng hành trung tâm của hệ sinh thái (quyết định 20261112-02): site sản phẩm chỉ trỏ về đây, không nhúng STK/QR. */
+export const UNG_HO_URL = 'https://tsumind.com/ung-ho?app=tsucwico';
 
 // Gốc repo: build chạy trong website/ (npm run build), nên gốc là thư mục cha.
 const GOC = normalize(join(process.cwd(), '..'));

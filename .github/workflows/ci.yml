@@ -74,6 +74,9 @@ jobs:
         # date, so a mapping that sorts wrongly stops deliveries silently.
         run: python3 tools/test_version.py
 
+      - name: Đường mạng khớp network-egress.json (ADR-0008, ADR-0005 của repo)
+        run: bash .standards/scripts/check-network-egress.sh
+
       - name: Check the build-path scanner used by release.yml
         # ADR-0003 section 12: release.yml relies on it to prove --remap-path-prefix worked.
         run: python3 tools/test_check_build_paths.py

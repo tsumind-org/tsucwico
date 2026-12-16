@@ -30,8 +30,7 @@ export function UnofficialNotice({
     setState("opening");
     setError(null);
     try {
-      await api.openDownloadPage();
-      setState("opened");
+      setState((await api.openDownloadPage()) ? "opened" : "idle");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
       setState("failed");

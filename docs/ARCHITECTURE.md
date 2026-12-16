@@ -38,8 +38,8 @@ ghi "Tauri chưa hỗ trợ ngoại lệ này" ⇒ phiếu **XD-0066** ở bộ 
 | Chương trình (app) | `%ProgramFiles%\Tsu Cwico\cwico.exe` + `uninstall.exe` (Tauri NSIS: `$PROGRAMFILES64\${PRODUCTNAME}`; bản đã cài giữ thư mục cũ qua `UninstallString`) | `%ProgramFiles%\TsuMIND\TsuCwico` | Tauri không cho đặt `InstallDir` trong cấu hình (chỉ qua mẫu NSIS riêng hoặc `/D=`) ⇒ chờ XD-0066; đổi thư mục của bản đã cài cần bước chuyển mục 6 | <!-- TMNC-EXCEPTION: đường dẫn thật theo productName, giữ tới TM7-B8 -->
 | Chương trình (CLI) | Scoop: `~\scoop\apps\tsucwico\current\cwico.exe`; tải rời: nơi người dùng chọn | như bộ cài gốc / Scoop | đạt |
 | Dữ liệu người dùng | `%LOCALAPPDATA%\tsudev-cwico\backups\` - tệp `.reg` sao lưu + nhật ký giao dịch mỗi lần gỡ (app và CLI dùng chung, hàm `data_root()`) | `%APPDATA%\TsuMIND\TsuCwico` | TM7-B8 (DL1: chép lần chạy đầu, giữ chỗ cũ tới TM11) | <!-- TMNC-EXCEPTION: đường dẫn dữ liệu thật, giữ nguyên tới TM7-B8 (DL1) -->
-| Dữ liệu người dùng (WebView2) | `%LOCALAPPDATA%\com.tsudev.cwico\EBWebView\` - hồ sơ WebView2 (cài đặt giao diện trong `localStorage`); `%LOCALAPPDATA%\com.tsudev.cwico\account.json` (mốc thông báo Pro) | `%APPDATA%\TsuMIND\TsuCwico` (định danh `com.tsumind.cwico`) | TM7-B8 (đổi `identifier`); `account.json` bỏ cùng Pro ở HD-0100 | <!-- TMNC-EXCEPTION: đường dẫn dữ liệu thật, giữ nguyên tới TM7-B8 (DL1) -->
-| Bí mật | Credential Manager, đích `com.tsudev.cwico` / `tsudev-refresh-token` (chỉ khi đã đăng nhập Pro) | kho khoá hệ điều hành | đạt vị trí; gỡ hẳn ở HD-0100 (không đăng nhập, ADR-0008) | <!-- TMNC-EXCEPTION: đường dẫn dữ liệu thật, giữ nguyên tới TM7-B8 (DL1) -->
+| Dữ liệu người dùng (WebView2) | `%LOCALAPPDATA%\com.tsudev.cwico\EBWebView\` - hồ sơ WebView2 (cài đặt giao diện trong `localStorage`) | `%APPDATA%\TsuMIND\TsuCwico` (định danh `com.tsumind.cwico`) | TM7-B8 (đổi `identifier`); `account.json` của bản cũ bị xoá khi mở app (ADR-0005) | <!-- TMNC-EXCEPTION: đường dẫn dữ liệu thật, giữ nguyên tới TM7-B8 (DL1) -->
+| Bí mật | không có; mục Credential Manager của bản cũ bị xoá khi mở app (ADR-0005) | kho khoá hệ điều hành | đạt |
 | Bộ đệm | `%LOCALAPPDATA%\tsudev-cwico\versions\` - bản kê phiên bản + `.sig` + dấu `426` (ADR-0003 mục 5) | `%LOCALAPPDATA%\TsuMIND\TsuCwico\Cache` | TM7-B8 (bộ đệm: không cần chép, tải lại được) | <!-- TMNC-EXCEPTION: đường dẫn dữ liệu thật, giữ nguyên tới TM7-B8 (DL1) -->
 | Nhật ký | Không ghi tệp: `tracing` chỉ ra stderr (`CWICO_LOG`). Nhật ký giao dịch gỡ là dữ liệu người dùng (dòng `backups` ở trên) | `%LOCALAPPDATA%\TsuMIND\TsuCwico\Logs` | không có tệp nhật ký ⇒ không áp |
 | Lối tắt | `%ProgramData%\Microsoft\Windows\Start Menu\Programs\TsuMIND\Tsu Cwico.lnk` (theo máy: `SetShellVarContext all`; `startMenuFolder: "TsuMIND"` + hook chuyển lối tắt cũ ở gốc Start Menu khi cập nhật) | `{commonprograms}\TsuMIND\...` (mục 1A điểm 3) | đạt nhóm `TsuMIND`; tên tệp theo `productName` "Tsu Cwico" (tên hiển thị) | <!-- TMNC-EXCEPTION: tên lối tắt thật theo productName -->
@@ -69,7 +69,6 @@ Không có gì ghi vào Documents/Desktop/OneDrive hay cạnh tệp chạy (mụ
 | Gom dữ liệu về `%APPDATA%\TsuMIND\TsuCwico`, bộ đệm về `%LOCALAPPDATA%\TsuMIND\TsuCwico\Cache`, `identifier` → `com.tsumind.cwico`, test nâng cấp từ 26.11.1901 | Phase TM7-B8 (CHỜ: chủ dự án chấp nhận đổi `identifier` + Sandbox chạy được) |
 | Thư mục chương trình `TsuMIND\TsuCwico` | sau khi bộ quy ước trả lời XD-0066 |
 | `publisher` `TsuDEV` → `TsuMIND` (khoá `HKLM\Software\TsuDEV`, mục Add/Remove Programs) | Phase TM7-B10 (DP-0006) | <!-- TMNC-EXCEPTION: publisher thật, đổi ở TM7-B10 -->
-| Gỡ `account.json` + token Credential Manager | Phase HD-0100 |
 
 ## 3. Website sản phẩm
 
