@@ -60,7 +60,6 @@ pub mod guard;
 pub mod integrity;
 pub mod model;
 pub mod plan;
-pub mod pro;
 pub mod safety;
 pub mod scan;
 pub mod selfupdate;

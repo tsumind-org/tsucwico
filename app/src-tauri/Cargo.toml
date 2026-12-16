@@ -31,10 +31,9 @@ serde_json = { workspace = true }
 time       = { workspace = true }
 tracing    = { workspace = true }
 tracing-subscriber = { workspace = true }
-# Optional TsuMIND sign-in (ADR-0002 P2): same reqwest/rustls(ring) stack the
+# The signed version manifest (ADR-0003): same reqwest/rustls(ring) stack the
 # updater already ships, so no second TLS library lands in the binary.
-reqwest    = { version = "0.13", default-features = false, features = ["json", "form", "rustls-no-provider", "system-proxy"] }
-base64     = { workspace = true }
+reqwest    = { version = "0.13", default-features = false, features = ["rustls-no-provider", "system-proxy"] }
 rustls     = { version = "0.23", default-features = false, features = ["ring"] }
 
 [target.'cfg(windows)'.dependencies]
@@ -42,7 +41,7 @@ cwico-win = { workspace = true }
 # There is nothing to update on a fixture build, and the plugin pulls in a
 # download and process-spawning stack a Linux dev build has no use for.
 tauri-plugin-updater = "2"
-# Refresh token in Windows Credential Manager (DPAPI), never a plain file.
+# Only to delete the credential older builds stored (legacy_cleanup.rs).
 keyring = { version = "3", features = ["windows-native"] }
 
 # See cwico-cli: a non-Windows build always uses the fixture backend.

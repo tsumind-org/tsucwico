@@ -15,8 +15,6 @@
 import pkg from "../package.json";
 import type {
   AboutInfo,
-  AccountView,
-  RenewalNotice,
   PlanOptions,
   PlannedItem,
   ProgressEvent,
@@ -51,47 +49,6 @@ const previewModes = (): string[] =>
     ? []
     : (new URLSearchParams(window.location.search).get("preview") ?? "").split(",");
 const isDemo = (): boolean => previewModes().includes("demo");
-
-const DAY = 86_400;
-const nowSec = () => Math.floor(Date.now() / 1000);
-
-export function signedOut(): AccountView {
-  return {
-    signedIn: false,
-    proActive: false,
-    proUntil: 0,
-    badge: "none",
-    devices30d: 0,
-    sessionExpired: false,
-    notice: null,
-  };
-}
-
-/**
- * `?preview=signed-in` (free, donor), `?preview=pro` (Pro, 120 days left),
- * `?preview=pro-renew` (Pro, 5 days left), `?preview=pro-expired`,
- * `?preview=session-expired`, `?preview=restricted`, `?preview=suspended`.
- */
-export async function account(): Promise<AccountView> {
-  const m = previewModes();
-  if (m.includes("pro")) return { ...signedOut(), signedIn: true, proActive: true, proUntil: nowSec() + 120 * DAY, badge: "both", devices30d: 2 };
-  if (m.includes("pro-renew")) return { ...signedOut(), signedIn: true, proActive: true, proUntil: nowSec() + 5 * DAY, badge: "pro", devices30d: 1 };
-  if (m.includes("pro-expired")) return { ...signedOut(), signedIn: true, proActive: false, proUntil: nowSec() - 2 * DAY, badge: "none", devices30d: 1 };
-  if (m.includes("signed-in")) return { ...signedOut(), signedIn: true, proActive: false, proUntil: 0, badge: "donor", devices30d: 1 };
-  if (m.includes("session-expired")) return { ...signedOut(), sessionExpired: true };
-  for (const state of ["restricted", "suspended"] as const) {
-    if (m.includes(state))
-      return { ...signedOut(), signedIn: true, notice: { state, reason: `account_${state}` } };
-  }
-  return signedOut();
-}
-
-export async function proRenewalNotice(): Promise<RenewalNotice | null> {
-  const m = previewModes();
-  if (m.includes("pro-renew")) return { kind: "renew", daysLeft: 5, proUntil: nowSec() + 5 * DAY };
-  if (m.includes("pro-expired")) return { kind: "expired", proUntil: nowSec() - 2 * DAY };
-  return null;
-}
 
 /**
  * The CHANGELOG section of the version being built - real notes for the demo

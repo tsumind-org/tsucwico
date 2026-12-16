@@ -35,7 +35,7 @@ use crate::update::UpdateStatus;
 /// (ADR-0003 mục 1): a slow tsudev.com must never hold the window back.
 pub const FETCH_TIMEOUT: Duration = Duration::from_secs(5);
 
-/// Error bodies from the account server are read up to this size.
+/// Error bodies of a refused manifest request are read up to this size.
 pub const MAX_ERROR_BODY: usize = 4 * 1024;
 
 /// Where "Update now" goes when nothing more specific was verified, and the
@@ -133,8 +133,7 @@ pub fn classify(status: u16, body: &[u8]) -> Option<ServerReply> {
     }
 }
 
-/// Shared between the gate and the account client: whoever sees a `426` or
-/// `403 untrusted_client` records it here.
+/// Where a `426` or `403 untrusted_client` seen on a request is recorded.
 pub struct Signals {
     store: Store,
     unofficial: AtomicBool,
@@ -209,7 +208,7 @@ pub struct Integrity {
 
 impl Integrity {
     pub fn new(dir: PathBuf, signals: Arc<Signals>) -> Self {
-        // Same TLS stack as the account client (ring, no C toolchain).
+        // Same TLS stack as the updater (ring, no C toolchain).
         let _ = rustls::crypto::ring::default_provider().install_default();
         let http = reqwest::Client::builder()
             .user_agent(concat!("TsuCwico/", env!("CARGO_PKG_VERSION")))
@@ -243,8 +242,7 @@ impl Integrity {
         let current = cwico_core::VERSION;
         let now = now_unix();
 
-        // A 426 seen in the last 24 hours (by this run, an earlier one or a
-        // sign-in) keeps the app locked even offline.
+        // A 426 seen in the last 24 hours (by this run or an earlier one) keeps the app locked even offline.
         let gate = if let Some(gate) = self.store.server_lock(current, now) {
             gate
         } else {
@@ -270,7 +268,7 @@ impl Integrity {
                 None => Gate::Open,
             }
         };
-        // `server_lock` may have just been written by a sign-in racing us.
+        // `server_lock` may have just been written by the fetch above.
         let gate = match gate {
             Gate::Locked { .. } => gate,
             _ => self.store.server_lock(current, now).unwrap_or(Gate::Open),

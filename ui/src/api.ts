@@ -12,9 +12,6 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
   AboutInfo,
-  AccountPage,
-  AccountView,
-  RenewalNotice,
   ApiError,
   PlanOptions,
   ProgressEvent,
@@ -158,80 +155,10 @@ export async function openMakerSite(): Promise<void> {
 
 /** The ecosystem donation page; the app never embeds account details (PRODUCT_POLICY 7.4). */
 export const DONATE_URL = "https://tsumind.com/ung-ho?app=tsucwico";
-export const PRO_URL = "https://tsumind.com/pro?app=tsucwico"; // chỉ dùng khi xem trước trên trình duyệt; bản Windows lấy URL từ Rust (đổi host OIDC ở TM5);
-
-/**
- * Local keys of notices that no longer exist - the "several devices, no Pro"
- * notice (PRODUCT_POLICY 7.3, removed) and the LG3 sign-in reminder
- * (AUTH_AND_ACCOUNT 14.4). Deleted at start-up; mirrors
- * `cwico_core::pro::LEGACY_LOCAL_KEYS`.
- */
-export const LEGACY_LOCAL_KEYS = [
-  "tsu.pro_notice.last_shown",
-  "tsu.signin_reminder.next_at",
-  "tsu.signin_reminder.dismiss_count",
-] as const;
-
-/**
- * Renewal reminder or expiry notice due now (PRODUCT_POLICY 7.6), decided in
- * `cwico_core::pro::renewal`. `lastActiveMs` = when the window last went to
- * the background, null on a cold start.
- */
-export async function proRenewalNotice(lastActiveMs: number | null): Promise<RenewalNotice | null> {
-  if (!isDesktop()) return fixtures.proRenewalNotice();
-  return call<RenewalNotice | null>("pro_renewal_notice", { lastActiveMs });
-}
-
-/** The account as cached: offline, instant. */
-export async function accountStatus(): Promise<AccountView> {
-  if (!isDesktop()) return fixtures.account();
-  return call<AccountView>("account_status");
-}
-
-/** Re-reads the entitlement when signed in; signed out = no network at all. */
-export async function accountRefresh(force = false): Promise<AccountView> {
-  if (!isDesktop()) return fixtures.account();
-  return call<AccountView>("account_refresh", { force });
-}
-
-/** Opens the system browser on tsumind.com; resolves once the user is back. */
-export async function accountSignIn(): Promise<AccountView> {
-  if (!isDesktop()) return fixtures.account();
-  return call<AccountView>("account_sign_in");
-}
-
-export async function accountSignInCancel(): Promise<void> {
-  if (!isDesktop()) return;
-  return call<void>("account_sign_in_cancel");
-}
-
-export async function accountSignOut(): Promise<AccountView> {
-  if (!isDesktop()) return fixtures.signedOut();
-  return call<AccountView>("account_sign_out");
-}
-
-const ACCOUNT_PAGES: Record<AccountPage, string> = {
-  profile: "https://tsudev.com/settings/profile", // TMNC-EXCEPTION: chờ TM5
-  deletion: "https://tsudev.com/settings/security", // TMNC-EXCEPTION: chờ TM5
-  "why-sign-in": "https://tsumind.com/privacy#dang-nhap", // TMNC-EXCEPTION: chờ TM5
-  appeal: "https://tsumind.com/rules#bao-cao", // TMNC-EXCEPTION: chờ TM5
-};
-
-/** A fixed page of the sign-in gateway; on the desktop Rust holds the URL. */
-export async function openAccountPage(page: AccountPage): Promise<void> {
-  if (!isDesktop()) {
-    window.open(ACCOUNT_PAGES[page], "_blank", "noopener,noreferrer");
-    return;
-  }
-  return call<void>("open_account_page", { page });
-}
-
-export async function openProPage(): Promise<void> {
-  if (!isDesktop()) {
-    window.open(PRO_URL, "_blank", "noopener,noreferrer");
-    return;
-  }
-  return call<void>("open_pro_page");
+// `true` for a localStorage key left by builds that had Pro or the optional
+// login (ADR-0030). Such keys are deleted at start-up.
+export function isLegacyLocalKey(key: string): boolean {
+  return key.startsWith("tsu.pro_") || key.startsWith("tsu.sign");
 }
 
 export async function openDonatePage(): Promise<void> {

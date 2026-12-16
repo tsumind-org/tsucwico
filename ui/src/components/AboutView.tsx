@@ -8,9 +8,8 @@
  */
 
 import { useState } from "react";
-import type { AboutInfo, AccountView, ExportSettings, ExportSummary, Locale } from "../types";
+import type { AboutInfo, ExportSettings, ExportSummary, Locale } from "../types";
 import { formatBytes, formatDate, translator } from "../i18n";
-import { AccountPanel } from "./AccountPanel";
 import { Brand, MakerBrand } from "./Brand";
 import { Button, Notice, Panel } from "./primitives";
 import { exportData, openBackupDir, openDonatePage, openProductSite } from "../api";
@@ -18,14 +17,10 @@ import { exportData, openBackupDir, openDonatePage, openProductSite } from "../a
 export function AboutView({
   info,
   locale,
-  account,
-  onAccountChange,
   exportSettings,
 }: {
   info: AboutInfo | null;
   locale: Locale;
-  account: AccountView;
-  onAccountChange: (next: AccountView) => void;
   exportSettings: () => ExportSettings;
 }) {
   const t = translator(locale);
@@ -84,8 +79,6 @@ export function AboutView({
           {t("about.madeBy")} <MakerBrand size="sm" />
         </p>
       </Panel>
-
-      <AccountPanel account={account} locale={locale} onChange={onAccountChange} />
 
       <Panel>
         <h3 className="mb-1 text-sm font-semibold">{t("about.localData")}</h3>
