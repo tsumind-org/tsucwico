@@ -33,6 +33,14 @@ jobs:
       - name: Tests
         run: cargo test
 
+      # Airplane mode (ADR-0008): the same engine and CLI tests in a network
+      # namespace with no interfaces. Only the update check may need a network.
+      - name: Tests without any network
+        run: |
+          cargo test --no-run -p cwico-core -p cwico-cli --features cwico-core/mock
+          sudo unshare -n -- runuser -u "$USER" -- env "PATH=$PATH" "HOME=$HOME" \
+            cargo test --offline -p cwico-core -p cwico-cli --features cwico-core/mock
+
       - name: Check the test count quoted in the README
         run: python3 tools/check_docs.py --with-tests
 

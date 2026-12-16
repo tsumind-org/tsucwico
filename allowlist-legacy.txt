@@ -16,8 +16,6 @@
 ^tools/sandbox/
 # hook dọn bản cài tsudev-cwico cũ + khoá registry theo productName (B8)
 ^app/src-tauri/installer/hooks.nsh:
-# đăng nhập/OIDC tsudev.com chờ TM5
-^crates/cwico-core/src/pro/[a-z_]*\.rs:[0-9]*:.*\(tsudev\.com\|tsudev\.entitlements\|tsudev_ui\)
 # tệp do bộ quy ước đồng bộ (không sửa tay)
 ^scripts/check-standards.sh:
 # tệp do bộ quy ước đồng bộ (không sửa tay)
@@ -64,7 +62,6 @@
 ^docs/THREAT_MODEL\.md:[0-9]*:.*com\.tsudev\.cwico
 ^docs/THREAT_MODEL\.md:[0-9]*:.*tsudev-refresh-token
 ^docs/THREAT_MODEL\.md:[0-9]*:.*tsudev\.com
-^docs/THREAT_MODEL\.md:[0-9]*:.*tsudev\.entitlements
 ^docs/best-practices\.json:[0-9]*:.*tsudev-cwico-v26\.11\.10\.2
 ^docs/best-practices\.json:[0-9]*:.*tsudev-cwico-v26\.8\.19
 ^docs/security/trust\.json:[0-9]*:.*//cwico\.tsudev\.com
@@ -130,7 +127,6 @@
 # đổi host ở Phase TM7-B10. URL cũ giữ song song tới TM11; vector test chặn URL giả mạo; đường cài "Tsu Cwico" của bản đã phát hành (B8).
 ^crates/cwico-core/src/integrity/[a-z_]*\.rs:[0-9]*:.*\(tsudev\.com\|tsudev-org/tsucwico\|tsudev-cwico\|tsudev/tsucwico\|\\Tsu Cwico\\\|urls_are_fixed_https_on_tsudev\|/\.well-known/tsudev/\)
 ^app/src-tauri/src/integrity\.rs:[0-9]*:.*\(tsudev\.com\|tsudev-cwico\)
-^app/src-tauri/src/account\.rs:[0-9]*:.*tsudev\.com
 # PLAN: đường dẫn tệp khoá trên máy (~/.config/tsudev/...) và trích tên cũ trong mục TM7
 ^docs/PLAN\.md:[0-9]*:.*\(~/\.config/tsudev/\|TsuDEV → TsuMIND\|tsudev\.pagesize\|com\.tsudev\.cwico\|tsudev\.cwico\|tsudev-org/tsudev-cwico\)
 # MSIX: Publisher giữ chỗ, thay bằng giá trị Partner Center (P2-MSIX)

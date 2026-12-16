@@ -21,6 +21,18 @@ Older releases were tagged `tsudev-cwico-v26.8.19` (= `26.8.1901`) and
 
 ## Unreleased
 
+### Removed
+
+- TsuMIND Pro and the optional TsuMIND sign-in are gone. TsuCwico has no
+  accounts. On start the new version deletes the sign-in token and
+  `account.json` that older versions may have left on the PC.
+
+### Changed
+
+- Every link that leaves the app for your browser now asks first and shows the
+  full address. Only `tsumind.com` addresses can be opened.
+- Voluntary support moved behind a "Đồng hành" button in About.
+
 ### Security
 
 - "Update now" no longer stages the installer in your user `%TEMP%` folder:
