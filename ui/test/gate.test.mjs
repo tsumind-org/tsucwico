@@ -22,7 +22,7 @@ const locked = { ...base, available: true, unofficial: false, lockSource: "manif
 const unofficial = { ...base, available: false, unofficial: true };
 
 test("modal khoá nguyên văn 2.2 (vi)", () => {
-  assert.deepEqual(lockText("vi", "26.12.0101", "26.11.1901"), {
+  assert.deepEqual(lockText("26.12.0101", "26.11.1901"), {
     title: "Cần cập nhật ứng dụng",
     body: "Đã có phiên bản 26.12.0101. Để bảo vệ an toàn cho bạn và hệ thống, phiên bản 26.11.1901 không còn được sử dụng. Vui lòng cập nhật lên phiên bản mới nhất.",
     primary: "Cập nhật ngay",
@@ -31,31 +31,19 @@ test("modal khoá nguyên văn 2.2 (vi)", () => {
 });
 
 test("modal khoá nguyên văn 2.2 (en)", () => {
-  assert.deepEqual(lockText("en", "26.12.0101", "26.11.1901"), {
-    title: "Update required",
-    body: "Version 26.12.0101 is available. To keep you and the system safe, version 26.11.1901 can no longer be used. Please update to the latest version.",
-    primary: "Update now",
-    secondary: "Export data",
-  });
 });
 
 test("modal không chính thức nguyên văn 2.3 (vi/en)", () => {
-  assert.deepEqual(unofficialText("vi"), {
+  assert.deepEqual(unofficialText(), {
     title: "Phiên bản không chính thức",
     body: "Ứng dụng này đã bị sửa đổi hoặc không được tải từ nguồn chính thức nên không thể kết nối với hệ thống TsuMIND. Hãy tải bản chính thức tại tsumind.com.",
     primary: "Tải bản chính thức",
     secondary: "Xuất dữ liệu",
   });
-  assert.deepEqual(unofficialText("en"), {
-    title: "Unofficial version",
-    body: "This app has been modified or was not downloaded from an official source, so it cannot connect to TsuMIND. Please download the official version from tsumind.com.",
-    primary: "Download official version",
-    secondary: "Export data",
-  });
 });
 
 test("đúng hai nút: văn bản cổng chỉ có nút chính + nút phụ", () => {
-  for (const text of [lockText("vi", "a", "b"), lockText("en", "a", "b"), unofficialText("vi"), unofficialText("en")]) {
+  for (const text of [lockText("a", "b"), unofficialText()]) {
     assert.deepEqual(Object.keys(text).sort(), ["body", "primary", "secondary", "title"]);
   }
 });

@@ -8,7 +8,7 @@
  */
 
 import { useState } from "react";
-import type { AboutInfo, ExportSettings, ExportSummary, Locale } from "../types";
+import type { AboutInfo, ExportSettings, ExportSummary } from "../types";
 import { formatBytes, formatDate, translator } from "../i18n";
 import { Brand, MakerBrand } from "./Brand";
 import { Button, Notice, Panel } from "./primitives";
@@ -17,14 +17,12 @@ import { SupportButton } from "./SupportButton";
 
 export function AboutView({
   info,
-  locale,
   exportSettings,
 }: {
   info: AboutInfo | null;
-  locale: Locale;
   exportSettings: () => ExportSettings;
 }) {
-  const t = translator(locale);
+  const t = translator();
   const [exporting, setExporting] = useState(false);
   const [exported, setExported] = useState<ExportSummary | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
@@ -71,7 +69,7 @@ export function AboutView({
           <Button variant="primary" onClick={() => void openProductSite()}>
             {t("about.website")} ↗
           </Button>
-          <SupportButton locale={locale} />
+          <SupportButton />
         </div>
         <p className="flex items-center gap-1.5 text-[12px]" style={{ color: "var(--text-muted)" }}>
           {t("about.madeBy")} <MakerBrand size="sm" />
@@ -149,7 +147,7 @@ export function AboutView({
           {exported && (
             <div className="mt-4">
               <Notice tone="success" title={t("export.done")}>
-                {exported.files} {t("export.doneBody")} · {formatBytes(locale, exported.bytes)}
+                {exported.files} {t("export.doneBody")} · {formatBytes(exported.bytes)}
               </Notice>
             </div>
           )}

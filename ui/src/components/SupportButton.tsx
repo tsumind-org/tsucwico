@@ -2,14 +2,13 @@
 // Its primary button goes through the same external confirmation as any exit.
 
 import { useState } from "react";
-import type { Locale } from "../types";
 import { openDonatePage } from "../api";
 import { supportText } from "../external";
 import { Button, Modal } from "./primitives";
 
-export function SupportButton({ locale }: { locale: Locale }) {
+export function SupportButton() {
   const [open, setOpen] = useState(false);
-  const text = supportText(locale);
+  const text = supportText();
   return (
     <>
       <Button onClick={() => setOpen(true)}>

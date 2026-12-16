@@ -8,7 +8,7 @@
  */
 
 import { useState } from "react";
-import type { ExportSettings, Locale } from "../types";
+import type { ExportSettings } from "../types";
 import { translator } from "../i18n";
 import * as api from "../api";
 import { unofficialText } from "../gate";
@@ -16,13 +16,11 @@ import { GateScreen } from "./GateScreen";
 import { Notice } from "./primitives";
 
 export function UnofficialNotice({
-  locale,
   exportSettings,
 }: {
-  locale: Locale;
   exportSettings: () => ExportSettings;
 }) {
-  const t = translator(locale);
+  const t = translator();
   const [state, setState] = useState<"idle" | "opening" | "opened" | "failed">("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -39,8 +37,7 @@ export function UnofficialNotice({
 
   return (
     <GateScreen
-      text={unofficialText(locale)}
-      locale={locale}
+      text={unofficialText()}
       onPrimary={() => void download()}
       primaryBusy={state === "opening"}
       exportSettings={exportSettings}

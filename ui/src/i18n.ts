@@ -7,7 +7,7 @@
  * error rather than a `[object Object]` in a dialog.
  */
 
-import type { Locale, SafetyClass, SourceKind } from "./types";
+import type { SafetyClass, SourceKind } from "./types";
 
 const vi = {
   "app.title": "TsuCwico",
@@ -196,228 +196,28 @@ const vi = {
   "theme.light": "Sáng",
   "theme.dark": "Tối",
   "theme.system": "Hệ thống",
-  "locale.group": "Ngôn ngữ",
-  "locale.system": "Theo hệ thống",
-  "locale.vi": "Tiếng Việt",
-  "locale.en": "English",
 } as const;
 
 export type TranslationKey = keyof typeof vi;
 
-const en: Record<TranslationKey, string> = {
-  "app.title": "TsuCwico",
-  "app.subtitle": "Deep Windows debloater & software removal",
-
-  "nav.software": "Software",
-  "nav.tweaks": "Tweaks",
-  "nav.activity": "Activity",
-  "nav.about": "About",
-
-  "scan.run": "Scan system",
-  "scan.rerun": "Rescan",
-  "scan.running": "Scanning…",
-  "scan.quick": "Quick scan",
-  "scan.full": "Full scan",
-  "scan.deep": "Deep scan",
-  "scan.deepHint":
-    "Includes residue, system components and disk measurement. Noticeably slower.",
-  "scan.empty": "Nothing scanned yet. Press “Scan system” to begin.",
-  "scan.noResults": "No items match the current filters.",
-  "scan.itemsFound": "items",
-  "scan.reclaimable": "Reclaimable",
-  "scan.lastScan": "Last scan",
-
-  "filter.search": "Search by name, publisher, package id…",
-  "filter.kindLabel": "Filter by kind",
-  "filter.safetyLabel": "Filter by safety class",
-  "filter.sortLabel": "Sort by",
-  "filter.allKinds": "All kinds",
-  "filter.allSafety": "All safety classes",
-  "filter.sort": "Sort",
-  "sort.name": "Name",
-  "sort.size": "Size",
-  "sort.safety": "Safety",
-  "sort.publisher": "Publisher",
-  "sort.kind": "Kind",
-  "sort.installDate": "Installed",
-
-  "safety.safe": "Safe",
-  "safety.caution": "Caution",
-  "safety.unknown": "Unknown",
-  "safety.critical": "Critical",
-  "safety.safe.short": "Removable with no effect on Windows",
-  "safety.caution.short": "Removable, but costs a secondary feature",
-  "safety.unknown.short": "Unclassified - check it yourself",
-  "safety.critical.short": "Cannot be removed - Windows depends on it",
-
-  "kind.registry_uninstall": "Program",
-  "kind.appx_package": "UWP app",
-  "kind.appx_provisioned": "Provisioned package",
-  "kind.windows_service": "Service",
-  "kind.scheduled_task": "Scheduled task",
-  "kind.startup_entry": "Startup entry",
-  "kind.windows_capability": "Windows capability",
-  "kind.optional_feature": "Optional feature",
-  "kind.leftover": "Leftover",
-
-  "select.all": "Select all Safe items",
-  "select.none": "Clear selection",
-  "select.count": "selected",
-  "select.blocked": "Critical items cannot be selected",
-
-  "action.review": "Review plan",
-  "action.preview": "Dry run (changes nothing)",
-  "action.remove": "Remove",
-  "action.cancel": "Cancel",
-  "action.close": "Close",
-  "action.back": "Back",
-  "action.confirm": "I understand, continue",
-  "action.details": "Details",
-  "action.copy": "Copy",
-  "action.openBackups": "Open backup folder",
-
-  "plan.title": "Removal plan",
-  "plan.steps": "steps",
-  "plan.rejected": "Skipped for safety",
-  "plan.deepClean": "Deep clean residue (folders + registry)",
-  "plan.restorePoint": "Create a System Restore Point first",
-  "plan.registryBackup": "Export .reg backups of the keys being touched",
-  "plan.killProcesses": "Terminate the software's running processes",
-  "plan.dryRun": "Dry run - nothing is changed",
-  "plan.empty": "Nothing left to do after the safety checks.",
-  "plan.confirmTitle": "Confirm an action that is not easily undone",
-  "plan.confirmBody":
-    "You are about to remove software from this machine. A System Restore Point and .reg backups are taken first, but make sure you genuinely do not need the items below.",
-
-  "confirm.caution.title": "This item needs its own confirmation",
-  "confirm.caution.body":
-    "This item is classified Caution or Unknown. Removal will succeed, but you may lose a feature.",
-
-  "run.title": "Running",
-  "run.done": "Finished",
-  "run.succeeded": "succeeded",
-  "run.failed": "failed",
-  "run.skipped": "skipped",
-  "run.freed": "freed",
-  "run.restorePointCreated": "Restore point created",
-  "run.rebootRequired": "A restart is required to finish.",
-  "run.transactionLog": "Transaction log",
-
-  "tweaks.title": "System tweaks",
-  "tweaks.subtitle":
-    "Every change is individually selectable, and most of them can be undone.",
-  "tweaks.recommended": "Select the recommended set",
-  "tweaks.apply": "Apply selected",
-  "tweaks.revert": "Revert selected",
-  "tweaks.oneWay": "Cannot be undone",
-  "tweaks.requiresRestart": "Needs a restart",
-
-  "activity.title": "Activity log",
-  "activity.empty": "Nothing has happened in this session yet.",
-
-  "about.title": "About",
-  "about.engine": "Engine",
-  "about.safetyDb": "Safety database",
-  "about.rules": "rules",
-  "about.backupDir": "Backup folder",
-  "about.os": "Operating system",
-  "about.release": "Release",
-  "about.arch": "Architecture",
-  "about.website": "TsuCwico website",
-  "about.madeBy": "Made by",
-  "about.localData": "Your data stays on this PC",
-  "about.localDataBody": "TsuCwico has no accounts and neither collects nor sends your data. It uses the network only to check for a new version and to download a signed update; those requests carry nothing about your PC or you.",
-  "pager.label": "Rows per page",
-  "pager.perPage": "/ page",
-  "pager.items": "items",
-  "pager.filteredFrom": "(filtered from {n})",
-  "pager.selected": "{n} selected",
-  "pager.announce": "Showing {from} to {to} of {total} items",
-  "pager.nav": "Pagination",
-  "pager.prev": "Previous page",
-  "pager.next": "Next page",
-  "pager.software": "Software list",
-  "pager.tweaks": "Tweak catalogue",
-  "pager.plan": "Items in the plan",
-
-  "elevation.required": "Not running as Administrator",
-  "elevation.body":
-    "Scanning still works but the list will be incomplete, and nothing can be removed. Relaunch with administrative rights.",
-  "elevation.relaunch": "Relaunch as Administrator",
-  "elevation.ok": "Running as Administrator",
-
-  "restore.unavailable": "System Protection is off",
-  "restore.unavailableBody":
-    "No restore point can be created. Turn on System Protection for the system drive in Settings › System › About › System protection before removing anything.",
-
-  "detail.publisher": "Publisher",
-  "detail.version": "Version",
-  "detail.size": "Size",
-  "detail.installed": "Installed",
-  "detail.location": "Install location",
-  "detail.registryKey": "Registry key",
-  "detail.uninstallString": "Uninstall command",
-  "detail.quietUninstall": "Silent uninstall command",
-  "detail.package": "Package name",
-  "detail.service": "Service name",
-  "detail.processes": "Processes",
-  "detail.running": "Running",
-  "detail.why": "Why it is classified this way",
-
-  "error.title": "Something went wrong",
-  "update.downloading": "Downloading…",
-  "update.installing": "Installing…",
-  "update.restarting": "Restarting…",
-  "update.failed": "The update did not complete",
-  "update.cancel": "Cancel",
-  "update.retry": "Try again",
-  "update.manual": "Download manually",
-  "update.checking": "Checking for updates…",
-  "update.checkFailed": "Could not check for updates",
-  "update.checkFailedBody":
-    "The update server could not be reached, so the app started normally. It will check again next time.",
-  "update.upToDate": "You are on the latest version",
-  "gate.opened": "The download page is open in your browser. Reopen the app once the update is installed.",
-  "gate.openFailed": "Could not open the download page",
-  "gate.scoopCopied": "Update command copied. Paste it into PowerShell and press Enter:",
-  "gate.scoopRun": "Run this command in PowerShell:",
-  "gate.downloadOpened": "The official download page is open in your browser.",
-  "export.done": "Data exported",
-  "export.doneBody": "files",
-  "export.failed": "Could not export data",
-  "export.title": "Export data",
-  "export.hint": "Saves the backup folder (.reg files, restore scripts, transaction logs) and display settings as one .tsubak file.",
-  "theme.group": "Theme",
-  "theme.light": "Light",
-  "theme.dark": "Dark",
-  "theme.system": "System",
-  "locale.group": "Language",
-  "locale.system": "Match system",
-  "locale.vi": "Tiếng Việt",
-  "locale.en": "English",
-};
-
-const TABLES: Record<Locale, Record<TranslationKey, string>> = { vi, en };
-
-export function translator(locale: Locale) {
-  const table = TABLES[locale];
-  return (key: TranslationKey): string => table[key];
+export function translator() {
+  return (key: TranslationKey): string => vi[key];
 }
 
-export function safetyLabel(locale: Locale, safety: SafetyClass): string {
-  return translator(locale)(`safety.${safety}` as TranslationKey);
+export function safetyLabel(safety: SafetyClass): string {
+  return translator()(`safety.${safety}` as TranslationKey);
 }
 
-export function safetyBlurb(locale: Locale, safety: SafetyClass): string {
-  return translator(locale)(`safety.${safety}.short` as TranslationKey);
+export function safetyBlurb(safety: SafetyClass): string {
+  return translator()(`safety.${safety}.short` as TranslationKey);
 }
 
-export function kindLabel(locale: Locale, kind: SourceKind): string {
-  return translator(locale)(`kind.${kind}` as TranslationKey);
+export function kindLabel(kind: SourceKind): string {
+  return translator()(`kind.${kind}` as TranslationKey);
 }
 
-/** Byte counts, in the reader's locale conventions. */
-export function formatBytes(locale: Locale, bytes: number | undefined): string {
+/** Byte counts, in Vietnamese conventions. */
+export function formatBytes(bytes: number | undefined): string {
   if (bytes === undefined || bytes === 0) return "-";
   const units = ["B", "KB", "MB", "GB", "TB"];
   let value = bytes;
@@ -426,7 +226,7 @@ export function formatBytes(locale: Locale, bytes: number | undefined): string {
     value /= 1024;
     unit += 1;
   }
-  const formatted = new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US", {
+  const formatted = new Intl.NumberFormat("vi-VN", {
     maximumFractionDigits: unit === 0 ? 0 : 1,
   }).format(value);
   return `${formatted} ${units[unit]}`;
@@ -435,11 +235,11 @@ export function formatBytes(locale: Locale, bytes: number | undefined): string {
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
 /**
- * `HH:mm DD/MM/YYYY` in local time, in both languages - the date format is
+ * `HH:mm DD/MM/YYYY` in local time - the date format is
  * mandatory across the tsumind ecosystem (DESIGN_SYSTEM.md section 4), so it
  * does not follow the locale the way `Intl` would ("9 thg 11, 2026").
  */
-export function formatDateTime(_locale: Locale, iso: string | undefined): string {
+export function formatDateTime(iso: string | undefined): string {
   if (!iso) return "-";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;

@@ -15,19 +15,14 @@ import * as api from "./api";
 import { CwicoError } from "./api";
 import { formatDateTime, translator } from "./i18n";
 import {
-  LOCALE_CHOICES,
   THEME_CHOICES,
-  initialLocaleChoice,
   initialTheme,
-  resolveLocale,
-  type LocaleChoice,
   type ThemeChoice,
 } from "./defaults";
 import type {
   AboutInfo,
   ExportSettings,
   UpdateStatus,
-  Locale,
   ProgressEvent,
   RemovalPlan,
   RunReport,
@@ -65,16 +60,8 @@ import { RESUME_KEY, type Tab, decodeResume, encodeResume } from "./resume";
 const THEME_KEY = "cwico.theme";
 /** Chỉ Sáng / Tối / Hệ thống; lần đầu theo hệ thống (PRODUCT_POLICY 1, xem defaults.ts). */
 const systemDark = () => window.matchMedia("(prefers-color-scheme: dark)").matches;
-const LOCALE_KEY = "cwico.locale";
-/** Ngôn ngữ ưu tiên của Windows, như WebView2 báo. */
-const systemLanguages = (): readonly string[] => navigator.languages ?? [navigator.language];
 
 export default function App() {
-  const [localeChoice, setLocaleChoice] = useState<LocaleChoice>(() =>
-    initialLocaleChoice(localStorage.getItem(LOCALE_KEY)),
-  );
-  const [osLanguages, setOsLanguages] = useState<readonly string[]>(systemLanguages);
-  const locale: Locale = resolveLocale(localeChoice, osLanguages);
   const [theme, setTheme] = useState<ThemeChoice>(() => initialTheme(localStorage.getItem(THEME_KEY)));
   const [osDark, setOsDark] = useState(systemDark);
   const dark = theme === "dark" || (theme === "system" && osDark);
@@ -127,7 +114,7 @@ export default function App() {
   const [tweaks, setTweaks] = useState<Tweak[]>([]);
   const [tweakBusy, setTweakBusy] = useState(false);
   const [tweakOutcomes, setTweakOutcomes] = useState<TweakOutcome[]>([]);
-  const t = translator(locale);
+  const t = translator();
 
   /** Display settings carried by "Xuất dữ liệu"; Rust re-validates them. */
   const exportSettings = (): ExportSettings => {
@@ -137,7 +124,7 @@ export default function App() {
     } catch {
       /* storage unavailable: export without page sizes */
     }
-    return { theme, language: localeChoice, pageSizes };
+    return { theme, pageSizes };
   };
 
   /* ------------------------------------------------------------- effects */
@@ -159,20 +146,6 @@ export default function App() {
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
-
-  useEffect(() => {
-    const onChange = () => setOsLanguages(systemLanguages());
-    window.addEventListener("languagechange", onChange);
-    return () => window.removeEventListener("languagechange", onChange);
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem(LOCALE_KEY, localeChoice);
-  }, [localeChoice]);
-
-  useEffect(() => {
-    document.documentElement.lang = locale;
-  }, [locale]);
 
   // Checked before the application is shown, because the gate must not appear
   // in the middle of someone's work. Bounded so a hanging request cannot leave
@@ -491,10 +464,9 @@ export default function App() {
   if (gate && gateKind(gate) === "lock") {
     return (
       <>
-      <ExternalDialog locale={locale} />
+      <ExternalDialog />
       <UpdateGate
         status={gate}
-        locale={locale}
         exportSettings={exportSettings}
         autoStart={updateLaunch}
         onBeforeInstall={updateLaunch ? undefined : saveResume}
@@ -505,8 +477,8 @@ export default function App() {
   if (gate && gateKind(gate) === "unofficial") {
     return (
       <>
-        <ExternalDialog locale={locale} />
-        <UnofficialNotice locale={locale} exportSettings={exportSettings} />
+        <ExternalDialog />
+        <UnofficialNotice exportSettings={exportSettings} />
       </>
     );
   }
@@ -553,24 +525,6 @@ export default function App() {
 
         <span className="flex-1" />
 
-        <select
-          value={localeChoice}
-          onChange={(e) => setLocaleChoice(e.target.value as LocaleChoice)}
-          aria-label={t("locale.group")}
-          title={t("locale.group")}
-          className="rounded-lg border px-2 py-1.5 text-xs font-semibold"
-          style={{
-            borderColor: "var(--border-control)",
-            color: "var(--text-secondary)",
-            background: "var(--surface-panel)",
-          }}
-        >
-          {LOCALE_CHOICES.map((c) => (
-            <option key={c} value={c}>
-              {c === "system" ? `${t("locale.system")} (${locale === "vi" ? "VI" : "EN"})` : t(`locale.${c}`)}
-            </option>
-          ))}
-        </select>
         <div
           role="radiogroup"
           aria-label={t("theme.group")}
@@ -695,8 +649,8 @@ export default function App() {
 
               {report && (
                 <span className="text-[13px]" style={{ color: "var(--text-muted)" }}>
-                  {t("scan.lastScan")}: {formatDateTime(locale, report.startedAt)} ·{" "}
-                  {t("scan.reclaimable")}: {formatBytes(locale, report.stats.reclaimableBytes)}
+                  {t("scan.lastScan")}: {formatDateTime(report.startedAt)} ·{" "}
+                  {t("scan.reclaimable")}: {formatBytes(report.stats.reclaimableBytes)}
                 </span>
               )}
             </div>
@@ -748,7 +702,6 @@ export default function App() {
               report && (
                 <SoftwareTable
                   items={items}
-                  locale={locale}
                   selected={selected}
                   confirmed={confirmed}
                   onToggle={toggleItem}
@@ -763,7 +716,6 @@ export default function App() {
         {tab === "tweaks" && (
           <TweaksView
             tweaks={tweaks}
-            locale={locale}
             busy={tweakBusy}
             outcomes={tweakOutcomes}
             onApply={(ids, enable) => void applyTweaks(ids, enable)}
@@ -790,7 +742,6 @@ export default function App() {
         {tab === "about" && (
           <AboutView
             info={about}
-            locale={locale}
             exportSettings={exportSettings}
           />
         )}
@@ -810,7 +761,7 @@ export default function App() {
             {selectedBytes > 0 && (
               <span style={{ color: "var(--text-muted)" }}>
                 {" "}
-                · {formatBytes(locale, selectedBytes)}
+                · {formatBytes(selectedBytes)}
               </span>
             )}
           </span>
@@ -842,7 +793,6 @@ export default function App() {
 
       <ConfirmCaution
         item={pendingConfirm}
-        locale={locale}
         onConfirm={acceptPendingConfirm}
         onCancel={() => setPendingConfirm(null)}
       />
@@ -850,18 +800,16 @@ export default function App() {
       <PlanDialog
         open={planOpen}
         plan={plan}
-        locale={locale}
         busy={running}
         onClose={() => setPlanOpen(false)}
         onDryRun={() => void execute(true)}
         onExecute={() => void execute(false)}
       />
 
-      <ExternalDialog locale={locale} />
+      <ExternalDialog />
 
       <RunPanel
         open={runOpen}
-        locale={locale}
         running={running}
         progress={progress}
         lines={lines}

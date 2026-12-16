@@ -105,7 +105,6 @@ const ITEMS: SoftwareItem[] = [
     executables: ["OneDrive.exe"],
     state: "running",
     safetyReason: {
-      en: "Cloud file sync. Windows boots and runs normally without it; local files are untouched.",
       vi: "Đồng bộ tệp đám mây. Windows vẫn khởi động và chạy bình thường khi gỡ; tệp cục bộ không bị ảnh hưởng.",
     },
   }),
@@ -120,7 +119,6 @@ const ITEMS: SoftwareItem[] = [
     sizeBytes: 184549376,
     packageFamilyName: "Microsoft.XboxApp_8wekyb3d8bbwe",
     safetyReason: {
-      en: "Gaming social layer and screen-recording overlay. Removing it does not affect games that do not use Xbox Live.",
       vi: "Lớp mạng xã hội chơi game và overlay quay màn hình. Gỡ không ảnh hưởng các game không dùng Xbox Live.",
     },
   }),
@@ -134,7 +132,6 @@ const ITEMS: SoftwareItem[] = [
     sizeBytes: 96468992,
     packageFamilyName: "king.com.CandyCrushSaga_kgqvnymyfvs32",
     safetyReason: {
-      en: "Promotional software delivered by Windows' Consumer Experience. Not part of Windows.",
       vi: "Phần mềm quảng bá do Consumer Experience của Windows tải về. Không thuộc Windows.",
     },
   }),
@@ -147,7 +144,6 @@ const ITEMS: SoftwareItem[] = [
     sizeBytes: 212336640,
     packageFamilyName: "Microsoft.YourPhone_8wekyb3d8bbwe",
     safetyReason: {
-      en: "Android/iPhone companion. Nothing else uses it.",
       vi: "Ứng dụng liên kết điện thoại Android/iPhone. Không có thành phần nào khác dùng đến.",
     },
   }),
@@ -160,11 +156,9 @@ const ITEMS: SoftwareItem[] = [
     scope: "allusers",
     packageFamilyName: "Microsoft.BingNews_8wekyb3d8bbwe",
     description: {
-      en: "Staged on this Windows image: it will be installed automatically for every new user account until it is deprovisioned.",
       vi: "Được nạp sẵn trong bản Windows này: nó sẽ tự động cài cho mọi tài khoản người dùng mới cho đến khi bị gỡ khỏi image.",
     },
     safetyReason: {
-      en: "Content apps that feed the taskbar widgets. Purely optional.",
       vi: "Ứng dụng nội dung cung cấp dữ liệu cho widget trên thanh tác vụ. Hoàn toàn tùy chọn.",
     },
   }),
@@ -178,7 +172,6 @@ const ITEMS: SoftwareItem[] = [
     canDisable: true,
     extra: { startType: "automatic" },
     safetyReason: {
-      en: "Connected User Experiences and Telemetry. Not required to run Windows.",
       vi: "Dịch vụ trải nghiệm người dùng & telemetry. Không cần thiết để Windows chạy.",
     },
   }),
@@ -192,7 +185,6 @@ const ITEMS: SoftwareItem[] = [
     state: "enabled",
     canDisable: true,
     safetyReason: {
-      en: "Scheduled uploads of usage statistics to Microsoft. Disabling has no functional cost.",
       vi: "Tác vụ định kỳ gửi thống kê sử dụng về Microsoft. Tắt đi không mất tính năng nào.",
     },
   }),
@@ -209,7 +201,6 @@ const ITEMS: SoftwareItem[] = [
       command: "C:\\Users\\demo\\AppData\\Roaming\\Spotify\\Spotify.exe --autostart",
     },
     safetyReason: {
-      en: "Not in the safety database - third-party or uncommon software. Review before removing.",
       vi: "Chưa có trong cơ sở dữ liệu an toàn - phần mềm bên thứ ba hoặc ít gặp. Hãy xem kỹ trước khi gỡ.",
     },
   }),
@@ -227,7 +218,6 @@ const ITEMS: SoftwareItem[] = [
     uninstallString:
       "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\setup.exe --uninstall --system-level",
     safetyReason: {
-      en: "Windows uses Edge to render help pages, PDF previews, sign-in prompts and some Settings panes. Removing it can break those flows and Windows Update may reinstall it.",
       vi: "Windows dùng Edge để hiển thị trang trợ giúp, xem trước PDF, hộp đăng nhập và một số trang Settings. Gỡ có thể làm hỏng các luồng này và Windows Update có thể tự cài lại.",
     },
   }),
@@ -240,7 +230,6 @@ const ITEMS: SoftwareItem[] = [
     sizeBytes: 318767104,
     packageFamilyName: "Microsoft.Windows.Photos_8wekyb3d8bbwe",
     safetyReason: {
-      en: "Default image viewer and the handler for most picture file types. Removing it leaves images with no default viewer until you set another one.",
       vi: "Trình xem ảnh mặc định và trình xử lý hầu hết định dạng ảnh. Gỡ xong ảnh sẽ không có trình xem mặc định cho đến khi bạn chỉ định app khác.",
     },
   }),
@@ -257,7 +246,6 @@ const ITEMS: SoftwareItem[] = [
     uninstallString: "C:\\Program Files\\Acme\\Ledger\\uninstall.exe",
     executables: ["AcmeLedger.exe"],
     safetyReason: {
-      en: "Not in the safety database - third-party or uncommon software. Review before removing.",
       vi: "Chưa có trong cơ sở dữ liệu an toàn - phần mềm bên thứ ba hoặc ít gặp. Hãy xem kỹ trước khi gỡ.",
     },
   }),
@@ -270,7 +258,6 @@ const ITEMS: SoftwareItem[] = [
     state: "running",
     canDisable: true,
     safetyReason: {
-      en: "The operating system's antivirus, firewall and security centre. Removing it leaves the machine unprotected and Windows Update will fight to restore it.",
       vi: "Chương trình diệt virus, tường lửa và trung tâm bảo mật của hệ điều hành. Gỡ bỏ khiến máy không được bảo vệ và Windows Update sẽ liên tục khôi phục lại.",
     },
   }),
@@ -283,7 +270,6 @@ const ITEMS: SoftwareItem[] = [
     state: "running",
     canDisable: true,
     safetyReason: {
-      en: "RPC, DCOM, WMI and session management. Disabling this prevents Windows from booting or from letting you log in.",
       vi: "RPC, DCOM, WMI và quản lý phiên. Tắt dịch vụ này sẽ khiến Windows không khởi động được hoặc không đăng nhập được.",
     },
   }),
@@ -296,7 +282,6 @@ const ITEMS: SoftwareItem[] = [
     publisher: "Microsoft Corporation",
     sizeBytes: 23068672,
     safetyReason: {
-      en: "Shared libraries that hundreds of installed applications link against at load time. Removing one silently breaks every program that depends on it.",
       vi: "Thư viện dùng chung mà hàng trăm ứng dụng đã cài liên kết đến khi khởi chạy. Gỡ một cái sẽ âm thầm làm hỏng mọi chương trình phụ thuộc.",
     },
   }),
@@ -394,7 +379,7 @@ export async function buildPlan(
         itemId: found.id,
         name: found.name,
         code: "protected_component",
-        detail: found.safetyReason?.en ?? "classified Critical",
+        detail: found.safetyReason?.vi ?? "classified Critical",
       });
       continue;
     }

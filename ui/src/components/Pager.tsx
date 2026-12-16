@@ -6,20 +6,17 @@
  * 640px the footer wraps to two rows with the picker still first.
  */
 
-import type { Locale } from "../types";
 import { translator } from "../i18n";
 import { PAGE_SIZES, pageCells, type PageSize, type Paged } from "../pagination";
 
 export function Pager<T>({
   paged,
-  locale,
   label,
   unfilteredTotal,
   selectedCount = 0,
   onClearSelection,
 }: {
   paged: Paged<T>;
-  locale: Locale;
   /** Names the list for screen readers: "Số bản ghi mỗi trang - Phần mềm". */
   label: string;
   /** Total before filtering; shown as "(lọc từ N)" when it differs. */
@@ -27,8 +24,8 @@ export function Pager<T>({
   selectedCount?: number;
   onClearSelection?: () => void;
 }) {
-  const t = translator(locale);
-  const nf = new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US");
+  const t = translator();
+  const nf = new Intl.NumberFormat("vi-VN");
   const { page, pageCount, pageSize, first, total } = paged;
   const last = Math.min(first + pageSize, total);
 

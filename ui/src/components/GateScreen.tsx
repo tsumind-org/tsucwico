@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import type { ExportSettings, ExportSummary, Locale } from "../types";
+import type { ExportSettings, ExportSummary } from "../types";
 import { formatBytes, translator } from "../i18n";
 import * as api from "../api";
 import type { GateText } from "../gate";
@@ -21,21 +21,19 @@ const FOCUSABLE =
 
 export function GateScreen({
   text,
-  locale,
   onPrimary,
   primaryBusy,
   exportSettings,
   children,
 }: {
   text: GateText;
-  locale: Locale;
   onPrimary: () => void;
   primaryBusy: boolean;
   exportSettings: () => ExportSettings;
   /** Status under the body: progress, the Scoop command, an error. */
   children?: ReactNode;
 }) {
-  const t = translator(locale);
+  const t = translator();
   const titleId = useId();
   const bodyId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -141,7 +139,7 @@ export function GateScreen({
             {exported && (
               <div className="mt-5">
                 <Notice tone="success" title={t("export.done")}>
-                  {exported.files} {t("export.doneBody")} · {formatBytes(locale, exported.bytes)}
+                  {exported.files} {t("export.doneBody")} · {formatBytes(exported.bytes)}
                 </Notice>
               </div>
             )}

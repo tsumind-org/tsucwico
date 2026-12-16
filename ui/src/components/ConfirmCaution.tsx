@@ -8,22 +8,20 @@
  * and one who is surprised by it a week later.
  */
 
-import type { Locale, SoftwareItem } from "../types";
+import type { SoftwareItem } from "../types";
 import { kindLabel, translator } from "../i18n";
 import { Button, Modal, Notice, SafetyBadge } from "./primitives";
 
 export function ConfirmCaution({
   item,
-  locale,
   onConfirm,
   onCancel,
 }: {
   item: SoftwareItem | null;
-  locale: Locale;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
-  const t = translator(locale);
+  const t = translator();
   if (!item) return null;
 
   return (
@@ -44,10 +42,10 @@ export function ConfirmCaution({
       }
     >
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <SafetyBadge safety={item.safety} locale={locale} />
+        <SafetyBadge safety={item.safety} />
         <span className="text-sm font-semibold">{item.name}</span>
         <span className="text-[12px]" style={{ color: "var(--text-muted)" }}>
-          {kindLabel(locale, item.source)}
+          {kindLabel(item.source)}
           {item.publisher ? ` · ${item.publisher}` : ""}
         </span>
       </div>
@@ -56,12 +54,12 @@ export function ConfirmCaution({
         tone={item.safety === "unknown" ? "info" : "warning"}
         title={t("confirm.caution.body")}
       >
-        {item.safetyReason?.[locale]}
+        {item.safetyReason?.vi}
       </Notice>
 
       {item.description && (
         <p className="mt-3 text-[13px]" style={{ color: "var(--text-secondary)" }}>
-          {item.description[locale]}
+          {item.description.vi}
         </p>
       )}
 

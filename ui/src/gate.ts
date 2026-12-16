@@ -5,7 +5,7 @@
  * wording and the timing rules without a browser.
  */
 
-import type { Locale, UpdateStatus } from "./types";
+import type { UpdateStatus } from "./types";
 
 /** Re-check while the app is open (APP_INTEGRITY 2.2). */
 export const RECHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -67,44 +67,27 @@ export interface GateText {
   secondary: string;
 }
 
-const LOCK: Record<Locale, { title: string; body: (next: string, current: string) => string; primary: string }> = {
-  vi: {
-    title: "Cần cập nhật ứng dụng",
-    body: (next, current) =>
-      `Đã có phiên bản ${next}. Để bảo vệ an toàn cho bạn và hệ thống, phiên bản ${current} không còn được sử dụng. Vui lòng cập nhật lên phiên bản mới nhất.`,
-    primary: "Cập nhật ngay",
-  },
-  en: {
-    title: "Update required",
-    body: (next, current) =>
-      `Version ${next} is available. To keep you and the system safe, version ${current} can no longer be used. Please update to the latest version.`,
-    primary: "Update now",
-  },
+const LOCK = {
+  title: "Cần cập nhật ứng dụng",
+  body: (next: string, current: string) =>
+    `Đã có phiên bản ${next}. Để bảo vệ an toàn cho bạn và hệ thống, phiên bản ${current} không còn được sử dụng. Vui lòng cập nhật lên phiên bản mới nhất.`,
+  primary: "Cập nhật ngay",
 };
 
-const UNOFFICIAL: Record<Locale, { title: string; body: string; primary: string }> = {
-  vi: {
-    title: "Phiên bản không chính thức",
-    body: "Ứng dụng này đã bị sửa đổi hoặc không được tải từ nguồn chính thức nên không thể kết nối với hệ thống TsuMIND. Hãy tải bản chính thức tại tsumind.com.",
-    primary: "Tải bản chính thức",
-  },
-  en: {
-    title: "Unofficial version",
-    body: "This app has been modified or was not downloaded from an official source, so it cannot connect to TsuMIND. Please download the official version from tsumind.com.",
-    primary: "Download official version",
-  },
+const UNOFFICIAL = {
+  title: "Phiên bản không chính thức",
+  body: "Ứng dụng này đã bị sửa đổi hoặc không được tải từ nguồn chính thức nên không thể kết nối với hệ thống TsuMIND. Hãy tải bản chính thức tại tsumind.com.",
+  primary: "Tải bản chính thức",
 };
 
-const EXPORT: Record<Locale, string> = { vi: "Xuất dữ liệu", en: "Export data" };
+const EXPORT = "Xuất dữ liệu";
 
-export function lockText(locale: Locale, next: string, current: string): GateText {
-  const l = LOCK[locale];
-  return { title: l.title, body: l.body(next, current), primary: l.primary, secondary: EXPORT[locale] };
+export function lockText(next: string, current: string): GateText {
+  return { title: LOCK.title, body: LOCK.body(next, current), primary: LOCK.primary, secondary: EXPORT };
 }
 
-export function unofficialText(locale: Locale): GateText {
-  const u = UNOFFICIAL[locale];
-  return { title: u.title, body: u.body, primary: u.primary, secondary: EXPORT[locale] };
+export function unofficialText(): GateText {
+  return { ...UNOFFICIAL, secondary: EXPORT };
 }
 
 /** The `{mới}` of the lock text, whichever source reported it. */
@@ -157,8 +140,7 @@ export function storedPageSizes(store: PageSizeStore): Record<string, number> {
 // "Thử lại" and "Tải thủ công". The running build is untouched in every case.
 // ---------------------------------------------------------------------------
 
-const UPDATE_FAILURE: Record<Locale, Record<string, string>> = {
-  vi: {
+const UPDATE_FAILURE: Record<string, string> = {
     update_network: "Không tải được bản cập nhật, hãy kiểm tra kết nối mạng rồi thử lại.",
     update_signature: "Bản cập nhật tải về không qua được bước kiểm tra chữ ký nên đã bị huỷ.",
     update_not_newer: "Bản tải về không mới hơn bản đang dùng nên đã dừng cập nhật.",
@@ -169,23 +151,9 @@ const UPDATE_FAILURE: Record<Locale, Record<string, string>> = {
     update_elevation: "Không nhận được quyền quản trị để cập nhật, hãy tải bản cài đặt thủ công.",
     update_busy: "Một lượt cập nhật khác đang chạy.",
     update_failed: "Cập nhật không thành công, bản đang dùng vẫn giữ nguyên.",
-  },
-  en: {
-    update_network: "The update could not be downloaded, check the connection and try again.",
-    update_signature: "The downloaded update failed its signature check and was discarded.",
-    update_not_newer: "The downloaded package is not newer than this version, so the update stopped.",
-    update_disk: "The update could not be written because the disk is full or the file is locked.",
-    update_location:
-      "This copy is not in Program Files and cannot update itself, download the installer instead.",
-    update_uac_declined: "Updating needs administrator rights and the confirmation prompt was declined.",
-    update_elevation: "Administrator rights were not granted for the update, download the installer instead.",
-    update_busy: "Another update is already running.",
-    update_failed: "The update did not complete and this version is unchanged.",
-  },
 };
 
 /** The one sentence shown when "Cập nhật ngay" stops, by error code. */
-export function updateFailureText(locale: Locale, code: string): string {
-  const table = UPDATE_FAILURE[locale];
-  return table[code] ?? table.update_failed ?? "";
+export function updateFailureText(code: string): string {
+  return UPDATE_FAILURE[code] ?? UPDATE_FAILURE.update_failed ?? "";
 }

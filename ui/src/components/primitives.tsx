@@ -10,7 +10,6 @@ import { useId } from "react";
 import type { ReactNode } from "react";
 import type { SafetyClass } from "../types";
 import { safetyBlurb, safetyLabel } from "../i18n";
-import type { Locale } from "../types";
 
 /* -------------------------------------------------------------- Panel --- */
 
@@ -146,24 +145,22 @@ const SAFETY_STYLE: Record<
 
 export function SafetyBadge({
   safety,
-  locale,
   compact = false,
 }: {
   safety: SafetyClass;
-  locale: Locale;
   compact?: boolean;
 }) {
   const style = SAFETY_STYLE[safety];
   return (
     <span
-      title={safetyBlurb(locale, safety)}
+      title={safetyBlurb(safety)}
       className={`inline-flex shrink-0 items-center gap-1 rounded-md border font-medium ${
         compact ? "px-1.5 py-0.5 text-[11px]" : "px-2 py-0.5 text-xs"
       }`}
       style={{ color: style.fg, background: style.bg, borderColor: style.border }}
     >
       <span aria-hidden="true">{style.glyph}</span>
-      {safetyLabel(locale, safety)}
+      {safetyLabel(safety)}
     </span>
   );
 }

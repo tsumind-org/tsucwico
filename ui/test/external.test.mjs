@@ -54,9 +54,9 @@ test("lối ra thứ hai không thay đích đang hỏi", async () => {
 });
 
 test("modal xác nhận đúng mẫu", () => {
-  assert.equal(confirmText("vi", req).title, "Mở trang đồng hành trên tsumind.com?");
-  assert.equal(confirmText("vi", req).primary, "Mở trang đồng hành");
-  assert.equal(confirmText("vi", req).cancel, "Huỷ");
+  assert.equal(confirmText(req).title, "Mở trang đồng hành trên tsumind.com?");
+  assert.equal(confirmText(req).primary, "Mở trang đồng hành");
+  assert.equal(confirmText(req).cancel, "Huỷ");
 });
 
 test("modal Đồng hành đúng nguyên văn mẫu của bộ quy ước", () => {
@@ -64,7 +64,7 @@ test("modal Đồng hành đúng nguyên văn mẫu của bộ quy ước", () =
     new URL("../../.standards/docs/templates/UNG_HO_VA_MO_NGOAI_APP.md", import.meta.url),
     "utf8",
   );
-  const t = supportText("vi");
+  const t = supportText();
   for (const chuoi of [t.title, t.primary, t.close, ...t.paragraphs]) {
     assert.ok(mau.includes(`| ${chuoi.replaceAll("TsuCwico", "{ten}")} |`), chuoi);
   }

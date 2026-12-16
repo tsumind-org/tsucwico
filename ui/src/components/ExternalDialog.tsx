@@ -3,12 +3,11 @@
 // the update gate), built-in focus trap, Esc fires `cancel`.
 
 import { useEffect, useId, useRef, useSyncExternalStore } from "react";
-import type { Locale } from "../types";
 import { externalGate } from "../api";
 import { confirmText } from "../external";
 import { Button } from "./primitives";
 
-export function ExternalDialog({ locale }: { locale: Locale }) {
+export function ExternalDialog() {
   const request = useSyncExternalStore(externalGate.subscribe, externalGate.current);
   const ref = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -28,7 +27,7 @@ export function ExternalDialog({ locale }: { locale: Locale }) {
   }, [request]);
 
   if (!request) return null;
-  const text = confirmText(locale, request);
+  const text = confirmText(request);
   const url = new URL(request.url);
   const rest = `${url.pathname}${url.search}${url.hash}`;
 

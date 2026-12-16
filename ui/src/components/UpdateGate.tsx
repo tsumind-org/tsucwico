@@ -28,7 +28,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import type { ExportSettings, Locale, UpdateAction, UpdateProgress, UpdateStatus } from "../types";
+import type { ExportSettings, UpdateAction, UpdateProgress, UpdateStatus } from "../types";
 import { formatBytes, translator } from "../i18n";
 import * as api from "../api";
 import { lockText, newerVersion, updateFailureText } from "../gate";
@@ -50,20 +50,18 @@ const codeOf = (cause: unknown): string =>
 
 export function UpdateGate({
   status,
-  locale,
   exportSettings,
   autoStart = false,
   onBeforeInstall,
 }: {
   status: UpdateStatus;
-  locale: Locale;
   exportSettings: () => ExportSettings;
   /** The elevated copy "Cập nhật ngay" started: begin without a second click. */
   autoStart?: boolean;
   /** Save what to reopen after the restart (APP_INTEGRITY 2.7 bước 4). */
   onBeforeInstall?: () => void;
 }) {
-  const t = translator(locale);
+  const t = translator();
   const [phase, setPhase] = useState<Phase>("idle");
   const [progress, setProgress] = useState<UpdateProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -157,12 +155,11 @@ export function UpdateGate({
     phase === "opening";
   const fraction =
     progress?.total && progress.total > 0 ? progress.downloaded / progress.total : undefined;
-  const text = lockText(locale, newerVersion(status), status.currentRelease);
+  const text = lockText(newerVersion(status), status.currentRelease);
 
   return (
     <GateScreen
       text={text}
-      locale={locale}
       onPrimary={onPrimary}
       primaryBusy={busy}
       exportSettings={exportSettings}
@@ -175,8 +172,8 @@ export function UpdateGate({
             </span>
             {phase === "downloading" && progress && (
               <span className="tabular-nums" style={{ color: "var(--text-muted)" }}>
-                {formatBytes(locale, progress.downloaded)}
-                {progress.total ? ` / ${formatBytes(locale, progress.total)}` : ""}
+                {formatBytes(progress.downloaded)}
+                {progress.total ? ` / ${formatBytes(progress.total)}` : ""}
               </span>
             )}
           </div>
@@ -220,7 +217,7 @@ export function UpdateGate({
 
       {phase === "failed" && error && status.lockSource === "github" && (
         <div className="mt-5">
-          <Notice tone="danger" title={updateFailureText(locale, errorCode)}>
+          <Notice tone="danger" title={updateFailureText(errorCode)}>
             <span className="selectable break-all font-mono text-[12px]">{error}</span>
           </Notice>
           <div className="mt-3 flex justify-end gap-2">

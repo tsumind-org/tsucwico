@@ -12,7 +12,7 @@
  */
 
 import { useMemo, useState } from "react";
-import type { Locale, SafetyClass, SoftwareItem, SourceKind } from "../types";
+import type { SafetyClass, SoftwareItem, SourceKind } from "../types";
 import { formatBytes, kindLabel, safetyLabel, translator } from "../i18n";
 import { Button, Panel, SafetyBadge, Tag } from "./primitives";
 import { Pager } from "./Pager";
@@ -41,7 +41,6 @@ const SAFETIES: SafetyClass[] = ["safe", "caution", "unknown", "critical"];
 
 interface Props {
   items: SoftwareItem[];
-  locale: Locale;
   selected: Set<string>;
   confirmed: Set<string>;
   onToggle: (item: SoftwareItem) => void;
@@ -51,14 +50,13 @@ interface Props {
 
 export function SoftwareTable({
   items,
-  locale,
   selected,
   confirmed,
   onToggle,
   onSelectAllSafe,
   onClearSelection,
 }: Props) {
-  const t = translator(locale);
+  const t = translator();
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<SourceKind | "">("");
   const [safety, setSafety] = useState<SafetyClass | "">("");
@@ -86,7 +84,7 @@ export function SoftwareTable({
       return true;
     });
 
-    const collator = new Intl.Collator(locale === "vi" ? "vi" : "en", {
+    const collator = new Intl.Collator("vi", {
       sensitivity: "base",
     });
     return filtered.sort((a, b) => {
@@ -111,7 +109,7 @@ export function SoftwareTable({
           return collator.compare(a.name, b.name);
       }
     });
-  }, [items, query, kind, safety, sortBy, locale]);
+  }, [items, query, kind, safety, sortBy]);
 
   const selectableCount = items.filter((i) => i.safety === "safe").length;
   const paged = usePaged("software", visible, `${query}|${kind}|${safety}|${sortBy}|${items.length}`);
@@ -138,7 +136,7 @@ export function SoftwareTable({
           onChange={(value) => setKind(value as SourceKind | "")}
           options={[
             { value: "", label: t("filter.allKinds") },
-            ...KINDS.map((k) => ({ value: k, label: kindLabel(locale, k) })),
+            ...KINDS.map((k) => ({ value: k, label: kindLabel(k) })),
           ]}
         />
         <Select
@@ -147,7 +145,7 @@ export function SoftwareTable({
           onChange={(value) => setSafety(value as SafetyClass | "")}
           options={[
             { value: "", label: t("filter.allSafety") },
-            ...SAFETIES.map((s) => ({ value: s, label: safetyLabel(locale, s) })),
+            ...SAFETIES.map((s) => ({ value: s, label: safetyLabel(s) })),
           ]}
         />
         <Select
@@ -225,13 +223,13 @@ export function SoftwareTable({
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="truncate text-sm font-medium">{item.name}</span>
-                      <SafetyBadge safety={item.safety} locale={locale} compact />
-                      <Tag>{kindLabel(locale, item.source)}</Tag>
+                      <SafetyBadge safety={item.safety} compact />
+                      <Tag>{kindLabel(item.source)}</Tag>
                       {item.extra.running === "1" && (
                         <Tag title={t("detail.running")}>● {t("detail.running")}</Tag>
                       )}
                       {item.extra.provisioned === "1" && (
-                        <Tag>{kindLabel(locale, "appx_provisioned")}</Tag>
+                        <Tag>{kindLabel("appx_provisioned")}</Tag>
                       )}
                       {isSelected && needsConfirm && !confirmed.has(item.id) && (
                         <Tag title={t("confirm.caution.body")}>
@@ -252,7 +250,7 @@ export function SoftwareTable({
                         className="mt-1 line-clamp-2 text-[12px]"
                         style={{ color: "var(--text-secondary)" }}
                       >
-                        {item.safetyReason[locale]}
+                        {item.safetyReason.vi}
                       </p>
                     )}
                   </div>
@@ -262,7 +260,7 @@ export function SoftwareTable({
                       className="w-20 text-right text-[13px] tabular-nums"
                       style={{ color: "var(--text-secondary)" }}
                     >
-                      {formatBytes(locale, item.sizeBytes)}
+                      {formatBytes(item.sizeBytes)}
                     </span>
                     <button
                       type="button"
@@ -281,7 +279,6 @@ export function SoftwareTable({
         </div>
         <Pager
           paged={paged}
-          locale={locale}
           label={t("pager.software")}
           unfilteredTotal={items.length}
           selectedCount={selected.size}
@@ -290,7 +287,7 @@ export function SoftwareTable({
       </Panel>
 
       {detail && (
-        <DetailDrawer item={detail} locale={locale} onClose={() => setDetail(null)} />
+        <DetailDrawer item={detail} onClose={() => setDetail(null)} />
       )}
     </div>
   );
@@ -330,18 +327,16 @@ function Select({
 
 function DetailDrawer({
   item,
-  locale,
   onClose,
 }: {
   item: SoftwareItem;
-  locale: Locale;
   onClose: () => void;
 }) {
-  const t = translator(locale);
+  const t = translator();
   const rows: [string, string | undefined][] = [
     [t("detail.publisher"), item.publisher],
     [t("detail.version"), item.version],
-    [t("detail.size"), item.sizeBytes ? formatBytes(locale, item.sizeBytes) : undefined],
+    [t("detail.size"), item.sizeBytes ? formatBytes(item.sizeBytes) : undefined],
     [t("detail.installed"), item.installDate],
     [t("detail.location"), item.installLocation],
     [t("detail.registryKey"), item.registryKey],
@@ -368,7 +363,7 @@ function DetailDrawer({
         <div className="min-w-0">
           <h3 className="text-sm font-semibold">{item.name}</h3>
           <div className="mt-1.5">
-            <SafetyBadge safety={item.safety} locale={locale} />
+            <SafetyBadge safety={item.safety} />
           </div>
         </div>
         <button
@@ -392,14 +387,14 @@ function DetailDrawer({
               {t("detail.why")}
             </p>
             <p className="text-[13px]" style={{ color: "var(--text-secondary)" }}>
-              {item.safetyReason[locale]}
+              {item.safetyReason.vi}
             </p>
           </div>
         )}
 
         {item.description && (
           <p className="mb-4 text-[13px]" style={{ color: "var(--text-secondary)" }}>
-            {item.description[locale]}
+            {item.description.vi}
           </p>
         )}
 
