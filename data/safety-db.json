@@ -27,15 +27,12 @@
         ]
       },
       "label": {
-        "en": "Microsoft OneDrive",
         "vi": "Microsoft OneDrive"
       },
       "reason": {
-        "en": "Cloud file sync. Windows boots and runs normally without it; local files are untouched.",
         "vi": "Đồng bộ tệp đám mây. Windows vẫn khởi động và chạy bình thường khi gỡ; tệp cục bộ không bị ảnh hưởng."
       },
       "description": {
-        "en": "Syncs Documents, Pictures and Desktop to Microsoft's cloud storage.",
         "vi": "Đồng bộ Documents, Pictures và Desktop lên kho đám mây của Microsoft."
       },
       "tags": [
@@ -84,11 +81,9 @@
         ]
       },
       "label": {
-        "en": "Skype",
         "vi": "Skype"
       },
       "reason": {
-        "en": "Consumer chat client. No operating-system component depends on it.",
         "vi": "Ứng dụng chat cá nhân. Không có thành phần hệ điều hành nào phụ thuộc vào nó."
       },
       "tags": [
@@ -129,11 +124,9 @@
         ]
       },
       "label": {
-        "en": "Xbox app & Game Bar",
         "vi": "Ứng dụng Xbox & Game Bar"
       },
       "reason": {
-        "en": "Gaming social layer and screen-recording overlay. Removing it does not affect games that do not use Xbox Live.",
         "vi": "Lớp mạng xã hội chơi game và overlay quay màn hình. Gỡ không ảnh hưởng các game không dùng Xbox Live."
       },
       "tags": [
@@ -174,11 +167,9 @@
         ]
       },
       "label": {
-        "en": "Xbox Identity Provider",
         "vi": "Xbox Identity Provider (đăng nhập Xbox)"
       },
       "reason": {
-        "en": "Handles Xbox Live sign-in. PC games bought from the Microsoft Store or using Xbox Live accounts will fail to authenticate without it.",
         "vi": "Xử lý đăng nhập Xbox Live. Các game PC mua từ Microsoft Store hoặc dùng tài khoản Xbox Live sẽ không đăng nhập được nếu gỡ."
       },
       "tags": [
@@ -202,11 +193,9 @@
         ]
       },
       "label": {
-        "en": "Bing apps (News, Weather, Finance, Sports)",
         "vi": "Bộ ứng dụng Bing (Tin tức, Thời tiết, Tài chính, Thể thao)"
       },
       "reason": {
-        "en": "Content apps that feed the taskbar widgets. Purely optional.",
         "vi": "Ứng dụng nội dung cung cấp dữ liệu cho widget trên thanh tác vụ. Hoàn toàn tùy chọn."
       },
       "tags": [
@@ -225,11 +214,9 @@
         ]
       },
       "label": {
-        "en": "Microsoft Solitaire Collection",
         "vi": "Microsoft Solitaire Collection"
       },
       "reason": {
-        "en": "Bundled game with advertising. No system dependency.",
         "vi": "Trò chơi kèm quảng cáo được cài sẵn. Không có phụ thuộc hệ thống."
       },
       "tags": [
@@ -264,11 +251,9 @@
         ]
       },
       "label": {
-        "en": "Preinstalled third-party games & trials",
         "vi": "Game và bản dùng thử của bên thứ ba cài sẵn"
       },
       "reason": {
-        "en": "Promotional software delivered by Windows' Consumer Experience. Not part of Windows.",
         "vi": "Phần mềm quảng bá do Consumer Experience của Windows tải về. Không thuộc Windows."
       },
       "tags": [
@@ -292,11 +277,9 @@
         ]
       },
       "label": {
-        "en": "Phone Link",
         "vi": "Liên kết Điện thoại (Phone Link)"
       },
       "reason": {
-        "en": "Android/iPhone companion. Nothing else uses it.",
         "vi": "Ứng dụng liên kết điện thoại Android/iPhone. Không có thành phần nào khác dùng đến."
       },
       "tags": [
@@ -323,11 +306,9 @@
         ]
       },
       "label": {
-        "en": "Microsoft Teams (personal)",
         "vi": "Microsoft Teams (cá nhân)"
       },
       "reason": {
-        "en": "Consumer chat client pinned to the taskbar. Safe unless your organisation requires Teams.",
         "vi": "Ứng dụng chat cá nhân ghim trên thanh tác vụ. An toàn trừ khi công ty bạn bắt buộc dùng Teams."
       },
       "tags": [
@@ -362,11 +343,9 @@
         ]
       },
       "label": {
-        "en": "Groove Music / Films & TV",
         "vi": "Groove Music / Phim & TV"
       },
       "reason": {
-        "en": "Optional media players. File associations fall back to any other installed player.",
         "vi": "Trình phát media tùy chọn. Liên kết tệp sẽ tự chuyển sang trình phát khác đã cài."
       },
       "tags": [
@@ -386,11 +365,9 @@
         ]
       },
       "label": {
-        "en": "Microsoft People",
         "vi": "Danh bạ (Microsoft People)"
       },
       "reason": {
-        "en": "Contacts app for the Mail client. Removing it does not affect Outlook or third-party mail.",
         "vi": "Ứng dụng danh bạ cho Mail. Gỡ không ảnh hưởng Outlook hay ứng dụng mail bên thứ ba."
       },
       "tags": [
@@ -407,11 +384,9 @@
         ]
       },
       "label": {
-        "en": "Feedback Hub",
         "vi": "Trung tâm Phản hồi (Feedback Hub)"
       },
       "reason": {
-        "en": "Sends diagnostic feedback to Microsoft. Purely optional.",
         "vi": "Gửi phản hồi chẩn đoán về Microsoft. Hoàn toàn tùy chọn."
       },
       "tags": [
@@ -432,11 +407,9 @@
         ]
       },
       "label": {
-        "en": "3D Viewer / Paint 3D / Mixed Reality Portal",
         "vi": "3D Viewer / Paint 3D / Mixed Reality Portal"
       },
       "reason": {
-        "en": "Discontinued 3D tools. Microsoft removed them from new Windows images.",
         "vi": "Các công cụ 3D đã ngừng phát triển. Microsoft đã bỏ khỏi bản Windows mới."
       },
       "tags": [
@@ -457,11 +430,9 @@
         ]
       },
       "label": {
-        "en": "Windows Maps",
         "vi": "Bản đồ Windows"
       },
       "reason": {
-        "en": "Offline maps app, retired by Microsoft in 2025.",
         "vi": "Ứng dụng bản đồ ngoại tuyến, Microsoft đã khai tử năm 2025."
       },
       "tags": [
@@ -483,11 +454,9 @@
         ]
       },
       "label": {
-        "en": "Office Hub / OneNote (Store)",
         "vi": "Office Hub / OneNote (bản Store)"
       },
       "reason": {
-        "en": "Shortcut shell that advertises Microsoft 365. Does not remove an installed Office suite.",
         "vi": "Vỏ lối tắt quảng cáo Microsoft 365. Không gỡ bộ Office đã cài đặt."
       },
       "tags": [
@@ -506,11 +475,9 @@
         ]
       },
       "label": {
-        "en": "Microsoft To Do",
         "vi": "Microsoft To Do"
       },
       "reason": {
-        "en": "Task list app. Data lives in the cloud and survives removal.",
         "vi": "Ứng dụng danh sách việc cần làm. Dữ liệu nằm trên đám mây và không mất khi gỡ."
       },
       "tags": [
@@ -527,11 +494,9 @@
         ]
       },
       "label": {
-        "en": "Power Automate",
         "vi": "Power Automate"
       },
       "reason": {
-        "en": "RPA authoring tool preinstalled on Windows 11. Optional.",
         "vi": "Công cụ tự động hóa RPA cài sẵn trên Windows 11. Tùy chọn."
       },
       "tags": [
@@ -553,11 +518,9 @@
         ]
       },
       "label": {
-        "en": "Get Help / Tips",
         "vi": "Get Help / Tips"
       },
       "reason": {
-        "en": "Support-chat and onboarding tours. Nothing depends on them.",
         "vi": "Chat hỗ trợ và hướng dẫn làm quen. Không có gì phụ thuộc vào chúng."
       },
       "tags": [
@@ -574,11 +537,9 @@
         ]
       },
       "label": {
-        "en": "Clipchamp",
         "vi": "Clipchamp"
       },
       "reason": {
-        "en": "Video editor added to Windows 11 images. Optional.",
         "vi": "Trình biên tập video được thêm vào bản Windows 11. Tùy chọn."
       },
       "tags": [
@@ -597,11 +558,9 @@
         ]
       },
       "label": {
-        "en": "Family Safety / Dev Home",
         "vi": "Family Safety / Dev Home"
       },
       "reason": {
-        "en": "Optional companion apps. Parental controls can be managed from account.microsoft.com instead.",
         "vi": "Ứng dụng đồng hành tùy chọn. Kiểm soát của phụ huynh vẫn quản lý được tại account.microsoft.com."
       },
       "tags": [
@@ -623,11 +582,9 @@
         ]
       },
       "label": {
-        "en": "Messaging / Wallet / Alarms / Sound Recorder",
         "vi": "Messaging / Wallet / Báo thức / Ghi âm"
       },
       "reason": {
-        "en": "Small utility apps with no system role. Reinstallable from the Store at any time.",
         "vi": "Các tiện ích nhỏ không giữ vai trò hệ thống. Có thể cài lại từ Store bất kỳ lúc nào."
       },
       "tags": [
@@ -643,11 +600,9 @@
         ]
       },
       "label": {
-        "en": "Microsoft Whiteboard",
         "vi": "Microsoft Whiteboard"
       },
       "reason": {
-        "en": "Collaborative whiteboard app. Optional.",
         "vi": "Ứng dụng bảng trắng cộng tác. Tùy chọn."
       },
       "tags": [
@@ -664,11 +619,9 @@
         ]
       },
       "label": {
-        "en": "Quick Assist / Remote Desktop app",
         "vi": "Quick Assist / Ứng dụng Remote Desktop"
       },
       "reason": {
-        "en": "Remote-help clients. Removing them does not disable inbound RDP (that is a separate Windows feature).",
         "vi": "Ứng dụng hỗ trợ từ xa. Gỡ không tắt RDP đến máy (đó là tính năng Windows riêng biệt)."
       },
       "tags": [
@@ -686,11 +639,9 @@
         ]
       },
       "label": {
-        "en": "Widgets (Web Experience Pack)",
         "vi": "Widgets (Web Experience Pack)"
       },
       "reason": {
-        "en": "Taskbar news-and-interests panel. Removing it only removes the widgets button.",
         "vi": "Bảng tin tức trên thanh tác vụ. Gỡ chỉ làm mất nút widgets."
       },
       "tags": [
@@ -710,11 +661,9 @@
         ]
       },
       "label": {
-        "en": "Copilot",
         "vi": "Copilot"
       },
       "reason": {
-        "en": "AI assistant panel. No operating-system feature depends on it.",
         "vi": "Bảng trợ lý AI. Không có tính năng hệ điều hành nào phụ thuộc vào nó."
       },
       "tags": [
@@ -732,11 +681,9 @@
         ]
       },
       "label": {
-        "en": "Cortana",
         "vi": "Cortana"
       },
       "reason": {
-        "en": "Voice assistant. Removing it also removes voice activation; Windows Search itself keeps working.",
         "vi": "Trợ lý giọng nói. Gỡ sẽ mất kích hoạt bằng giọng nói; Windows Search vẫn hoạt động bình thường."
       },
       "tags": [
@@ -766,11 +713,9 @@
         ]
       },
       "label": {
-        "en": "OEM antivirus trials",
         "vi": "Bản dùng thử diệt virus của hãng máy"
       },
       "reason": {
-        "en": "Expired or trial security suites shipped by the PC vendor. Microsoft Defender re-enables itself automatically once they are gone.",
         "vi": "Bộ bảo mật dùng thử hoặc hết hạn do hãng máy cài sẵn. Microsoft Defender sẽ tự bật lại sau khi gỡ."
       },
       "tags": [
@@ -808,11 +753,9 @@
         ]
       },
       "label": {
-        "en": "OEM vendor bloatware",
         "vi": "Phần mềm rác của hãng máy"
       },
       "reason": {
-        "en": "Marketing and registration utilities from the PC vendor. Drivers and firmware updaters are classified separately.",
         "vi": "Tiện ích tiếp thị và đăng ký của hãng máy. Trình cập nhật driver và firmware được phân loại riêng."
       },
       "tags": [
@@ -839,11 +782,9 @@
         ]
       },
       "label": {
-        "en": "Telemetry scheduled tasks",
         "vi": "Tác vụ lập lịch thu thập dữ liệu"
       },
       "reason": {
-        "en": "Scheduled uploads of usage statistics to Microsoft. Disabling them has no functional cost.",
         "vi": "Các tác vụ định kỳ gửi thống kê sử dụng về Microsoft. Tắt đi không mất tính năng nào."
       },
       "tags": [
@@ -868,11 +809,9 @@
         ]
       },
       "label": {
-        "en": "Telemetry & demo services",
         "vi": "Dịch vụ thu thập dữ liệu & demo"
       },
       "reason": {
-        "en": "Connected User Experiences and Telemetry, WAP push routing, error reporting, retail demo. None are required to run Windows.",
         "vi": "Dịch vụ trải nghiệm người dùng & telemetry, định tuyến WAP push, báo lỗi, demo cửa hàng. Không cái nào cần thiết để Windows chạy."
       },
       "tags": [
@@ -896,11 +835,9 @@
         ]
       },
       "label": {
-        "en": "Legacy optional services",
         "vi": "Dịch vụ tùy chọn cũ"
       },
       "reason": {
-        "en": "Fax, Media Player network sharing, Internet Connection Sharing, Mobile Hotspot, Remote Registry. Off by default on most systems anyway.",
         "vi": "Fax, chia sẻ mạng Media Player, Internet Connection Sharing, Mobile Hotspot, Remote Registry. Vốn đã tắt mặc định trên hầu hết hệ thống."
       },
       "tags": [
@@ -919,11 +856,9 @@
         ]
       },
       "label": {
-        "en": "Windows Camera",
         "vi": "Máy ảnh Windows"
       },
       "reason": {
-        "en": "Default camera app. Removing it leaves other apps able to use the webcam, but Windows Hello enrolment and the 'Take a photo' shell action stop working.",
         "vi": "Ứng dụng camera mặc định. Gỡ xong các app khác vẫn dùng được webcam, nhưng đăng ký Windows Hello và chức năng 'Chụp ảnh' trong shell sẽ ngừng hoạt động."
       },
       "tags": [
@@ -947,11 +882,9 @@
         ]
       },
       "label": {
-        "en": "Microsoft Edge",
         "vi": "Microsoft Edge"
       },
       "reason": {
-        "en": "Windows uses Edge to render help pages, PDF previews, sign-in prompts and some Settings panes. Removing it can break those flows and Windows Update may reinstall it.",
         "vi": "Windows dùng Edge để hiển thị trang trợ giúp, xem trước PDF, hộp đăng nhập và một số trang Settings. Gỡ có thể làm hỏng các luồng này và Windows Update có thể tự cài lại."
       },
       "tags": [
@@ -973,11 +906,9 @@
         ]
       },
       "label": {
-        "en": "Windows Media Player",
         "vi": "Windows Media Player"
       },
       "reason": {
-        "en": "Legacy media stack. A few older applications and codecs still call into it for playback.",
         "vi": "Bộ media cũ. Một số ứng dụng và codec đời cũ vẫn gọi đến nó để phát nội dung."
       },
       "tags": [
@@ -995,11 +926,9 @@
         ]
       },
       "label": {
-        "en": "Microsoft Photos",
         "vi": "Ảnh (Microsoft Photos)"
       },
       "reason": {
-        "en": "Default image viewer and the handler for most picture file types. Removing it leaves images with no default viewer until you set another one.",
         "vi": "Trình xem ảnh mặc định và trình xử lý hầu hết định dạng ảnh. Gỡ xong ảnh sẽ không có trình xem mặc định cho đến khi bạn chỉ định app khác."
       },
       "tags": [
@@ -1022,11 +951,9 @@
         ]
       },
       "label": {
-        "en": "Microsoft Store / App Installer",
         "vi": "Microsoft Store / App Installer"
       },
       "reason": {
-        "en": "Removing the Store also removes updates for every Store app and breaks `winget`. It is difficult to reinstall cleanly. Disable rather than remove.",
         "vi": "Gỡ Store sẽ mất cập nhật cho toàn bộ ứng dụng Store và làm hỏng `winget`. Rất khó cài lại sạch sẽ. Nên vô hiệu hóa thay vì gỡ."
       },
       "tags": [
@@ -1047,11 +974,9 @@
         ]
       },
       "label": {
-        "en": "Notepad / Terminal / Calculator / Snipping Tool",
         "vi": "Notepad / Terminal / Máy tính / Snipping Tool"
       },
       "reason": {
-        "en": "Everyday tools with no system dependency, but their absence is noticed immediately - Notepad in particular is the fallback handler for .txt and .log.",
         "vi": "Công cụ dùng hằng ngày, không có phụ thuộc hệ thống, nhưng sẽ thấy thiếu ngay - riêng Notepad là trình xử lý dự phòng cho .txt và .log."
       },
       "tags": [
@@ -1069,11 +994,9 @@
         ]
       },
       "label": {
-        "en": "Mail & Calendar / new Outlook",
         "vi": "Mail & Lịch / Outlook mới"
       },
       "reason": {
-        "en": "Removing them deletes locally cached mail and the calendar store. Export anything you need first.",
         "vi": "Gỡ sẽ xóa thư đã lưu cục bộ và kho lịch. Hãy xuất dữ liệu cần thiết trước."
       },
       "tags": [
@@ -1098,11 +1021,9 @@
         ]
       },
       "label": {
-        "en": "Search / SysMain / Biometrics / Print Spooler",
         "vi": "Search / SysMain / Sinh trắc học / Print Spooler"
       },
       "reason": {
-        "en": "Windows keeps running, but you lose Start-menu file search, prefetch tuning, Windows Hello fingerprint, the touch keyboard or printing respectively.",
         "vi": "Windows vẫn chạy, nhưng sẽ mất lần lượt: tìm kiếm tệp trong Start, tối ưu prefetch, vân tay Windows Hello, bàn phím cảm ứng, hoặc chức năng in."
       },
       "tags": [
@@ -1125,11 +1046,9 @@
         ]
       },
       "label": {
-        "en": "Virtualisation features",
         "vi": "Tính năng ảo hóa"
       },
       "reason": {
-        "en": "Disabling these breaks WSL2, Docker Desktop, Windows Sandbox and Android emulators.",
         "vi": "Tắt các tính năng này sẽ làm hỏng WSL2, Docker Desktop, Windows Sandbox và trình giả lập Android."
       },
       "tags": [
@@ -1162,11 +1081,9 @@
         ]
       },
       "label": {
-        "en": "Microsoft Defender & Windows Security",
         "vi": "Microsoft Defender & Windows Security"
       },
       "reason": {
-        "en": "The operating system's antivirus, firewall and security centre. Removing it leaves the machine unprotected and Windows Update will fight to restore it. Use a third-party antivirus to displace it instead.",
         "vi": "Chương trình diệt virus, tường lửa và trung tâm bảo mật của hệ điều hành. Gỡ bỏ khiến máy không được bảo vệ và Windows Update sẽ liên tục khôi phục lại. Hãy cài phần mềm diệt virus bên thứ ba để thay thế thay vì gỡ."
       },
       "tags": [
@@ -1203,11 +1120,9 @@
         ]
       },
       "label": {
-        "en": "Windows shell, Start menu & Settings",
         "vi": "Shell Windows, Start menu & Cài đặt"
       },
       "reason": {
-        "en": "The desktop, taskbar, Start menu, Settings app and the XAML/VCLibs frameworks every Store app links against. Removing any of these leaves you with a black screen and no way to launch anything.",
         "vi": "Màn hình desktop, thanh tác vụ, Start menu, ứng dụng Cài đặt và các framework XAML/VCLibs mà mọi ứng dụng Store đều liên kết tới. Gỡ bất kỳ thành phần nào sẽ khiến bạn chỉ còn màn hình đen và không mở được gì."
       },
       "tags": [
@@ -1264,11 +1179,9 @@
         ]
       },
       "label": {
-        "en": "Core Windows services",
         "vi": "Dịch vụ lõi của Windows"
       },
       "reason": {
-        "en": "RPC, DCOM, WMI, session management, user profiles, group policy, cryptography, networking, event logging and the installer engine. Disabling any of these prevents Windows from booting or from letting you log in.",
         "vi": "RPC, DCOM, WMI, quản lý phiên, hồ sơ người dùng, group policy, mã hóa, mạng, ghi nhật ký sự kiện và bộ máy cài đặt. Tắt bất kỳ dịch vụ nào sẽ khiến Windows không khởi động được hoặc không đăng nhập được."
       },
       "tags": [
@@ -1300,11 +1213,9 @@
         ]
       },
       "label": {
-        "en": "Shared runtimes (VC++, .NET, WebView2, DirectX)",
         "vi": "Runtime dùng chung (VC++, .NET, WebView2, DirectX)"
       },
       "reason": {
-        "en": "Shared libraries that hundreds of installed applications link against at load time. Removing one silently breaks every program that depends on it, usually with a missing-DLL error at startup.",
         "vi": "Thư viện dùng chung mà hàng trăm ứng dụng đã cài liên kết đến khi khởi chạy. Gỡ một cái sẽ âm thầm làm hỏng mọi chương trình phụ thuộc, thường báo lỗi thiếu DLL khi mở."
       },
       "tags": [
@@ -1338,11 +1249,9 @@
         ]
       },
       "label": {
-        "en": "Device drivers",
         "vi": "Driver thiết bị"
       },
       "reason": {
-        "en": "Graphics, chipset, audio, network and touchpad drivers. Removing them costs you display resolution, sound, Wi-Fi or the ability to use the trackpad, and recovery may require another machine. Use Device Manager or the vendor's own tool instead.",
         "vi": "Driver đồ họa, chipset, âm thanh, mạng và touchpad. Gỡ sẽ mất độ phân giải màn hình, âm thanh, Wi-Fi hoặc khả năng dùng touchpad, và có thể phải dùng máy khác để khôi phục. Hãy dùng Device Manager hoặc công cụ của hãng thay vì gỡ ở đây."
       },
       "tags": [
@@ -1370,11 +1279,9 @@
         ]
       },
       "label": {
-        "en": "Windows Update & servicing stack",
         "vi": "Windows Update & servicing stack"
       },
       "reason": {
-        "en": "Installed updates and the servicing stack that applies them. Removing a servicing component can corrupt the component store and leave the machine unable to install any future update. Uninstall individual updates from Settings if you must.",
         "vi": "Các bản cập nhật đã cài và servicing stack áp dụng chúng. Gỡ một thành phần servicing có thể làm hỏng component store và khiến máy không cài được bất kỳ bản cập nhật nào sau này. Nếu cần, hãy gỡ từng bản cập nhật trong Settings."
       },
       "tags": [
@@ -1402,11 +1309,9 @@
         ]
       },
       "label": {
-        "en": "Boot & servicing scheduled tasks",
         "vi": "Tác vụ lập lịch khởi động & servicing"
       },
       "reason": {
-        "en": "Tasks that maintain BitLocker keys, TPM state, certificate enrolment and component servicing. Disabling them can lock you out of an encrypted drive.",
         "vi": "Các tác vụ duy trì khóa BitLocker, trạng thái TPM, đăng ký chứng chỉ và servicing thành phần. Tắt chúng có thể khiến bạn không truy cập được ổ đĩa đã mã hóa."
       },
       "tags": [
@@ -1431,11 +1336,9 @@
         ]
       },
       "label": {
-        "en": "Sign-in, account & credential UI",
         "vi": "Giao diện đăng nhập, tài khoản & thông tin xác thực"
       },
       "reason": {
-        "en": "The lock screen, credential prompts, work-account broker and Windows Hello enrolment UI. Removing these can leave you unable to log in at all.",
         "vi": "Màn hình khóa, hộp thoại nhập thông tin đăng nhập, broker tài khoản công ty và giao diện đăng ký Windows Hello. Gỡ có thể khiến bạn hoàn toàn không đăng nhập được."
       },
       "tags": [
@@ -1463,11 +1366,9 @@
         ]
       },
       "label": {
-        "en": "Non-removable system UI hosts",
         "vi": "Thành phần giao diện hệ thống không thể gỡ"
       },
       "reason": {
-        "en": "Framework packages the shell activates on demand - SmartScreen prompts, pin dialogs, the input host, kiosk lock app. They are marked non-removable by Windows for good reason.",
         "vi": "Các gói framework mà shell kích hoạt khi cần - hộp thoại SmartScreen, hộp thoại ghim, input host, ứng dụng khóa kiosk. Windows đánh dấu không thể gỡ là có lý do."
       },
       "tags": [
@@ -1501,11 +1402,9 @@
         ]
       },
       "label": {
-        "en": "Storage & kernel drivers",
         "vi": "Driver lưu trữ & kernel"
       },
       "reason": {
-        "en": "Filesystem, volume, snapshot and bus drivers loaded during boot. Disabling any of them produces an unbootable system with an INACCESSIBLE_BOOT_DEVICE stop error.",
         "vi": "Driver hệ thống tệp, ổ đĩa, snapshot và bus được nạp khi khởi động. Tắt bất kỳ cái nào sẽ khiến máy không khởi động được với lỗi INACCESSIBLE_BOOT_DEVICE."
       },
       "tags": [
@@ -1529,11 +1428,9 @@
         ]
       },
       "label": {
-        "en": "Backup & System Restore services",
         "vi": "Dịch vụ sao lưu & System Restore"
       },
       "reason": {
-        "en": "Volume Shadow Copy and the backup engine. This tool itself needs them to create the restore point that protects your machine before every removal.",
         "vi": "Volume Shadow Copy và bộ máy sao lưu. Chính công cụ này cần chúng để tạo điểm khôi phục bảo vệ máy bạn trước mỗi lần gỡ."
       },
       "tags": [
@@ -1560,11 +1457,9 @@
         ]
       },
       "label": {
-        "en": "Defender platform services",
         "vi": "Dịch vụ nền tảng Defender"
       },
       "reason": {
-        "en": "The Defender engine, filter driver and network inspection service. Disabling them silently turns off real-time protection.",
         "vi": "Bộ máy Defender, driver lọc và dịch vụ kiểm tra mạng. Tắt chúng sẽ âm thầm vô hiệu hóa bảo vệ theo thời gian thực."
       },
       "tags": [
@@ -1592,11 +1487,9 @@
         ]
       },
       "label": {
-        "en": "Networking stack",
         "vi": "Ngăn xếp mạng"
       },
       "reason": {
-        "en": "TCP/IP, socket, HTTP and network-awareness components. Disabling them removes all network connectivity, including the connection you would need to fix it.",
         "vi": "Các thành phần TCP/IP, socket, HTTP và nhận biết mạng. Tắt chúng sẽ mất toàn bộ kết nối mạng, kể cả kết nối bạn cần để khắc phục."
       },
       "tags": [
@@ -1624,11 +1517,9 @@
         ]
       },
       "label": {
-        "en": "App model & packaging services",
         "vi": "Dịch vụ mô hình ứng dụng & đóng gói"
       },
       "reason": {
-        "en": "AppX deployment, the state repository and the licensing broker. Disabling them breaks every Store app, the Settings app and the Start menu, and this tool loses its ability to remove AppX packages at all.",
         "vi": "Triển khai AppX, kho trạng thái và broker cấp phép. Tắt chúng sẽ làm hỏng mọi ứng dụng Store, ứng dụng Settings và Start menu, đồng thời chính công cụ này mất khả năng gỡ gói AppX."
       },
       "tags": [
@@ -1655,11 +1546,9 @@
         ]
       },
       "label": {
-        "en": "Activation & licensing",
         "vi": "Kích hoạt & cấp phép"
       },
       "reason": {
-        "en": "Software Protection, the license manager and the Microsoft account sign-in assistant. Disabling them deactivates Windows, disables Store app licences and can lock you out of Microsoft-account logins.",
         "vi": "Software Protection, trình quản lý giấy phép và trợ lý đăng nhập tài khoản Microsoft. Tắt chúng sẽ khiến Windows mất kích hoạt, vô hiệu giấy phép ứng dụng Store và có thể khiến bạn không đăng nhập được tài khoản Microsoft."
       },
       "tags": [
@@ -1685,11 +1574,9 @@
         ]
       },
       "label": {
-        "en": "Keyboard, mouse & text input stack",
         "vi": "Ngăn xếp bàn phím, chuột & nhập liệu"
       },
       "reason": {
-        "en": "The PS/2, HID and text-input services that carry your keystrokes and mouse clicks. Disabling any of them can leave you with no working keyboard or mouse at the logon screen.",
         "vi": "Các dịch vụ PS/2, HID và nhập văn bản truyền phím gõ và click chuột. Tắt bất kỳ cái nào có thể khiến bạn không còn bàn phím hay chuột hoạt động ở màn hình đăng nhập."
       },
       "tags": [
@@ -1715,11 +1602,9 @@
         ]
       },
       "label": {
-        "en": "Boot manager & recovery environment",
         "vi": "Boot manager & môi trường khôi phục"
       },
       "reason": {
-        "en": "The boot loader and the recovery partition tooling. Damaging these produces a machine that will not start and cannot repair itself - recovery requires external installation media.",
         "vi": "Bộ nạp khởi động và công cụ phân vùng khôi phục. Làm hỏng chúng sẽ khiến máy không khởi động được và không tự sửa được - phải dùng USB/đĩa cài đặt bên ngoài để khôi phục."
       },
       "tags": [
@@ -1747,11 +1632,9 @@
         ]
       },
       "label": {
-        "en": "Certificate & credential vault services",
         "vi": "Dịch vụ chứng chỉ & kho thông tin xác thực"
       },
       "reason": {
-        "en": "Certificate propagation, smart cards and Credential Manager. Disabling them breaks saved credentials, VPN and enterprise sign-in, and HTTPS validation in some applications.",
         "vi": "Truyền bá chứng chỉ, thẻ thông minh và Credential Manager. Tắt chúng sẽ làm hỏng thông tin đăng nhập đã lưu, VPN và đăng nhập doanh nghiệp, cùng việc xác thực HTTPS ở một số ứng dụng."
       },
       "tags": [

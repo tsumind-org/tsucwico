@@ -8,7 +8,7 @@
  * selection would teach users that the checkbox is a suggestion.
  */
 
-import type { Locale, RemovalPlan } from "../types";
+import type { RemovalPlan } from "../types";
 import { kindLabel, translator } from "../i18n";
 import { Button, Modal, Notice, SafetyBadge } from "./primitives";
 import { Pager } from "./Pager";
@@ -17,7 +17,6 @@ import { usePaged } from "../pagination";
 interface Props {
   open: boolean;
   plan: RemovalPlan | null;
-  locale: Locale;
   busy: boolean;
   onClose: () => void;
   onDryRun: () => void;
@@ -27,13 +26,12 @@ interface Props {
 export function PlanDialog({
   open,
   plan,
-  locale,
   busy,
   onClose,
   onDryRun,
   onExecute,
 }: Props) {
-  const t = translator(locale);
+  const t = translator();
   if (!plan) return null;
 
   const totalSteps =
@@ -92,7 +90,7 @@ export function PlanDialog({
             {plan.items.length} × {t("scan.itemsFound")} · {totalSteps} {t("plan.steps")}
           </p>
 
-          <PlanItems items={plan.items} locale={locale} />
+          <PlanItems items={plan.items} />
         </>
       )}
 
@@ -140,8 +138,8 @@ export function PlanDialog({
 }
 
 /** The plan's items, paged inside their own frame (DATA_TABLE: modals too). */
-function PlanItems({ items, locale }: { items: RemovalPlan["items"]; locale: Locale }) {
-  const t = translator(locale);
+function PlanItems({ items }: { items: RemovalPlan["items"] }) {
+  const t = translator();
   const paged = usePaged("plan", items, String(items.length));
   return (
     <div className="overflow-hidden rounded-lg border" style={{ borderColor: "var(--border-subtle)" }}>
@@ -156,10 +154,10 @@ function PlanItems({ items, locale }: { items: RemovalPlan["items"]; locale: Loc
           style={{ borderColor: "var(--border-subtle)" }}
         >
           <div className="flex flex-wrap items-center gap-2">
-            <SafetyBadge safety={item.safety} locale={locale} compact />
+            <SafetyBadge safety={item.safety} compact />
             <span className="text-sm font-medium">{item.name}</span>
             <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-              {kindLabel(locale, item.source)}
+              {kindLabel(item.source)}
             </span>
           </div>
           <ol
@@ -179,7 +177,7 @@ function PlanItems({ items, locale }: { items: RemovalPlan["items"]; locale: Loc
         </li>
       ))}
     </ul>
-      <Pager paged={paged} locale={locale} label={t("pager.plan")} />
+      <Pager paged={paged} label={t("pager.plan")} />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 //! Scan configuration and the report the UI renders.
 
-use crate::model::{Locale, SafetyClass, SoftwareItem, SourceKind};
+use crate::model::{SafetyClass, SoftwareItem, SourceKind};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -283,8 +283,7 @@ pub enum SortBy {
     Kind,
 }
 
-pub fn sort_items(items: &mut [&SoftwareItem], by: SortBy, locale: Locale) {
-    let _ = locale; // reserved for locale-aware collation
+pub fn sort_items(items: &mut [&SoftwareItem], by: SortBy) {
     match by {
         SortBy::Name => items.sort_by_key(|i| i.name.to_lowercase()),
         SortBy::SizeDesc => items.sort_by(|a, b| {
@@ -434,7 +433,7 @@ mod tests {
             mk("A", SafetyClass::Safe, SourceKind::AppxPackage),
         ];
         let mut refs: Vec<&SoftwareItem> = items.iter().collect();
-        sort_items(&mut refs, SortBy::Safety, Locale::Vi);
+        sort_items(&mut refs, SortBy::Safety);
         assert_eq!(refs[0].safety, SafetyClass::Safe);
     }
 }

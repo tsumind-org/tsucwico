@@ -9,21 +9,21 @@
  */
 
 import { useMemo, useState } from "react";
-import type { Locale, Tweak, TweakCategory, TweakOutcome } from "../types";
+import type { Tweak, TweakCategory, TweakOutcome } from "../types";
 import { translator } from "../i18n";
 import { Button, Notice, Panel, SafetyBadge, Tag } from "./primitives";
 import { Pager } from "./Pager";
 import { usePaged } from "../pagination";
 
-const CATEGORY_LABEL: Record<TweakCategory, { vi: string; en: string }> = {
-  privacy: { vi: "Quyền riêng tư", en: "Privacy" },
-  performance: { vi: "Hiệu năng", en: "Performance" },
-  explorer: { vi: "File Explorer", en: "File Explorer" },
-  gaming: { vi: "Chơi game", en: "Gaming" },
-  network: { vi: "Mạng", en: "Network" },
-  developer: { vi: "Lập trình", en: "Developer" },
-  interface: { vi: "Giao diện", en: "Interface" },
-  cleanup: { vi: "Dọn dẹp", en: "Cleanup" },
+const CATEGORY_LABEL: Record<TweakCategory, string> = {
+  privacy: "Quyền riêng tư",
+  performance: "Hiệu năng",
+  explorer: "File Explorer",
+  gaming: "Chơi game",
+  network: "Mạng",
+  developer: "Lập trình",
+  interface: "Giao diện",
+  cleanup: "Dọn dẹp",
 };
 
 const ORDER: TweakCategory[] = [
@@ -39,14 +39,13 @@ const ORDER: TweakCategory[] = [
 
 interface Props {
   tweaks: Tweak[];
-  locale: Locale;
   busy: boolean;
   outcomes: TweakOutcome[];
   onApply: (ids: string[], enable: boolean) => void;
 }
 
-export function TweaksView({ tweaks, locale, busy, outcomes, onApply }: Props) {
-  const t = translator(locale);
+export function TweaksView({ tweaks, busy, outcomes, onApply }: Props) {
+  const t = translator();
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const grouped = useMemo(() => {
@@ -124,7 +123,7 @@ export function TweaksView({ tweaks, locale, busy, outcomes, onApply }: Props) {
               className="mb-2 text-[11px] font-semibold uppercase tracking-wide"
               style={{ color: "var(--text-muted)" }}
             >
-              {CATEGORY_LABEL[category][locale]}
+              {CATEGORY_LABEL[category]}
             </h3>
             <Panel padded={false}>
               <ul>
@@ -140,15 +139,15 @@ export function TweaksView({ tweaks, locale, busy, outcomes, onApply }: Props) {
                         type="checkbox"
                         checked={selected.has(tweak.id)}
                         onChange={() => toggle(tweak.id)}
-                        aria-label={tweak.title[locale]}
+                        aria-label={tweak.title.vi}
                         className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[var(--primary)]"
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-sm font-medium">
-                            {tweak.title[locale]}
+                            {tweak.title.vi}
                           </span>
-                          <SafetyBadge safety={tweak.safety} locale={locale} compact />
+                          <SafetyBadge safety={tweak.safety} compact />
                           {tweak.recommended && <Tag>★</Tag>}
                           {tweak.requiresRestart && (
                             <Tag title={t("tweaks.requiresRestart")}>
@@ -163,7 +162,7 @@ export function TweaksView({ tweaks, locale, busy, outcomes, onApply }: Props) {
                           className="mt-0.5 text-[12px]"
                           style={{ color: "var(--text-secondary)" }}
                         >
-                          {tweak.description[locale]}
+                          {tweak.description.vi}
                         </p>
                         {outcome && (
                           <p
@@ -198,7 +197,6 @@ export function TweaksView({ tweaks, locale, busy, outcomes, onApply }: Props) {
         <Panel padded={false} className="overflow-hidden">
           <Pager
             paged={paged}
-            locale={locale}
             label={t("pager.tweaks")}
             selectedCount={selected.size}
             onClearSelection={() => setSelected(new Set())}

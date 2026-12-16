@@ -72,11 +72,11 @@ def main() -> int:
 
     # (label, value, files that must mention it)
     expectations: list[tuple[str, object, list[str]]] = [
-        ("safety rules", len(rules), ["README.md", "docs/README.vi.md", "docs/SAFETY.md"]),
-        ("safe rules", by_class["safe"], ["README.md", "docs/README.vi.md"]),
-        ("caution rules", by_class["caution"], ["README.md", "docs/README.vi.md"]),
-        ("critical rules", by_class["critical"], ["README.md", "docs/README.vi.md"]),
-        ("tweaks", len(tweaks), ["README.md", "docs/README.vi.md", "CHANGELOG.md"]),
+        ("safety rules", len(rules), ["README.md", "docs/SAFETY.md"]),
+        ("safe rules", by_class["safe"], ["README.md"]),
+        ("caution rules", by_class["caution"], ["README.md"]),
+        ("critical rules", by_class["critical"], ["README.md"]),
+        ("tweaks", len(tweaks), ["README.md", "CHANGELOG.md"]),
         ("MSRV", msrv, ["README.md"]),
     ]
 
@@ -114,12 +114,12 @@ def main() -> int:
     if empty:
         failures.append(f"tweak categories with no entries: {empty}")
 
-    # Every safety rule needs both translations; the Rust tests check this too,
+    # Every safety rule needs a reason; the Rust tests check this too,
     # but failing here names the rule without compiling anything.
     for rule in rules:
         reason = rule.get("reason", {})
-        if not reason.get("en", "").strip() or not reason.get("vi", "").strip():
-            failures.append(f"safety rule `{rule['id']}` is missing a translation")
+        if not reason.get("vi", "").strip():
+            failures.append(f"safety rule `{rule['id']}` is missing a reason")
 
     if failures:
         print("\ndocumentation is out of date:", file=sys.stderr)

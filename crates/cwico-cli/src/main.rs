@@ -16,8 +16,8 @@
 use cwico_core::backend::{Event, EventSink, LogLevel, PlatformBackend, StepStatus};
 use cwico_core::integrity;
 use cwico_core::{
-    Action, Engine, ItemFilter, Locale, PlanOptions, RemovalPlan, SafetyClass, SafetyDatabase,
-    ScanOptions, ScanReport, Selection, SortBy, SourceKind,
+    Action, Engine, ItemFilter, PlanOptions, RemovalPlan, SafetyClass, SafetyDatabase, ScanOptions,
+    ScanReport, Selection, SortBy, SourceKind,
 };
 use std::io::Write;
 use std::path::PathBuf;
@@ -59,7 +59,6 @@ SCAN OPTIONS
 
 OUTPUT
     --json               Machine-readable output on stdout
-    --locale <vi|en>     Language for reasons and descriptions (default: vi)
     --quiet              Errors only
 
 REMOVAL
@@ -72,7 +71,7 @@ REMOVAL
                          (default: %LOCALAPPDATA%\tsudev-cwico\backups)
 
 EXAMPLES
-    cwico scan --safety safe --locale en
+    cwico scan --safety safe
     cwico scan --json > inventory.json
     cwico remove --name OneDrive --deep-clean --apply
     cwico remove --safe-only --apply
@@ -193,7 +192,6 @@ struct Args {
     safety: Vec<SafetyClass>,
     search: String,
     json: bool,
-    locale: Locale,
     quiet: bool,
     apply: bool,
     deep_clean: bool,
@@ -259,12 +257,6 @@ fn parse_args() -> Result<Args, String> {
             }
             "--search" => args.search = value()?,
             "--json" => args.json = true,
-            "--locale" => {
-                args.locale = match value()?.to_ascii_lowercase().as_str() {
-                    "en" => Locale::En,
-                    _ => Locale::Vi,
-                }
-            }
             "--quiet" => args.quiet = true,
             "--apply" => args.apply = true,
             "--deep-clean" => args.deep_clean = true,
@@ -431,7 +423,7 @@ fn print_report(report: &ScanReport, args: &Args) {
         removable_only: false,
     };
     let mut items = filter.apply(&report.items);
-    cwico_core::scan::sort_items(&mut items, SortBy::Safety, args.locale);
+    cwico_core::scan::sort_items(&mut items, SortBy::Safety);
 
     println!(
         "\n  {:<8}  {:<9}  {:<46}  {:>10}  VERSION",
@@ -591,9 +583,9 @@ fn run() -> Result<ExitCode, String> {
                         "  {}  {:<34}  {}",
                         safety_tag(tweak.safety),
                         tweak.id,
-                        tweak.title.get(args.locale)
+                        tweak.title.vi
                     );
-                    println!("            {}", tweak.description.get(args.locale));
+                    println!("            {}", tweak.description.vi);
                     if !tweak.is_reversible() {
                         println!("            [one-way: this tweak has no revert path]");
                     }

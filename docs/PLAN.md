@@ -240,12 +240,19 @@ Nghiệm thu: `git grep` không còn `oidc`/`entitlements`/`signin` trong mã; t
 
 ## Phase HD-0018 - Chỉ tiếng Việt (ADR-0021)
 
-- [ ] `ui/src/i18n.ts` chỉ còn chuỗi `vi`; bỏ dò ngôn ngữ hệ thống + mục chọn "Ngôn ngữ"; giá trị đã lưu `en` ⇒ coi như `vi`
-- [ ] CLI, chuỗi Rust hiển thị (nếu có bản EN), ghi chú phát hành, manifest winget/Scoop, README: chỉ tiếng Việt
-- [ ] Website: `lang="vi"`, không `hreflang`, không `/en` (đo: hiện không có - ghi kết quả)
-- [ ] PR riêng `refactor(i18n): chỉ giữ tiếng Việt (ADR-0021)`; ảnh vàng/axe chạy lại
+- [x] `ui/src/i18n.ts` chỉ còn chuỗi `vi`; bỏ dò ngôn ngữ hệ thống + mục chọn "Ngôn ngữ"; giá trị đã lưu `en` ⇒ coi như `vi`
+- [x] CLI, chuỗi Rust hiển thị (nếu có bản EN), ghi chú phát hành, manifest winget/Scoop, README: chỉ tiếng Việt
+- [x] Website: `lang="vi"`, không `hreflang`, không `/en` (đo: hiện không có - ghi kết quả)
+- [x] PR riêng `refactor(i18n): chỉ giữ tiếng Việt (ADR-0021)`; ảnh vàng/axe chạy lại
 
 Nghiệm thu: `git grep` không còn khối chuỗi `en`; test UI + `check:app-gate` xanh.
+
+Kết quả 17/12: xong. Phát hiện ngoài phạm vi: CLI (`cwico-cli`) và một số thông báo engine còn viết cứng tiếng Anh ⇒ Phase VI1.
+
+## Phase VI1 - Dịch chữ cứng tiếng Anh còn lại (CLI, thông báo engine)
+
+- [ ] `cwico-cli`: trợ giúp, tiêu đề bảng, thông báo sang tiếng Việt; mã máy đọc (`--json`, mã thoát) giữ nguyên
+- [ ] Cảnh báo/nhật ký của `cwico-core`/`cwico-win` hiện lên giao diện: tiếng Việt
 
 ## Phase UT1 - Nền tảng: Website → Windows x64; ẩn nền tảng đã dừng
 

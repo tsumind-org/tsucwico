@@ -72,6 +72,38 @@ def read_field(text: str, field: str) -> str | None:
     return match.group(1).strip() if match else None
 
 
+def vietnamese_only(target_dir: pathlib.Path) -> None:
+    """ADR-0021: one locale manifest, vi-VN, as the default locale.
+
+    Manifests up to 26.11.1002 carry en-US as the default; fold the fields
+    only that file has into the Vietnamese one and drop it.
+    """
+    english = target_dir / "tsudev.cwico.locale.en-US.yaml"
+    if not english.is_file():
+        return
+    source = english.read_text(encoding="utf-8")
+    path = target_dir / "tsudev.cwico.locale.vi-VN.yaml"
+    text = path.read_text(encoding="utf-8")
+    extra = []
+    for key in (
+        "PublisherSupportUrl", "LicenseUrl", "Copyright", "Moniker",
+        "Tags", "ReleaseNotesUrl", "Documentations",
+    ):
+        block = re.search(rf"^{key}:.*\n(?:(?:- | ).*\n)*", source, re.MULTILINE)
+        if block and not re.search(rf"^{key}:", text, re.MULTILINE):
+            extra.append(block.group(0))
+    text = text.replace("manifest.locale.", "manifest.defaultLocale.")
+    text = text.replace("Giao diện song ngữ Việt - Anh.", "Giao diện tiếng Việt.")
+    text = text.replace("ManifestType: locale", "".join(extra) + "ManifestType: defaultLocale")
+    path.write_text(text, encoding="utf-8")
+    english.unlink()
+    version_file = target_dir / "tsudev.cwico.yaml"
+    version_text = version_file.read_text(encoding="utf-8")
+    version_file.write_text(
+        version_text.replace("DefaultLocale: en-US", "DefaultLocale: vi-VN"), encoding="utf-8"
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     parser.add_argument(
@@ -138,6 +170,8 @@ def main() -> int:
             text = text.replace("github.com/tsudev-org/tsudev-cwico/", "github.com/tsumind-org/tsucwico/")
             text = re.sub(r"^PackageName:.*$", "PackageName: Tsu Cwico", text, flags=re.MULTILINE)
             path.write_text(text)
+
+    vietnamese_only(target_dir)
 
     url = read_field(generated, "InstallerUrl")
     if not url:

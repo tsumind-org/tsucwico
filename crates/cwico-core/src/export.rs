@@ -50,8 +50,6 @@ const MAX_DEPTH: usize = 16;
 pub struct Settings {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub theme: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub language: Option<String>,
     /// List id → rows per page.
     #[serde(default)]
     pub page_sizes: BTreeMap<String, u32>,
@@ -67,7 +65,6 @@ impl Settings {
         };
         Self {
             theme: pick(&self.theme, &["light", "dark", "system"]),
-            language: pick(&self.language, &["system", "vi", "en"]),
             page_sizes: self
                 .page_sizes
                 .iter()
@@ -360,7 +357,6 @@ mod tests {
         let dir = sample_backup_dir("content");
         let settings = Settings {
             theme: Some("dark".into()),
-            language: Some("vi".into()),
             page_sizes: [("items".to_string(), 50)].into(),
         };
         let mut out = Cursor::new(Vec::new());
@@ -425,7 +421,6 @@ mod tests {
     fn settings_from_the_web_view_are_sanitized() {
         let dirty = Settings {
             theme: Some("<script>".into()),
-            language: Some("fr".into()),
             page_sizes: [
                 ("items".to_string(), 20),
                 ("bad id!".to_string(), 20),
@@ -435,7 +430,6 @@ mod tests {
         };
         let clean = dirty.sanitized();
         assert_eq!(clean.theme, None);
-        assert_eq!(clean.language, None);
         assert_eq!(clean.page_sizes, [("items".to_string(), 20)].into());
     }
 

@@ -35,12 +35,10 @@ test("lỗi cập nhật ⇒ đúng một câu, mã lạ dùng câu chung", () =
     "update_busy",
     "update_failed",
   ];
-  for (const locale of ["vi", "en"]) {
-    for (const code of codes) {
-      const text = updateFailureText(locale, code);
-      assert.ok(text.length > 0, `${locale}/${code}`);
-      assert.match(text, /^[^.!?]+\.$/, `${locale}/${code}: một câu - ${text}`);
-    }
-    assert.equal(updateFailureText(locale, "something_else"), updateFailureText(locale, "update_failed"));
+  for (const code of codes) {
+    const text = updateFailureText(code);
+    assert.ok(text.length > 0, code);
+    assert.match(text, /^[^.!?]+\.$/, `${code}: một câu - ${text}`);
   }
+  assert.equal(updateFailureText("something_else"), updateFailureText("update_failed"));
 });

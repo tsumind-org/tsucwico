@@ -239,12 +239,12 @@ mod tests {
     }
 
     #[test]
-    fn every_tweak_is_bilingual_and_explained() {
+    fn every_tweak_is_explained() {
         for tweak in TweakCatalog::builtin().tweaks {
             for (field, text) in [("title", &tweak.title), ("description", &tweak.description)] {
                 assert!(
-                    !text.en.trim().is_empty() && !text.vi.trim().is_empty(),
-                    "tweak `{}` is missing a {field} translation",
+                    !text.vi.trim().is_empty(),
+                    "tweak `{}` is missing a {field}",
                     tweak.id
                 );
             }
@@ -298,11 +298,11 @@ mod tests {
     #[test]
     fn duplicate_ids_are_rejected() {
         let json = r#"{"schemaVersion":1,"version":"t","tweaks":[
-          {"id":"a","category":"privacy","title":{"en":"a","vi":"a"},
-           "description":{"en":"d","vi":"d"},"safety":"safe",
+          {"id":"a","category":"privacy","title":{"vi":"a"},
+           "description":{"vi":"d"},"safety":"safe",
            "apply":[{"op":"setRegistryValue","key":"HKCU\\S","name":"n","kind":"dword","value":"1"}]},
-          {"id":"a","category":"privacy","title":{"en":"a","vi":"a"},
-           "description":{"en":"d","vi":"d"},"safety":"safe",
+          {"id":"a","category":"privacy","title":{"vi":"a"},
+           "description":{"vi":"d"},"safety":"safe",
            "apply":[{"op":"setRegistryValue","key":"HKCU\\S","name":"n","kind":"dword","value":"1"}]}
         ]}"#;
         assert!(TweakCatalog::from_json(json).is_err());

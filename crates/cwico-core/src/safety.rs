@@ -144,8 +144,6 @@ impl Verdict {
             rule_id: None,
             label: None,
             reason: Some(LocalizedText::new(
-                "Not in the safety database - third-party or uncommon software. \
-                 Review before removing.",
                 "Chưa có trong cơ sở dữ liệu an toàn - phần mềm bên thứ ba hoặc ít gặp. \
                  Hãy xem kỹ trước khi gỡ.",
             )),
@@ -496,7 +494,7 @@ impl SafetyDatabase {
             // shown to the user stays the system's own DisplayName. Renaming
             // "Candy Crush Saga" to "Preinstalled third-party games" would
             // hide the very thing the user is looking for.
-            item.extra.insert("groupLabel".into(), label.en.clone());
+            item.extra.insert("groupLabel".into(), label.vi.clone());
             item.extra.insert("groupLabelVi".into(), label.vi.clone());
         }
         if let Some(rule_id) = &verdict.rule_id {
@@ -573,12 +571,12 @@ mod tests {
     }
 
     #[test]
-    fn every_rule_has_a_bilingual_reason() {
+    fn every_rule_has_a_reason() {
         let db = SafetyDatabase::builtin();
         for rule in db.rules() {
             assert!(
-                !rule.reason.en.trim().is_empty(),
-                "rule `{}` has no English reason",
+                !rule.reason.vi.trim().is_empty(),
+                "rule `{}` has no reason",
                 rule.id
             );
             assert!(
@@ -653,9 +651,9 @@ mod tests {
           "schemaVersion": 1, "version": "test", "updated": "2026-01-01",
           "rules": [
             {"id":"a","class":"safe","match":{"contains":["widget"]},
-             "reason":{"en":"safe","vi":"an toàn"}},
+             "reason":{"vi":"an toàn"}},
             {"id":"b","class":"critical","match":{"exact":["core widget host"]},
-             "reason":{"en":"critical","vi":"quan trọng"}}
+             "reason":{"vi":"quan trọng"}}
           ]
         }"#;
         let db = SafetyDatabase::from_json(json).unwrap();
@@ -671,7 +669,7 @@ mod tests {
           "schemaVersion": 1, "version": "test", "updated": "2026-01-01",
           "rules": [
             {"id":"svc-only","class":"critical","match":{"kinds":["windows_service"],"exact":["foo"]},
-             "reason":{"en":"c","vi":"c"}}
+             "reason":{"vi":"c"}}
           ]
         }"#;
         let db = SafetyDatabase::from_json(json).unwrap();
@@ -697,8 +695,8 @@ mod tests {
         let json = r#"{
           "schemaVersion": 1, "version": "t", "updated": "2026-01-01",
           "rules": [
-            {"id":"dup","class":"safe","match":{"exact":["a"]},"reason":{"en":"x","vi":"x"}},
-            {"id":"dup","class":"safe","match":{"exact":["b"]},"reason":{"en":"x","vi":"x"}}
+            {"id":"dup","class":"safe","match":{"exact":["a"]},"reason":{"vi":"x"}},
+            {"id":"dup","class":"safe","match":{"exact":["b"]},"reason":{"vi":"x"}}
           ]
         }"#;
         assert!(SafetyDatabase::from_json(json).is_err());
@@ -708,7 +706,7 @@ mod tests {
     fn rule_without_criteria_is_rejected() {
         let json = r#"{
           "schemaVersion": 1, "version": "t", "updated": "2026-01-01",
-          "rules": [{"id":"empty","class":"safe","match":{},"reason":{"en":"x","vi":"x"}}]
+          "rules": [{"id":"empty","class":"safe","match":{},"reason":{"vi":"x"}}]
         }"#;
         assert!(SafetyDatabase::from_json(json).is_err());
     }
@@ -738,7 +736,7 @@ mod tests {
 
         assert_eq!(it.name, "Candy Crush Saga");
         assert_eq!(it.safety, SafetyClass::Safe);
-        assert!(it.extra["groupLabel"].contains("third-party"));
+        assert!(it.extra["groupLabel"].contains("bên thứ ba"));
     }
 
     #[test]

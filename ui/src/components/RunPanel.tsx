@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useRef } from "react";
-import type { Locale, ProgressEvent, RunReport } from "../types";
+import type { ProgressEvent, RunReport } from "../types";
 import { formatBytes, translator } from "../i18n";
 import { Button, Modal, Notice, ProgressBar } from "./primitives";
 import { openBackupDir } from "../api";
@@ -39,7 +39,6 @@ export function eventToLine(event: ProgressEvent, id: number): LogLine | null {
 
 interface Props {
   open: boolean;
-  locale: Locale;
   running: boolean;
   progress?: number;
   lines: LogLine[];
@@ -49,14 +48,13 @@ interface Props {
 
 export function RunPanel({
   open,
-  locale,
   running,
   progress,
   lines,
   report,
   onClose,
 }: Props) {
-  const t = translator(locale);
+  const t = translator();
   const bottom = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -112,7 +110,6 @@ export function RunPanel({
             <Notice
               tone="success"
               title={`${report.succeeded} ${t("run.succeeded")} · ${formatBytes(
-                locale,
                 report.bytesFreed,
               )} ${t("run.freed")}`}
             />

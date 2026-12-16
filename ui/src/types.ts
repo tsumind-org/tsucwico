@@ -7,7 +7,6 @@
  * `"lowercase"`, and every struct is `camelCase`.
  */
 
-export type Locale = "vi" | "en";
 
 export type SafetyClass = "safe" | "caution" | "unknown" | "critical";
 
@@ -40,7 +39,6 @@ export type Action =
   | "deep_clean_only";
 
 export interface LocalizedText {
-  en: string;
   vi: string;
 }
 
@@ -358,7 +356,6 @@ export type UpdateAction = { kind: "open"; url: string } | { kind: "scoop"; comm
 /** Display settings exported with "Xuất dữ liệu" (`cwico_core::export::Settings`). */
 export interface ExportSettings {
   theme?: string;
-  language?: string;
   pageSizes?: Record<string, number>;
 }
 

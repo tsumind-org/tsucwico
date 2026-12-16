@@ -9,36 +9,17 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-/// A short bilingual string. The UI picks a field by the active locale; the
-/// engine logs the English one so support bundles stay readable.
+/// A user-facing string. Vietnamese only (ADR-0021); kept as an object so the
+/// catalogue format can grow a language again without reshaping.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub struct LocalizedText {
-    pub en: String,
     pub vi: String,
 }
 
 impl LocalizedText {
-    pub fn new(en: impl Into<String>, vi: impl Into<String>) -> Self {
-        Self {
-            en: en.into(),
-            vi: vi.into(),
-        }
+    pub fn new(vi: impl Into<String>) -> Self {
+        Self { vi: vi.into() }
     }
-
-    pub fn get(&self, locale: Locale) -> &str {
-        match locale {
-            Locale::En => &self.en,
-            Locale::Vi => &self.vi,
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
-#[serde(rename_all = "lowercase")]
-pub enum Locale {
-    #[default]
-    Vi,
-    En,
 }
 
 // ---------------------------------------------------------------------------

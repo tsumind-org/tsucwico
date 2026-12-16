@@ -6,401 +6,378 @@
 
 <h1>TsuCwico</h1>
 
-**Deep Windows debloater &amp; software removal toolkit**<br>
-*Bộ công cụ rà quét và gỡ bỏ phần mềm Windows chuyên sâu*
+**Bộ công cụ rà quét và gỡ bỏ phần mềm Windows chuyên sâu**
 
 Một sản phẩm của [TsuMIND](https://tsumind.com).
 
 [![CI](https://github.com/tsumind-org/tsucwico/actions/workflows/ci.yml/badge.svg)](https://github.com/tsumind-org/tsucwico/actions/workflows/ci.yml)
+[![Giấy phép: MIT](https://img.shields.io/badge/gi%E1%BA%A5y%20ph%C3%A9p-MIT-2482bd)](LICENSE)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/tsumind-org/tsucwico/badge)](https://securityscorecards.dev/viewer/?uri=github.com/tsumind-org/tsucwico)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16838/badge)](https://www.bestpractices.dev/projects/16838)
-[![License: MIT](https://img.shields.io/badge/license-MIT-2482bd)](LICENSE)
 [![Rust](https://img.shields.io/badge/rust-1.95%2B-ef6d18)](https://www.rust-lang.org)
-[![Safety rules](https://img.shields.io/badge/safety%20rules-58-2482bd)](data/safety-db.json)
-[![Tests](https://img.shields.io/badge/tests-141-2482bd)](#tests)
+[![Quy tắc an toàn](https://img.shields.io/badge/quy%20t%E1%BA%AFc%20an%20to%C3%A0n-58-2482bd)](data/safety-db.json)
 
-[Website](https://cwico.tsumind.com) · [tsumind.com](https://tsumind.com) · [Quick start](#quick-start) · [Safety model](#the-safety-model) · [Tiếng Việt](docs/README.vi.md)
+[Website](https://cwico.tsumind.com) · [tsumind.com](https://tsumind.com) · [Bắt đầu](#bắt-đầu) · [Cơ chế an toàn](#cơ-chế-an-toàn)
 
 </div>
 
 ---
 
-## What it does
+## Công cụ này làm gì
 
-Windows hides installed software in at least six unrelated places. TsuCwico
-reads all of them, classifies everything it finds, and lets you remove what you
-do not need - without breaking the operating system.
+Windows giấu phần mềm đã cài ở ít nhất sáu nơi khác nhau. TsuCwico đọc tất cả,
+phân loại mọi thứ tìm được, và cho phép bạn gỡ những gì không cần - mà hệ điều
+hành vẫn hoạt động bình thường.
 
-| Pass | What it reads | Win32 / WinRT API |
+| Lượt quét | Đọc những gì | API Win32 / WinRT |
 |---|---|---|
-| **Programs** | `DisplayName`, `DisplayVersion`, `Publisher`, `UninstallString`, `QuietUninstallString`, `InstallLocation`, `EstimatedSize`, `InstallDate` | `RegOpenKeyExW` over `HKLM`/`HKCU` `…\Uninstall`, **both** the 64-bit and `WOW6432Node` views |
-| **UWP / AppX** | Package full name, family name, publisher, architecture, install path, framework and system flags | `Windows.Management.Deployment.PackageManager` |
-| **Provisioned packages** | Packages staged on the image that reinstall for every new user | `FindProvisionedPackages` |
-| **Services** | Display name, state, start type, `ImagePath` | `EnumServicesStatusExW`, `QueryServiceConfigW` |
-| **Scheduled tasks** | Full path, enabled state, run state | `ITaskService` / `ITaskFolder` COM |
-| **Autostart** | `Run`, `RunOnce` (both hives, both views) and the Startup folders | Registry + filesystem |
+| **Chương trình** | `DisplayName`, `DisplayVersion`, `Publisher`, `UninstallString`, `QuietUninstallString`, `InstallLocation`, `EstimatedSize`, `InstallDate` | `RegOpenKeyExW` trên `HKLM`/`HKCU` `…\Uninstall`, **cả hai** chế độ xem 64-bit và `WOW6432Node` |
+| **UWP / AppX** | Tên gói đầy đủ, family name, nhà phát hành, kiến trúc, đường dẫn cài, cờ framework/hệ thống | `Windows.Management.Deployment.PackageManager` |
+| **Gói nạp sẵn** | Các gói nằm trong image, tự cài lại cho mọi tài khoản mới | `FindProvisionedPackages` |
+| **Dịch vụ** | Tên hiển thị, trạng thái, kiểu khởi động, `ImagePath` | `EnumServicesStatusExW`, `QueryServiceConfigW` |
+| **Tác vụ lập lịch** | Đường dẫn đầy đủ, trạng thái bật/tắt, trạng thái chạy | COM `ITaskService` / `ITaskFolder` |
+| **Khởi động cùng máy** | `Run`, `RunOnce` (cả hai hive, cả hai chế độ xem) và thư mục Startup | Registry + hệ thống tệp |
 
-Removal runs a four-step flow per item:
+Quy trình gỡ bỏ gồm bốn bước cho mỗi mục:
 
-1. **Terminate** the software's processes - `CreateToolhelp32Snapshot`,
-   `OpenProcess`, `TerminateProcess`. Shared hosts (`svchost.exe`) and
-   boot-critical processes are never touched.
-2. **Run the vendor's uninstaller**, silently. `QuietUninstallString` is
-   preferred; otherwise the silent switches are inferred for MSI, Inno Setup
-   and NSIS, and only for those.
-3. **Remove the package** - `RemovePackageWithOptionsAsync` with
-   `RemoveForAllUsers`, then `DeprovisionPackageForAllUsersAsync` so it does
-   not come back for the next user account.
-4. **Deep clean** - leftover folders and registry keys, each one validated
-   against the deletion guard first.
-
----
-
-## Product class
-
-**Class C - offline** under the TsuMIND account standard
-([`AUTH_AND_ACCOUNT.md`](.standards/docs/AUTH_AND_ACCOUNT.md) §1). Every
-function runs with no account and no server: there is no sign-in screen, and
-nothing is gated behind one. The only network requests are the update checks:
-`latest.json` on GitHub Releases and the signed version manifest on
-tsudev.com (ADR-0003) - described under [Roadmap](#roadmap). They send no <!-- TMNC-EXCEPTION: bản kê phiên bản do máy chủ trung tâm phục vụ, đổi host ở B10 -->
-data about the machine and fail open when offline. The `cwico` CLI makes no
-network request; while the app has seen a newer version it refuses
-`remove --apply` with exit code 3.
+1. **Tắt tiến trình** của phần mềm - `CreateToolhelp32Snapshot`, `OpenProcess`,
+   `TerminateProcess`. Các tiến trình dùng chung (`svchost.exe`) và tiến trình
+   trọng yếu khi khởi động không bao giờ bị đụng đến.
+2. **Chạy trình gỡ chính thức của nhà phát hành**, ở chế độ im lặng. Ưu tiên
+   `QuietUninstallString`; nếu không có thì suy ra cờ silent cho MSI, Inno Setup
+   và NSIS - và chỉ ba loại đó.
+3. **Gỡ gói** - `RemovePackageWithOptionsAsync` với `RemoveForAllUsers`, rồi
+   `DeprovisionPackageForAllUsersAsync` để nó không quay lại với tài khoản mới.
+4. **Xóa tận gốc** - thư mục và khóa Registry còn sót, mỗi đường dẫn đều phải
+   qua bộ chặn an toàn trước.
 
 ---
 
-## What it looks like
+## Hạng sản phẩm
+
+**Hạng C - ngoại tuyến** theo chuẩn tài khoản TsuMIND
+([`AUTH_AND_ACCOUNT.md`](.standards/docs/AUTH_AND_ACCOUNT.md) mục 1). Mọi
+chức năng chạy không cần tài khoản, không cần máy chủ: không có màn hình đăng
+nhập, không chức năng nào bị khóa sau đăng nhập. Yêu cầu mạng duy nhất là kiểm
+tra bản cập nhật trên GitHub Releases lúc khởi động (xem
+[Cập nhật tự động](#cập-nhật-tự-động)) - không gửi dữ liệu nào về máy, và mất
+mạng thì phần mềm vẫn chạy bình thường.
+
+---
+
+## Giao diện
 
 <div align="center">
 
-<img src="docs/screenshots/scan-light-vi.png" alt="A live scan of a Windows 11 machine: 631 items, each with its safety class and the reason for it, paged ten at a time" width="820">
+<img src="docs/screenshots/scan-light-vi.png" alt="Kết quả quét thật một máy Windows 11: 631 mục, mỗi mục có mức an toàn và lý do, phân trang 10 mục" width="820">
 
-*Every row carries its classification and **why**. A user deciding about
-Microsoft Edge should not have to hover to learn that Windows renders PDF
-previews with it.*
-
-<br>
-
-<img src="docs/screenshots/plan-light-en.png" alt="The removal plan, listing the backup steps and the exact steps per item" width="820">
-
-*Nothing happens until you have seen the plan: the restore point and `.reg`
-export that run first, then the exact steps for each item - and anything the
-engine refused, with the reason.*
+*Mỗi dòng đều hiện mức phân loại và **lý do**. Người dùng đang cân nhắc gỡ
+Microsoft Edge không phải rê chuột mới biết Windows dùng nó để xem trước PDF.*
 
 <br>
 
-<img src="docs/screenshots/caution-dark-vi.png" alt="The per-item confirmation dialog for a Caution item" width="820">
+<img src="docs/screenshots/plan-light-en.png" alt="Kế hoạch gỡ bỏ với các bước sao lưu và từng bước cho mỗi mục" width="820">
 
-*Ticking a checkbox is not the acknowledgement. `Caution` and `Unknown` items
-open this, and it is the only thing in the interface that sets the `confirmed`
-flag the engine requires.*
-
-<br>
-
-<img src="docs/screenshots/tweaks-dark-vi.png" alt="The tweaks catalogue" width="820">
-
-*The old PowerShell script's twelve fixed steps, now 36 individually
-selectable changes - each with a safety class, a revert path and an
-explanation of what it costs.*
+*Không có gì xảy ra trước khi bạn xem kế hoạch: điểm khôi phục và bản xuất
+`.reg` chạy trước, rồi đến từng bước cụ thể cho mỗi mục - kèm những gì bộ máy
+đã từ chối và lý do.*
 
 <br>
 
-<img src="docs/screenshots/update-gate-vi.png" alt="The mandatory update screen" width="620">
+<img src="docs/screenshots/caution-dark-vi.png" alt="Hộp thoại xác nhận riêng cho mục Cẩn trọng" width="820">
 
-*Publishing a release pushes a mandatory update. There is no dismiss and no
-"later" - only Update - because a user on an old build is running an old idea
-of what is safe to delete on their machine. A check that fails, though, lets
-the app start normally: an outage must not lock everyone out at once.*
+*Tích ô không phải là xác nhận. Mục `Cẩn trọng` và `Chưa rõ` sẽ mở hộp thoại
+này, và đây là thứ duy nhất trong giao diện đặt cờ `confirmed` mà bộ máy yêu
+cầu.*
 
 <br>
 
-<img src="docs/screenshots/about-light-en.png" alt="The about panel showing safety database rule counts" width="820">
+<img src="docs/screenshots/tweaks-dark-vi.png" alt="Danh mục tinh chỉnh hệ thống" width="820">
 
-*How much protection is actually loaded, and where your rollback artefacts go.*
+*Mười hai bước cố định của script PowerShell cũ, nay thành 36 thay đổi chọn
+riêng được - mỗi thay đổi có mức an toàn, đường hoàn tác và giải thích cái giá
+phải trả.*
 
-<img src="docs/screenshots/scan-dark-vi.png" alt="The same live scan in the dark theme" width="820">
+<br>
 
-<sub>The inventory and tweaks screens are captured from the real app on
-Windows 11 Pro 25H2 (10/11/2026, unelevated, 631 items found). The plan,
-confirmation, update and about screens are rendered from the fixture backend
-(`cwico-core`'s `MockBackend`) - capturing them live needs a removal run and an
-Administrator session.</sub>
+<img src="docs/screenshots/update-gate-vi.png" alt="Màn hình cập nhật bắt buộc" width="620">
+
+*Phát hành một bản mới nghĩa là đẩy cập nhật bắt buộc. Không có nút bỏ qua,
+không có "để sau" - chỉ có Cập nhật - vì người dùng chạy bản cũ đang dùng đánh
+giá an toàn đã lỗi thời cho chính máy của họ. Nhưng nếu không kiểm tra được,
+phần mềm vẫn chạy bình thường: sự cố server không được phép khóa toàn bộ người
+dùng cùng lúc.*
+
+<br>
+
+<img src="docs/screenshots/about-light-en.png" alt="Bảng giới thiệu hiển thị số quy tắc an toàn" width="820">
+
+*Mức bảo vệ thực sự đang được nạp, và nơi lưu các bản sao lưu để khôi phục.*
+
+<img src="docs/screenshots/scan-dark-vi.png" alt="Cùng kết quả quét thật ở giao diện tối" width="820">
+
+<sub>Màn hình danh sách phần mềm và tinh chỉnh chụp từ ứng dụng thật trên
+Windows 11 Pro 25H2 (10/11/2026, không quyền quản trị, tìm thấy 631 mục). Các
+màn kế hoạch, xác nhận, cập nhật và giới thiệu render từ fixture backend
+(`MockBackend` của `cwico-core`) - chụp thật cần một lượt gỡ và quyền quản trị.</sub>
 
 </div>
 
 ---
 
-## The safety model
+## Cơ chế an toàn
 
-A debloater's failure mode is an unbootable machine, so three independent
-layers stand between a user and that outcome.
+Sự cố tệ nhất của một công cụ debloat là chiếc máy không khởi động được. Có ba
+lớp bảo vệ độc lập.
 
-### 1. Classification - `data/safety-db.json`
+### 1. Phân loại - `data/safety-db.json`
 
-Every discovered item is matched against a rule set of **58 rules**:
+Mỗi mục tìm thấy được đối chiếu với bộ **58 quy tắc**:
 
-| Class | Meaning | Count | Examples |
+| Mức | Ý nghĩa | Số lượng | Ví dụ |
 |---|---|---|---|
-| **Safe** | No functional impact on Windows | 29 | OneDrive, Xbox app, Candy Crush, Bing News, Skype, telemetry services |
-| **Caution** | Removal works, but costs a secondary feature | 11 | Microsoft Edge, Windows Camera, Photos, Media Player, Cortana, Microsoft Store |
-| **Critical** | Removal breaks boot, logon, security or the shell | 18 | Defender, File Explorer, Settings, RPC/DCOM/WMI, VC++ and .NET runtimes, device drivers, licensing |
-| *Unknown* | Matched no rule | - | Any third-party software the database has not seen |
+| **An toàn** | Không ảnh hưởng chức năng của Windows | 29 | OneDrive, Xbox, Candy Crush, Bing News, Skype, dịch vụ telemetry |
+| **Cẩn trọng** | Gỡ được nhưng mất một tính năng phụ | 11 | Microsoft Edge, Camera, Photos, Media Player, Cortana, Microsoft Store |
+| **Trọng yếu** | Gỡ sẽ hỏng khởi động, đăng nhập, bảo mật hoặc shell | 18 | Defender, File Explorer, Settings, RPC/DCOM/WMI, runtime VC++ và .NET, driver, cấp phép |
+| *Chưa rõ* | Không khớp quy tắc nào | - | Mọi phần mềm bên thứ ba cơ sở dữ liệu chưa biết |
 
-An item that matches nothing is **`Unknown`, never `Safe`** - the database
-fails closed. When an item matches both a `Safe` and a `Critical` rule,
-`Critical` wins: severity beats specificity.
+Mục không khớp quy tắc nào sẽ là **`Chưa rõ`, không bao giờ là `An toàn`** - cơ
+sở dữ liệu mặc định về phía an toàn. Khi một mục khớp cả quy tắc `An toàn` lẫn
+`Trọng yếu`, kết quả là `Trọng yếu`: mức nghiêm trọng thắng mức cụ thể.
 
-### 2. The planning gate - `RemovalPlan::build`
+### 2. Cổng lập kế hoạch - `RemovalPlan::build`
 
-* `Critical` items **cannot be planned at all.** Not with a flag, not with a
-  confirmation, not from the CLI. The plan type's constructor drops them and
-  records why, and the engine re-checks the invariant before executing.
-* `Caution` and `Unknown` items need an **explicit per-item confirmation**.
-  A bulk "select all safe" action cannot supply one.
-* Everything refused is reported back with a reason. Nothing is dropped
-  silently.
+* Mục **Trọng yếu không thể đưa vào kế hoạch.** Không bằng cờ, không bằng xác
+  nhận, không từ dòng lệnh. Hàm khởi tạo loại chúng ra và ghi rõ lý do; bộ máy
+  kiểm tra lại bất biến này ngay trước khi thực thi.
+* Mục **Cẩn trọng và Chưa rõ cần xác nhận riêng cho từng mục.** Thao tác chọn
+  hàng loạt "chọn tất cả mục An toàn" không thể tạo ra xác nhận đó.
+* Mọi thứ bị từ chối đều được báo lại kèm lý do. Không có gì bị bỏ qua âm thầm.
 
-### 3. The deletion guard - `cwico_core::guard`
+### 3. Bộ chặn xóa - `cwico_core::guard`
 
-Every filesystem path and registry key is validated immediately before
-deletion, because residue paths come from the registry and vendors get them
-wrong. Rejected outright:
+Từ chối thẳng: gốc ổ đĩa, `C:\Windows`, `System32`, `WinSxS`, `Program Files`,
+`ProgramData`; thư mục gốc hồ sơ người dùng và dữ liệu cá nhân (`Documents`,
+`Desktop`, `Downloads`, `OneDrive`); các thư mục chứa dùng chung (`AppData`,
+`Packages`, `Temp`); mọi gốc hive Registry và cơ sở dữ liệu dịch vụ; và bất kỳ
+đường dẫn nào còn `%BIẾN%` chưa mở rộng, có `..` hoặc ký tự đại diện.
 
-* drive roots, `C:\Windows`, `System32`, `WinSxS`, `Program Files`,
-  `ProgramData`, and anything that is a *parent* of a protected directory
-* user profile roots and the user's own folders - `Documents`, `Desktop`,
-  `Downloads`, `OneDrive`
-* shared containers - `AppData`, `AppData\Local`, `Packages`, `Temp`,
-  `Start Menu\Programs`
-* every registry hive root, `HKLM\SOFTWARE`, `HKLM\SYSTEM\CurrentControlSet`,
-  the services database
-* any path still containing an unexpanded `%VARIABLE%`, a `..` traversal, or a
-  wildcard
+Điểm phân biệt quan trọng: `C:\Users\tôi\OneDrive` là tệp đồng bộ của người
+dùng - tuyệt đối không đụng; còn
+`C:\Users\tôi\AppData\Local\Microsoft\OneDrive` là thư mục trạng thái của ứng
+dụng - đúng là thứ cần dọn.
 
-The distinction the guard is careful about: `C:\Users\me\OneDrive` is the
-user's synced files and is untouchable, while
-`C:\Users\me\AppData\Local\Microsoft\OneDrive` is the client's own state
-folder and is exactly what deep clean is for.
+### Sao lưu và khôi phục
 
-### Rollback
+Trước bước gây thay đổi đầu tiên của mọi phiên chạy:
 
-Before the first destructive step of any run:
+* **Điểm khôi phục hệ thống** qua `SRSetRestorePointW`. Nếu không tạo được,
+  phiên chạy **bị hủy** thay vì tiếp tục mà không có bảo vệ - một cơ chế hoàn
+  tác mà bạn không thực hiện được thì không phải là cơ chế hoàn tác.
+* **Bản xuất `.reg`** của mọi khóa sẽ can thiệp, ở cả hai chế độ xem, kèm file
+  `restore-registry.cmd` để nhập lại mà không cần công cụ này.
+* **Nhật ký giao dịch** (JSON) ghi từng bước, kết quả và các đối tượng đã đụng.
 
-* a **System Restore Point** via `SRSetRestorePointW`
-  (`APPLICATION_UNINSTALL`, bracketed by `BEGIN_`/`END_SYSTEM_CHANGE`). If it
-  cannot be created, the run **aborts** rather than proceeding unprotected -
-  a rollback you cannot perform is not a rollback.
-* a **`.reg` export** of every key the run will touch, in both registry views,
-  plus a generated `restore-registry.cmd` the user can run without this tool
-  installed.
-* a **transaction log** (JSON) recording every step, its outcome and its
-  artefacts.
+Chi tiết đầy đủ: [SAFETY.md](docs/SAFETY.md).
 
 ---
 
-## Quick start
+## Bắt đầu
 
-### Use it
-
-Download the installer from [cwico.tsumind.com](https://cwico.tsumind.com/tai-ve/) or
-[releases](https://github.com/tsumind-org/tsucwico/releases), or:
+### Cài đặt
 
 ```powershell
 winget install tsudev.cwico
 ```
 
-Run it as Administrator. Without elevation the scan is incomplete and nothing
-can be removed.
+Chạy với quyền Administrator. Không có quyền quản trị thì kết quả quét sẽ thiếu
+và không gỡ được gì.
 
-### Build it
+### Tự build
 
 ```bash
 git clone https://github.com/tsumind-org/tsucwico
 cd tsucwico
 
-# Engine tests - run on any host, no flags needed
+# Test bộ máy - chạy được trên mọi hệ điều hành
 cargo test
 
-# Type-check the Windows backend from Linux/macOS
+# Kiểm tra kiểu cho tầng Windows ngay từ Linux/macOS
 rustup target add x86_64-pc-windows-gnu
 cargo check -p cwico-win --target x86_64-pc-windows-gnu
 
-# Desktop app (on Windows)
+# Ứng dụng desktop (trên Windows)
 npm --prefix ui install
 cargo tauri dev
-
-# Ship it
-cargo tauri build            # -> NSIS installer (no MSI since ADR-0004)
+cargo tauri build          # -> bộ cài NSIS (bỏ MSI từ ADR-0004)
 ```
 
-### Command line
+### Dòng lệnh
 
 ```bash
-cwico info                                   # platform, elevation, rule counts
-cwico scan --safety safe --locale en         # what is safe to remove
-cwico scan --json > inventory.json           # machine-readable audit
-cwico plan --safe-only --deep-clean          # what would happen
+cwico info                                   # nền tảng, quyền, số quy tắc
+cwico scan --safety safe                     # những gì an toàn để gỡ
+cwico scan --json > inventory.json           # xuất dữ liệu để kiểm toán
+cwico plan --safe-only --deep-clean          # xem trước điều sẽ xảy ra
 cwico remove --name OneDrive --deep-clean --apply
 ```
 
-Everything is a dry run until `--apply`. `--name` matches at word boundaries,
-so `--name Edge` selects *Microsoft Edge* and not *Acme Ledger Desktop*.
+Mọi thứ chỉ là chạy thử cho đến khi có `--apply`. `--name` khớp theo ranh giới
+từ, nên `--name Edge` chọn *Microsoft Edge* chứ không chọn nhầm
+*Acme Ledger Desktop*.
 
 ---
 
-## Architecture
+## Kiến trúc
 
 ```
 tsucwico/
 ├── crates/
-│   ├── cwico-core/          Platform-independent engine. No OS calls at all.
+│   ├── cwico-core/          Lõi độc lập nền tảng, không gọi hệ điều hành
 │   │   ├── model.rs           SoftwareItem, SafetyClass, Action
-│   │   ├── safety.rs          The classifier
-│   │   ├── plan.rs            The planning gate  ← Critical items die here
-│   │   ├── guard.rs           The deletion guard ← unsafe paths die here
-│   │   ├── engine.rs          The executor
-│   │   ├── tweaks.rs          System tweak catalogue
-│   │   └── mock.rs            Fixture backend for CI on any host
-│   ├── cwico-win/           Windows backend
-│   │   ├── registry.rs        RAII RegKey, both 32/64-bit views
+│   │   ├── safety.rs          Bộ phân loại
+│   │   ├── plan.rs            Cổng lập kế hoạch ← mục Trọng yếu bị chặn ở đây
+│   │   ├── guard.rs           Cổng xoá ← đường dẫn nguy hiểm bị chặn ở đây
+│   │   ├── engine.rs          Bộ thực thi
+│   │   ├── tweaks.rs          Danh mục tinh chỉnh
+│   │   └── mock.rs            Backend giả cho CI trên mọi máy
+│   ├── cwico-win/           Phần dành cho Windows
+│   │   ├── registry.rs        RegKey (RAII), cả hai chế độ xem 32/64-bit
 │   │   ├── appx.rs            WinRT PackageManager
-│   │   ├── services.rs        Service control manager
+│   │   ├── services.rs        Trình quản lý dịch vụ
 │   │   ├── tasks.rs           Task Scheduler COM
 │   │   ├── process.rs         Toolhelp32 + TerminateProcess
 │   │   ├── restore.rs         SRSetRestorePointW
-│   │   ├── regbackup.rs       .reg export + rollback script
-│   │   ├── deepclean.rs       Guarded deletion
-│   │   ├── cmdline.rs         UninstallString parsing   (host-independent)
-│   │   ├── naming.rs          Package/task name transforms (host-independent)
-│   │   └── protected.rs       Process deny-list          (host-independent)
-│   └── cwico-cli/           Headless interface
-├── app/src-tauri/           Tauri v2 shell - a thin IPC layer, no logic
+│   │   ├── regbackup.rs       Xuất .reg + script hoàn tác
+│   │   ├── deepclean.rs       Xoá có cổng chặn
+│   │   ├── cmdline.rs         Phân tích UninstallString (không phụ thuộc máy)
+│   │   ├── naming.rs          Biến đổi tên gói/tác vụ (không phụ thuộc máy)
+│   │   └── protected.rs       Danh sách tiến trình cấm đụng (không phụ thuộc máy)
+│   └── cwico-cli/           Giao diện dòng lệnh
+├── app/src-tauri/           Vỏ Tauri v2 - lớp IPC mỏng, không có logic
 ├── ui/                      React 19 + TypeScript + Tailwind 4
 ├── data/
-│   ├── safety-db.json         58 classification rules
-│   └── tweaks.json            36 system tweaks
-└── assets/brand/            Logo and generated icon sets
+│   ├── safety-db.json         58 quy tắc phân loại
+│   └── tweaks.json            36 tinh chỉnh hệ thống
+└── assets/brand/            Logo và bộ icon sinh ra
 ```
 
-**Why the split.** Everything that decides whether an action is safe lives in
-`cwico-core`, which makes no OS calls and therefore runs its full test suite on
-a Linux CI runner. The Windows crate is adapters. The Tauri layer is transport.
-A bug in the UI cannot talk the engine into doing something dangerous, because
-the UI does not get a say.
+Mọi quyết định "thao tác này có an toàn không" nằm ở `cwico-core`, crate không gọi hệ điều hành nên chạy được toàn bộ
+test trên CI Linux. `cwico-win` là bộ chuyển đổi, lớp Tauri chỉ vận chuyển: lỗi ở giao diện không thể khiến engine làm
+việc nguy hiểm.
 
-The three host-independent modules inside `cwico-win` are there for the same
-reason: `UninstallString` parsing and package-name derivation are where the
-subtle bugs live, so they are pure `std` and covered by tests that run
-everywhere.
-
----
-
-## Tests
+## Kiểm thử
 
 ```
 cargo test
 ```
 
-**218 tests.** The ones that matter most:
-
-* `selecting_everything_still_cannot_remove_a_critical_component` - ticks every
-  row, confirms every prompt, presses go, and asserts Defender and RPC survive.
-* `a_required_restore_point_that_fails_aborts_before_anything_is_touched`
-* `a_failing_uninstaller_stops_that_item_but_not_the_run` - and specifically
-  that deep clean does *not* run after a failed uninstall.
-* `a_folder_named_like_a_known_folder_is_still_residue_when_deep_in_appdata`
-* `shared_host_processes_are_never_terminated`
-* `an_unquoted_program_path_containing_spaces_is_not_split`
-* `nsis_uninstall_exe_is_not_mistaken_for_inno_setup`
-* `every_scanned_item_carries_the_collections_the_ui_requires` - pins the JSON
-  the engine hands the UI to `ui/src/types.ts`; the first real scan found the
-  gap the fixtures hid.
-* `production_manifests_verify_with_the_pinned_key` - the version manifest
-  tsumind.com really served (27/11 and 01/12/2026), byte for byte, against the
-  key pinned in the build; one changed byte must fail.
-* `crates/cwico-core/tests/selfupdate.rs` - the six cases of the one-click
-  update (APP_INTEGRITY 2.7): a package with changed bytes, a foreign key, a
-  version that is not newer, or a signature made for another version is
-  refused before anything is written; a cancel leaves no file behind.
+**218 tests.** Đáng chú ý nhất: chọn hết mọi dòng vẫn không gỡ được thành phần Trọng yếu; điểm khôi phục bắt buộc
+mà lỗi thì dừng trước khi đụng vào bất cứ thứ gì; trình gỡ lỗi thì không chạy xoá tận gốc; bản kê phiên bản và gói cập
+nhật sai chữ ký bị từ chối.
 
 ---
 
-## Roadmap
+## Lộ trình
 
-- [x] Registry, AppX, provisioned, services, tasks, autostart scanning
-- [x] Safety database with hard-blocked Critical class
-- [x] Restore point + `.reg` rollback + transaction log
-- [x] Deep clean with guard rails
-- [x] Bilingual desktop app (Vietnamese / English)
-- [x] Headless CLI
-- [x] NSIS installer (per machine, Start menu group TsuMIND), built and verified on a Windows runner
-- [x] MSIX manifest and Store submission notes
-- [x] `winget` manifest generated automatically at release time
+- [x] Rà quét Registry, AppX, gói nạp sẵn, dịch vụ, tác vụ lập lịch, khởi động cùng máy
+- [x] Cơ sở dữ liệu an toàn với lớp Trọng yếu bị chặn cứng
+- [x] Điểm khôi phục + hoàn tác `.reg` + nhật ký giao dịch
+- [x] Xóa tận gốc có bộ chặn an toàn
+- [x] Ứng dụng desktop (tiếng Việt)
+- [x] CLI headless
+- [x] Bộ cài NSIS (theo máy, nhóm Start Menu TsuMIND), đã build và kiểm chứng trên runner Windows
+- [x] Manifest MSIX kèm ghi chú nộp Store
+- [x] Manifest `winget` tự sinh khi phát hành
 
-Auto-update is in place: installed copies check GitHub Releases on startup and
-block until a confirmed newer release is installed - see
-[`docs/SIGNING.md`](docs/SIGNING.md) for how update payloads are signed.
+Đã sẵn sàng, chờ điều chỉ bạn cung cấp được:
 
-Ready, but waiting on something only a human can supply:
+- [ ] **Chạy thử trên Windows thật - phần gỡ bỏ.** Nửa chỉ-đọc đã chạy trên
+      máy thật (Windows 11 Pro 25H2, 09/11/2026, không quyền quản trị):
+      `cwico info` và `cwico scan` tìm 631 mục trong 2,6 giây, và lần quét thật
+      đầu tiên đó lộ ra lỗi giao diện sập mà dữ liệu mẫu che mất - đã sửa, kèm
+      kiểm thử hợp đồng. Chưa có gì thực sự gọi `SRSetRestorePointW`, trình gỡ
+      cài đặt hay service control manager ở chế độ ghi. Bước tiếp: `cwico plan`
+      với quyền quản trị - lệnh này vẫn không thay đổi gì.
+- [ ] **Ký số.** Bộ cài chưa ký vẫn chạy được, nhưng SmartScreen sẽ cảnh báo ở
+      lần mở đầu - ấn tượng không tốt với công cụ đòi quyền Administrator.
+      Đặt `TAURI_SIGNING_PRIVATE_KEY` trong repository secrets.
+- [ ] **Nộp Microsoft Store.** Cần tài khoản Partner Center; manifest và ghi
+      chú cho người duyệt nằm ở [`packaging/msix/`](packaging/msix/).
+- [ ] **Đăng lên `winget`.** Cần một bản phát hành có tag, rồi gửi pull request
+      sang `microsoft/winget-pkgs` kèm manifest đã sinh.
 
-- [ ] **Runtime testing on real Windows - removal path.** The read-only half
-      has now run on a live machine (Windows 11 Pro 25H2, 09/11/2026, without
-      elevation): `cwico info` and `cwico scan` found 631 items in 2.6 s, and
-      that first real scan exposed a UI crash the fixtures had hidden - fixed,
-      with a contract test. Nothing has yet driven `SRSetRestorePointW`, an
-      uninstaller or the service control manager in write mode. Next step:
-      elevated `cwico plan`, which still changes nothing.
-- [ ] **Code signing (Authenticode).** Unsigned installers work, but
-      SmartScreen warns on first run - a poor first impression for a tool that
-      then asks for Administrator, and it trains users to click through the
-      warning that protects them. Worse here than for most projects:
-      reputation for an unsigned binary is tracked per file hash, so frequent
-      releases never accumulate any. [SignPath
-      Foundation](https://signpath.org/) issues these free to open-source
-      projects; [`docs/SIGNING.md`](docs/SIGNING.md) has the route and the
-      workflow ready to fill in. *Update signing is separate and already done.*
-- [ ] **Microsoft Store submission.** Needs a Partner Center account; the
-      manifest and the reviewer notes are in [`packaging/msix/`](packaging/msix/).
-- [ ] **`winget` publication.** Needs a tagged release, then a pull request to
-      `microsoft/winget-pkgs` with the generated manifest.
+Việc thực sự còn ở tương lai:
 
-Genuinely future work:
+- [ ] Port sang Linux (`cwico-linux`: liệt kê apt/dnf/flatpak/snap)
+- [ ] Port sang macOS
 
-- [ ] Linux port (`cwico-linux`: apt/dnf/flatpak/snap inventory)
-- [ ] macOS port
-
-The `PlatformBackend` trait is the seam the other platforms plug into; the
-engine, the safety model and the entire UI are already portable.
+Trait `PlatformBackend` chính là chỗ để các nền tảng khác cắm vào; bộ máy, mô
+hình an toàn và toàn bộ giao diện vốn đã sẵn sàng đa nền tảng.
 
 ---
 
-## Documentation
+## Quy ước phiên bản
+
+Phiên bản theo `VERSIONING.md` mục 2.2 của bộ quy ước tsumind (từ 19/11/2026):
+`YY.M.DDNN`, thẻ git là `v` + phiên bản, tệp `tsucwico_{phiên bản}_windows-x64-...`.
+
+| Tình huống | Thẻ | Semver trong manifest |
+|---|---|---|
+| Bản đầu tiên ngày 19/11/2026 | `v26.11.1901` | `26.11.1901` |
+| Bản thứ hai cùng ngày | `v26.11.1902` | `26.11.1902` |
+| Ngày 3/12/2026 | `v26.12.0301` | `26.12.301` |
+
+Semver không cho số 0 ở đầu nên ngày 1-9 bỏ số 0 trong manifest (và tên tệp);
+bộ cập nhật *so sánh* semver, phần patch = ngày × 100 + số thứ tự vẫn xếp đúng
+thứ tự phát hành. Thẻ cũ (`tsudev-cwico-v26.11.10.2`...) giữ nguyên, vẫn đọc được.
+
+Không bao giờ viết phiên bản bằng tay: `tools/version.py` giữ quy tắc này.
+
+## Cập nhật tự động
+
+Mỗi bản đã cài đặt sẽ kiểm tra bản mới khi khởi động. Nếu xác nhận có bản mới,
+toàn bộ giao diện bị thay bằng màn hình chỉ có nút **Cập nhật** - không có
+"để sau", không có cách bỏ qua.
+
+Lý do: cơ sở dữ liệu an toàn quyết định phần mềm nào được phép gỡ. Khi một quy
+tắc được sửa, bản sửa đi kèm phiên bản mới; người dùng chạy bản cũ đang dùng
+đánh giá an toàn đã lỗi thời với quyền Administrator.
+
+Tuy vậy, cổng chặn **chỉ đóng khi đã xác nhận** có bản mới. Lỗi mạng, DNS hỏng
+hay GitHub sập thì phần mềm vẫn chạy bình thường kèm một dòng ghi chú nhỏ - vì
+sự cố máy chủ không được phép khóa toàn bộ người dùng cùng lúc.
+
+Gói cập nhật được ký; bản đã cài chỉ chấp nhận bản cập nhật ký bằng đúng khóa
+đó. Chi tiết: [`SIGNING.md`](docs/SIGNING.md).
+
+---
+
+## Tài liệu
 
 | | |
 |---|---|
-| [`docs/SAFETY.md`](docs/SAFETY.md) | The design rationale for everything that stops this tool breaking a machine. Read before changing the safety layer. |
-| [`docs/RELEASING.md`](docs/RELEASING.md) | Cutting a release. Publishing pushes a mandatory update to every installed copy, so this one matters. |
-| [`docs/SIGNING.md`](docs/SIGNING.md) | The two signatures people conflate - update signing (done) and Authenticode (needs a certificate). |
-| [`docs/CODE-SIGNING-POLICY.md`](docs/CODE-SIGNING-POLICY.md) | Team roles, what gets signed, and what the software collects - nothing. |
-| [`docs/sessions/STATE.md`](docs/sessions/STATE.md) | Where the project is right now, and what to do next. |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Where code belongs, and how to run everything. |
-| [`SECURITY.md`](SECURITY.md) | What counts as a security bug here, and six design commitments. |
-| [`docs/README.vi.md`](docs/README.vi.md) | Tiếng Việt |
+| [`SAFETY.md`](docs/SAFETY.md) | Cơ sở thiết kế của mọi lớp bảo vệ. Đọc trước khi sửa tầng an toàn. |
+| [`RELEASING.md`](docs/RELEASING.md) | Quy trình phát hành. Publish là đẩy cập nhật bắt buộc tới mọi máy. |
+| [`SIGNING.md`](docs/SIGNING.md) | Hai loại chữ ký hay bị nhầm lẫn. |
+| [`CODE-SIGNING-POLICY.md`](docs/CODE-SIGNING-POLICY.md) | Vai trò nhóm, thứ gì được ký, và phần mềm thu thập gì - không gì cả. |
+| [`sessions/STATE.md`](docs/sessions/STATE.md) | Dự án đang ở đâu và làm gì tiếp theo. |
+| [`../CONTRIBUTING.md`](CONTRIBUTING.md) | Code nên đặt ở đâu, chạy kiểm tra thế nào. |
+| [`../SECURITY.md`](SECURITY.md) | Thế nào là lỗi bảo mật ở đây. |
 
 ---
 
-## Contributing to the safety database
+## Đóng góp cho cơ sở dữ liệu an toàn
 
-`data/safety-db.json` is the most valuable file in this repository, and the
-easiest to contribute to. A rule looks like:
+`data/safety-db.json` là file có giá trị nhất trong kho mã này, và cũng dễ đóng
+góp nhất. Một quy tắc trông như sau:
 
 ```json
 {
   "id": "vendor.product",
   "class": "safe",
-  "match": { "exact": ["product name"], "kinds": ["registry_uninstall"] },
-  "reason": { "en": "Why it is this class.", "vi": "Lý do bằng tiếng Việt." },
+  "match": { "exact": ["tên sản phẩm"], "kinds": ["registry_uninstall"] },
+  "reason": { "vi": "Lý do bằng tiếng Việt." },
   "processes": ["Product.exe"],
   "leftovers": {
     "paths": ["%LOCALAPPDATA%\\Vendor\\Product"],
@@ -409,29 +386,30 @@ easiest to contribute to. A rule looks like:
 }
 ```
 
-Both `reason` translations are required - a test enforces it. Classify
-conservatively: `Caution` costs a user one confirmation click, while a wrong
-`Safe` costs them a feature they did not agree to lose.
+Bắt buộc có `reason` - đã có test kiểm tra. Hãy phân loại theo
+hướng thận trọng: phân loại nhầm thành `Cẩn trọng` chỉ tốn của người dùng một
+cú nhấp, còn phân loại nhầm thành `An toàn` khiến họ mất một tính năng mà họ
+không hề đồng ý đánh đổi.
 
 ---
 
-## Support
+## Ủng hộ
 
-TsuCwico is free and stays free. If it saved you an afternoon, you can support
-TsuMIND at **[tsumind.com/ung-ho](https://tsumind.com/ung-ho)** - voluntary, 100%
-goes to the developer, and it unlocks nothing. The app's About panel links to
-the same page; no payment details are built into any release.
+TsuCwico miễn phí và sẽ luôn miễn phí. Nếu công cụ giúp ích cho bạn, có thể ủng
+hộ TsuMIND tại **[tsumind.com/ung-ho](https://tsumind.com/ung-ho)** - tự nguyện,
+100% tới nhà phát triển, không mở khóa tính năng nào. Hộp Giới thiệu trong app
+trỏ về cùng trang đó; không bản phát hành nào chứa thông tin thanh toán.
 
-## Names
+## Tên gọi
 
-The product was called `tsudev-cwico` up to release 26.11.1002 and is now
-**TsuCwico** (repository `tsumind-org/tsucwico`, release tags `v*` such as `v26.11.1901`; up to 26.11.1002 `tsudev-cwico-v*`).
-The command stays `cwico`, the winget id stays `tsudev.cwico`, and existing
-installs update in place. Details: [ADR-0001](docs/adr/0001-ten-san-pham-tsu-cwico.md).
+Đến bản 26.11.1002 sản phẩm tên `tsudev-cwico`; nay là **TsuCwico** (repo
+`tsumind-org/tsucwico`, nhãn phát hành `v*`; tới 26.11.1002 là `tsudev-cwico-v*`). Lệnh vẫn là `cwico`, mã
+winget vẫn là `tsudev.cwico`, bản đã cài tự cập nhật tại chỗ. Chi tiết:
+[ADR-0001](docs/adr/0001-ten-san-pham-tsu-cwico.md).
 
 ---
 
-## Licence
+## Giấy phép
 
 MIT © [TsuMIND](https://tsumind.com)
 

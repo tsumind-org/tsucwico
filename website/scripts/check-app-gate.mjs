@@ -1,5 +1,5 @@
 // Kiểm cổng phiên bản của app (APP_INTEGRITY 2.2/2.3 + mục 6, ADR-0003 mục 9) trên bản dựng ui/dist, chế độ xem trước
-// trình duyệt `?preview=lock` và `?preview=unofficial`, Sáng/Tối × vi/en:
+// trình duyệt `?preview=lock` và `?preview=unofficial`, Sáng/Tối, trình duyệt đặt tiếng Việt hoặc tiếng Anh (ADR-0021: giao diện luôn tiếng Việt):
 // - nguyên văn tiêu đề + thân + hai nút; ĐÚNG hai nút, không nút đóng/đổi ngôn ngữ;
 // - role="dialog" + aria-modal, nhãn/mô tả trỏ đúng; Esc và bấm nền không đóng; Tab không thoát khỏi hộp thoại;
 // - axe-core WCAG 2.0/2.1/2.2 A + AA: 0 lỗi.
@@ -38,17 +38,11 @@ const MONG_DOI = {
     vi: ['Cần cập nhật ứng dụng',
       `Đã có phiên bản 26.12.0101. Để bảo vệ an toàn cho bạn và hệ thống, phiên bản ${VERSION} không còn được sử dụng. Vui lòng cập nhật lên phiên bản mới nhất.`,
       ['Cập nhật ngay', 'Xuất dữ liệu']],
-    en: ['Update required',
-      `Version 26.12.0101 is available. To keep you and the system safe, version ${VERSION} can no longer be used. Please update to the latest version.`,
-      ['Update now', 'Export data']],
   },
   unofficial: {
     vi: ['Phiên bản không chính thức',
       'Ứng dụng này đã bị sửa đổi hoặc không được tải từ nguồn chính thức nên không thể kết nối với hệ thống TsuMIND. Hãy tải bản chính thức tại tsumind.com.',
       ['Tải bản chính thức', 'Xuất dữ liệu']],
-    en: ['Unofficial version',
-      'This app has been modified or was not downloaded from an official source, so it cannot connect to TsuMIND. Please download the official version from tsumind.com.',
-      ['Download official version', 'Export data']],
   },
 };
 
@@ -59,20 +53,20 @@ let soLuot = 0;
 
 for (const che of ['lock', 'unofficial']) {
   for (const theme of ['light', 'dark']) {
-    for (const locale of ['vi', 'en']) {
-      const ten = `${che}/${theme}/${locale}`;
-      const ctx = await browser.newContext({ colorScheme: theme, locale: locale === 'vi' ? 'vi-VN' : 'en-US' });
-      await ctx.addInitScript(([t, l]) => {
+    for (const may of ['vi-VN', 'en-US']) {
+      const ten = `${che}/${theme}/máy ${may}`;
+      const ctx = await browser.newContext({ colorScheme: theme, locale: may });
+      await ctx.addInitScript((t) => {
         localStorage.setItem('cwico.theme', t);
-        localStorage.setItem('cwico.locale', l);
-      }, [theme, locale]);
+        localStorage.setItem('cwico.locale', 'en'); // lựa chọn cũ đã lưu: coi như tiếng Việt
+      }, theme);
       const page = await ctx.newPage();
       const consoleErr = [];
       page.on('pageerror', (e) => consoleErr.push(String(e)));
       await page.goto(`${base}/?preview=${che}`);
       const dialog = page.locator('[role="dialog"][aria-modal="true"]');
       await dialog.waitFor({ timeout: 10_000 });
-      const [tieuDe, than, nut] = MONG_DOI[che][locale];
+      const [tieuDe, than, nut] = MONG_DOI[che].vi;
 
       const ket = await dialog.evaluate((d) => ({
         title: document.getElementById(d.getAttribute('aria-labelledby'))?.textContent?.trim(),
@@ -89,7 +83,7 @@ for (const che of ['lock', 'unofficial']) {
       if (JSON.stringify([...ket.buttons].sort()) !== JSON.stringify([...nut].sort())) sai(`nút ${JSON.stringify(ket.buttons)}`);
       if (ket.others !== 2) sai(`toàn trang có ${ket.others} điều khiển (phải đúng 2)`);
       if (ket.theme !== theme) sai(`data-theme ${ket.theme}`);
-      if (ket.lang !== locale) sai(`lang ${ket.lang}`);
+      if (ket.lang !== 'vi') sai(`lang ${ket.lang}`);
 
       // Esc, bấm nền: cổng vẫn còn; Tab vòng quanh không thoát ra ngoài hộp thoại.
       await page.keyboard.press('Escape');
@@ -106,7 +100,7 @@ for (const che of ['lock', 'unofficial']) {
       const axe = await new AxeBuilder({ page }).withTags(tags).analyze();
       for (const v of axe.violations) sai(`axe ${v.id} (${v.nodes.length}): ${v.help}`);
       // Bấm hai nút (một lượt mỗi màn): thông báo trạng thái hiện trong hộp thoại, cổng vẫn còn, axe vẫn 0 lỗi.
-      if (theme === 'light' && locale === 'vi') {
+      if (theme === 'light' && may === 'vi-VN') {
         await dialog.getByRole('button', { name: nut[1] }).click();
         await dialog.getByText('Đã xuất dữ liệu').waitFor({ timeout: 5_000 }).catch(() => sai('Xuất dữ liệu không báo kết quả'));
         // Lối ra trình duyệt: modal xác nhận trước (PRODUCT_POLICY 3.9). Huỷ/Esc ⇒ không mở, không báo "đã mở".
@@ -147,4 +141,4 @@ if (loi.length) {
   console.error(`check-app-gate: ${loi.length} lỗi\n` + loi.map((l) => `  - ${l}`).join('\n'));
   process.exit(1);
 }
-console.log(`check-app-gate: ${soLuot} lượt (lock/unofficial × Sáng/Tối × vi/en) đạt - nguyên văn, đúng 2 nút, bẫy focus, axe 0 lỗi`);
+console.log(`check-app-gate: ${soLuot} lượt (lock/unofficial × Sáng/Tối × máy vi/en) đạt - nguyên văn, đúng 2 nút, bẫy focus, axe 0 lỗi`);

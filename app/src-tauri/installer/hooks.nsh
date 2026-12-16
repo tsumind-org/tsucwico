@@ -1,4 +1,4 @@
-; Tsu Cwico - NSIS installer hooks (docs/adr/0001-ten-san-pham-tsu-cwico.md,
+﻿; Tsu Cwico - NSIS installer hooks (docs/adr/0001-ten-san-pham-tsu-cwico.md,
 ; docs/adr/0004-bo-msi-mot-bo-cai.md).
 ;
 ; The installer runs elevated (installMode perMachine, ADR-0004), so everything
@@ -50,7 +50,7 @@ Var CwicoNeedShortcut
   ReadRegStr $1 SHCTX "Software\tsudev\tsudev-cwico" ""
   ${If} $0 != ""
   ${AndIf} $1 != ""
-    DetailPrint "Removing the previous install (tsudev-cwico) from $1"
+    DetailPrint "Đang gỡ bản cài cũ (tsudev-cwico) ở $1"
     ; `_?=` runs the uninstaller in place and must come last, unquoted.
     ExecWait '$0 /S /UPDATE _?=$1' $2
     ${If} $2 = 0
@@ -65,7 +65,7 @@ Var CwicoNeedShortcut
       Delete "$SMPROGRAMS\tsudev-cwico.lnk"
       StrCpy $CwicoNeedShortcut 1
     ${Else}
-      DetailPrint "The previous uninstaller returned $2; leaving it in place"
+      DetailPrint "Trình gỡ cũ trả về mã $2; giữ nguyên bản cũ"
     ${EndIf}
   ${EndIf}
 
@@ -91,18 +91,18 @@ Var CwicoNeedShortcut
     ${If} $0 <> 0
       ${Break}
     ${EndIf}
-    DetailPrint "Removing the previous MSI install $4"
+    DetailPrint "Đang gỡ bản cài MSI cũ $4"
     ExecWait '"$SYSDIR\msiexec.exe" /x $4 /qn /norestart' $2
     ; 0 = done, 1605 = already gone, 3010 = done but files are pending a
     ; reboot (kept as a warning: the app was stopped above).
     ${If} $2 = 3010
-      DetailPrint "msiexec: $4 removed, a reboot is pending (3010)"
+      DetailPrint "msiexec: đã gỡ $4, cần khởi động lại máy (3010)"
     ${ElseIf} $2 <> 0
     ${AndIf} $2 <> 1605
       ; Not aborted: a silent update has nobody to answer, and the user keeps a
       ; working app. The non-zero exit code is what tools/sandbox and the
       ; updater log see; the old entry stays in Add/Remove Programs.
-      DetailPrint "msiexec returned $2; leaving $4 in place"
+      DetailPrint "msiexec trả về mã $2; giữ nguyên $4"
       SetErrorLevel 2
       ${Break}
     ${EndIf}

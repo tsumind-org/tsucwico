@@ -60,52 +60,30 @@ export function createExternalGate(open: (url: string) => Promise<void>) {
   };
 }
 
-const DESTINATION = {
-  vi: { home: "trang chủ", product: "trang sản phẩm", download: "trang tải về", support: "trang đồng hành" },
-  en: { home: "the home page", product: "the product page", download: "the download page", support: "the support page" },
-};
+const DESTINATION = { home: "trang chủ", product: "trang sản phẩm", download: "trang tải về", support: "trang đồng hành" };
 
-export function confirmText(locale: "vi" | "en", request: ExternalRequest) {
-  const what = DESTINATION[locale][request.destination];
+export function confirmText(request: ExternalRequest) {
+  const what = DESTINATION[request.destination];
   const host = new URL(request.url).host;
-  return locale === "vi"
-    ? {
-        title: `Mở ${what} trên ${host}?`,
-        body: "TsuCwico sẽ mở trình duyệt của bạn tới địa chỉ dưới đây. Bạn có thể quay lại TsuCwico bất cứ lúc nào.",
-        primary: `Mở ${what}`,
-        cancel: "Huỷ",
-      }
-    : {
-        title: `Open ${what} on ${host}?`,
-        body: "TsuCwico will open your browser at the address below. You can come back to TsuCwico at any time.",
-        primary: `Open ${what}`,
-        cancel: "Cancel",
-      };
+  return {
+    title: `Mở ${what} trên ${host}?`,
+    body: "TsuCwico sẽ mở trình duyệt của bạn tới địa chỉ dưới đây. Bạn có thể quay lại TsuCwico bất cứ lúc nào.",
+    primary: `Mở ${what}`,
+    cancel: "Huỷ",
+  };
 }
 
 // Verbatim in Vietnamese: UNG_HO_VA_MO_NGOAI_APP.md section 2 (ADR-0038).
-export function supportText(locale: "vi" | "en") {
-  return locale === "vi"
-    ? {
-        button: "Đồng hành",
-        title: "Mời tác giả ly cà phê",
-        paragraphs: [
-          "TsuCwico miễn phí và không quảng cáo. Nếu TsuCwico giúp bạn tiết kiệm thời gian, hãy mời tác giả một ly cà phê để có thêm động lực duy trì và phát triển TsuCwico.",
-          "Đồng hành là tự nguyện và không mở khoá gì thêm: mọi tính năng vẫn miễn phí cho tất cả mọi người.",
-          "Kênh đồng hành chỉ được công bố tại tsumind.com.",
-        ],
-        primary: "Mở trang đồng hành",
-        close: "Đóng",
-      }
-    : {
-        button: "Support",
-        title: "Buy the author a coffee",
-        paragraphs: [
-          "TsuCwico is free and has no ads. If TsuCwico saves you time, buy the author a coffee to help keep TsuCwico maintained and improving.",
-          "Support is voluntary and unlocks nothing: every feature stays free for everyone.",
-          "Support channels are published only at tsumind.com.",
-        ],
-        primary: "Open the support page",
-        close: "Close",
-      };
+export function supportText() {
+  return {
+    button: "Đồng hành",
+    title: "Mời tác giả ly cà phê",
+    paragraphs: [
+      "TsuCwico miễn phí và không quảng cáo. Nếu TsuCwico giúp bạn tiết kiệm thời gian, hãy mời tác giả một ly cà phê để có thêm động lực duy trì và phát triển TsuCwico.",
+      "Đồng hành là tự nguyện và không mở khoá gì thêm: mọi tính năng vẫn miễn phí cho tất cả mọi người.",
+      "Kênh đồng hành chỉ được công bố tại tsumind.com.",
+    ],
+    primary: "Mở trang đồng hành",
+    close: "Đóng",
+  };
 }
