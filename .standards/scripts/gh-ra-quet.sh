@@ -162,6 +162,30 @@ if [ -f "$TMP/cs.json" ]; then
   fi
 else CS_CAO_CU="-"; fi
 
+# HD-0211: Release chính thức mới nhất cao hơn `latest` kênh github trên bản kê công khai quá 24 giờ = cổng cập nhật không hoạt động
+# (bản cũ không bao giờ bị khoá). Chỉ repo có app-integrity.json khai version_raise (không "na") và kênh github.
+BK_LECH=""
+if ai=$(gh api "repos/$R/contents/app-integrity.json?ref=$BR" --jq .content 2>/dev/null) \
+   && printf '%s' "$ai" | base64 -d > "$TMP/ai.json" 2>/dev/null; then
+  SP=$(jq -r 'select((.version_raise|type)=="object" and (.version_raise.na==null) and ((.channels//[])|index("github")))
+               | .product // empty' "$TMP/ai.json" 2>/dev/null || true)
+  if [ -n "$SP" ] && rl=$(gh api "repos/$R/releases/latest" --jq '.tag_name + "\t" + .published_at' 2>/dev/null); then
+    RL_V="${rl%%$'\t'*}"; RL_V="${RL_V#v}"; RL_T="${rl#*$'\t'}"
+    if [[ "$RL_V" =~ ^[0-9]{2}\.([1-9]|1[0-2])\.[0-3][0-9][0-9]{2}$ ]]; then
+      BK_V=$(curl -fsS --max-time 20 -H 'cache-control: no-cache' "https://tsumind.com/.well-known/tsudev/versions.json" 2>/dev/null \
+             | jq -r --arg p "$SP" '.products[$p].channels.github.latest // ""' 2>/dev/null) || BK_V="?"
+      # Giá trị sai khuôn trên bản kê = như chưa có (app coi là không đọc được); thời điểm xuất bản lạ ⇒ không kết luận.
+      [[ "$BK_V" == "?" || "$BK_V" =~ ^[0-9]{2}\.([1-9]|1[0-2])\.[0-3][0-9]{3}$ ]] || BK_V=""
+      RL_GIO=-1
+      [[ "$RL_T" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T ]] && RL_GIO=$(( (BAY_GIO - $(date -d "$RL_T" +%s 2>/dev/null || echo "$BAY_GIO")) / 3600 ))
+      if [ "$BK_V" != "?" ] && { [ -z "$BK_V" ] || [ "$(printf '%s\n%s\n' "$BK_V" "$RL_V" | sort -V | head -1)" != "$RL_V" ]; } \
+         && [ "$RL_GIO" -gt 24 ]; then
+        BK_LECH="bản kê github của $SP = ${BK_V:-chưa có}, Release chính thức v$RL_V đã $RL_GIO giờ (> 24) - cổng cập nhật không hoạt động (APP_INTEGRITY.md 8.1, HD-0211)"
+      fi
+    fi
+  fi
+fi
+[ -n "$BK_LECH" ] && VI_PHAM+=("$BK_LECH")
 [ "$DO" != "0" ] && VI_PHAM+=("workflow đỏ trên $BR hoặc startup_failure: $DO")
 case "$SS" in -|0) ;; *) VI_PHAM+=("secret scanning mở: $SS (HARD STOP 4(c))") ;; esac
 case "$CS_CAO_CU" in -|0) ;; *) VI_PHAM+=("code scanning cao/nghiêm trọng mở > $NGAY_TRAN ngày: $CS_CAO_CU") ;; esac

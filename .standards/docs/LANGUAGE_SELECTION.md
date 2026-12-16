@@ -1,10 +1,15 @@
-# CHỌN NGÔN NGỮ VÀ NỀN TẢNG THEO LOẠI PROJECT (v4.4.0)
+# CHỌN NGÔN NGỮ VÀ NỀN TẢNG THEO LOẠI PROJECT (v4.6.0)
 
 > **Bắt buộc** với mọi project/tool/phần mềm trong hệ sinh thái TsuMIND, áp dụng
 > cho cả lập trình viên và agent AI. Muốn đi ra ngoài bảng này thì theo quy trình
 > ngoại lệ ở mục 7, không tự quyết.
 >
 > Ký hiệu mức độ: `MUST` = bắt buộc, `SHOULD` = nên, `MAY` = tùy chọn.
+>
+> **v4.6.0** (15/12/2026, bộ quy ước v13.96.0, phiếu KN-0062 từ lotus-share): mục 5.5 điểm 1a - rustls có cả hai provider thì panic lúc chạy.
+>
+> **v4.5.0** (15/12/2026, bộ quy ước v13.95.0, phiếu KN-0059 từ tsuguard): mục 5.5 MỚI - provider mật mã của rustls (`ring` lỗi thời
+> từ 0.23.48) chọn theo dữ liệu đi qua kênh; PowerShell 5 cần UTF-8 có BOM.
 >
 > **v4.3.0** (10/12/2026, bộ quy ước v13.79.0, phiếu `HD-0151`): mục 5.3 điểm 2 - giao diện không hiện nền tảng đã dừng (thay câu
 > "website ghi 'Tạm dừng phát triển'"), `PRODUCT_POLICY.md` 5.1 điểm 4a.
@@ -314,6 +319,33 @@ lõi Rust gọi qua `flutter_rust_bridge` (mục 5.1, 5.2) khi tới bước And
    `android/app/build.gradle.kts` (có `FingerprintManagerCompat` nội bộ, kèm quy tắc R8) tới khi `local_auth_android` tự kéo >= 1.4.0; thử thật
    trên giả lập API 28 (điểm 2). Luôn truyền `AndroidAuthMessages(signInTitle, signInHint, cancelButton)` tiếng Việt - không truyền thì
    plugin hiện chữ tiếng Anh, trái ADR-0021.
+
+## 5.5. Rust: provider mật mã của rustls, script Windows (v4.5.0, phiếu KN-0059 từ tsuguard)
+
+1. **`rustls::crypto::ring::default_provider` lỗi thời từ rustls 0.23.48** ("no support for post-quantum algorithms") ⇒ `clippy -D warnings`
+   đỏ ở mọi repo đặt provider `ring` tường minh (thường lộ ra ở PR Dependabot nhóm cargo-minor). Chọn theo **dữ liệu thật đi qua kênh**, không
+   đổi thư viện theo phản xạ:
+   - Client chỉ tải dữ liệu CÔNG KHAI đã ký (bản kê phiên bản + gói có chữ ký/sha256, ADR-0008 E1-E2) **được giữ** `ring` với
+     `#[expect(deprecated, reason = "...")]` tại đúng chỗ gọi + ghi ADR repo. Lý do: trao đổi khoá hậu lượng tử chỉ bảo vệ tính BÍ MẬT
+     ("thu trước, giải mã sau"); dữ liệu công khai đã ký không có gì để giữ bí mật, tính toàn vẹn do chữ ký lo. Mẫu: tsuguard
+     `crates/tsuguard-cli/src/update_cmd.rs`, `docs/adr/0013-*.md` (mục 4.1) của repo tsuguard.
+   - Client mang dữ liệu bí mật (đồng bộ nội bộ có nội dung người dùng, khoá, mã ghép đôi) `MUST` chuyển `aws-lc-rs` với
+     `prefer-post-quantum`.
+   - `MUST NOT` dùng `#[allow(deprecated)]` phủ cả crate/mô-đun: `#[expect]` đặt hẹp sẽ tự báo khi cảnh báo hết (rustls bỏ hẳn `ring`).
+   **1a. Đổi sang `aws-lc-rs` mà cây phụ thuộc còn `ring` ⇒ panic lúc chạy** (`MUST` kiểm, v4.6.0, phiếu KN-0062 từ lotus-share): rustls có
+   HAI provider thì không tự chọn; `ClientConfig::builder()`, `ServerConfig::builder()`, `WebPki*Verifier::builder()` gọi khi chưa có provider
+   mặc định của tiến trình sẽ panic. Dựng và test xanh không chứng minh được vì đường đó có thể chưa chạy trong test.
+   - Sau khi đổi: `cargo tree -e features -i rustls --target all` (thiếu `--target all` chỉ xét máy đang chạy, sót Windows/Android). Còn feature `ring` (kéo gián tiếp) ⇒ làm cả hai: kênh mang dữ liệu bí mật ghim provider
+     tường minh (`builder_with_provider(Arc::new(aws_lc_rs::default_provider()))` + `with_safe_default_protocol_versions()`, cả
+     `WebPki*Verifier::builder_with_provider`); và gọi `aws_lc_rs::default_provider().install_default()` ở MỌI lối vào (app, CLI, FFI, test)
+     cho thư viện tự dựng config.
+   - `install_default()` phải chạy TRƯỚC mọi lần dựng config, và trả `Err` khi tiến trình đã có provider: kiểm đúng provider rồi mới bỏ qua.
+   - Test: `provider.kx_groups[0].name() == NamedGroup::X25519MLKEM768`, và ít nhất một test đi qua từng thư viện tự mở TLS.
+   - Dựng: Windows x64 cần NASM hoặc `AWS_LC_SYS_PREBUILT_NASM=1`; Windows ARM64 cần clang-cl. Mẫu: lotus-share PR #181, ADR-0005 repo đó.
+2. **PowerShell 5 (`powershell.exe`) đọc `.ps1` UTF-8 KHÔNG BOM theo mã trang cũ** ⇒ chuỗi tiếng Việt vỡ hoặc lỗi cú pháp. Script `.ps1` có
+   tiếng Việt `MUST` lưu UTF-8 có BOM (PowerShell 7 `pwsh` không cần, nhưng máy người dùng có thể chỉ có bản 5).
+3. **Gọi `cmd.exe` từ WSL** khi thư mục hiện tại là đường dẫn WSL (UNC `\\wsl$\...`): `cmd` không vào được thư mục hiện tại, biến như
+   `%TEMP%` trả rỗng ⇒ `cd /mnt/c` trước khi gọi.
 
 ## 6. Quy trình trước khi khởi tạo project
 
