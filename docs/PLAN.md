@@ -226,14 +226,14 @@ Phiếu: HD-0100, NB1R (mức CAO), HD-0027 (đường OIDC hết áp dụng khi
 
 - [ ] Kiểm kê mọi đường mạng (`cwico-core` `integrity`/`pro`, `app/src-tauri` `integrity.rs`/`account.rs`, CLI, updater, website) ⇒ bảng
   vào mục Kết quả NB1R
-- [ ] Gỡ Pro + đăng nhập: `cwico_core::pro` (loopback PKCE, JWS, entitlements), `account.rs`, `AccountPanel`, huy hiệu Pro,
+- [x] Gỡ Pro + đăng nhập: `cwico_core::pro` (loopback PKCE, JWS, entitlements), `account.rs`, `AccountPanel`, huy hiệu Pro, ✅ 17/12 #177
   `ProNotice`; lần chạy đầu bản mới XOÁ refresh token cũ trong Credential Manager + `account.json` (không để rác bí mật)
-- [ ] ADR-0002 sửa đổi (Pro bỏ hẳn), THREAT_MODEL bỏ T liên quan đăng nhập, SECURITY.md, `/privacy`/`bao-mat`: "không thu thập, không
+- [ ] ADR-0002 sửa đổi (Pro bỏ hẳn), THREAT_MODEL bỏ T liên quan đăng nhập, SECURITY.md, `/privacy`/`bao-mat`: "không thu thập, không - ✅ phần mã/ADR/SECURITY.md 17/12 #177; CÒN trang quyền riêng tư website
   gửi dữ liệu; mạng chỉ để kiểm phiên bản/tải cập nhật"
-- [ ] Nút Ủng hộ chỉ ở Cài đặt + Giới thiệu, modal nguyên văn mục 3.7, liên kết `tsumind.com/ung-ho?app=tsucwico`
-- [ ] Modal xác nhận trước mọi lối ra ngoài app (mục 3.9: focus "Huỷ", Esc = Huỷ, không "Đừng hỏi lại") + test
-- [ ] `network-egress.json` từ mẫu, khai E1 (`versions.json`, `latest.json`) + E2 (tải gói đã ký); `check-network-egress.sh` đạt, thêm vào CI
-- [ ] Test chế độ máy bay (đủ tính năng trừ kiểm cập nhật)
+- [x] Nút Ủng hộ chỉ ở Cài đặt + Giới thiệu, modal nguyên văn mục 3.7, liên kết `tsumind.com/ung-ho?app=tsucwico` ✅ 17/12 #177 (đổi thành "Đồng hành", HD-0227)
+- [x] Modal xác nhận trước mọi lối ra ngoài app (mục 3.9: focus "Huỷ", Esc = Huỷ, không "Đừng hỏi lại") + test ✅ 17/12 #177 (logo là nút - rà độc lập)
+- [x] `network-egress.json` từ mẫu, khai E1 (`versions.json`, `latest.json`) + E2 (tải gói đã ký); `check-network-egress.sh` đạt, thêm vào CI ✅ 17/12 #177
+- [x] Test chế độ máy bay (đủ tính năng trừ kiểm cập nhật) ✅ 17/12 #177 (mức lõi + CLI trong `unshare -n`; UI chưa đo)
 - [ ] Website: bỏ khối Pro; HD-0027 ghi "không áp dụng - đã gỡ đăng nhập" + nhắn phiên `tsumind`
 
 Nghiệm thu: `git grep` không còn `oidc`/`entitlements`/`signin` trong mã; test + CI xanh; cổng egress đạt; rà độc lập opus ĐẠT.
