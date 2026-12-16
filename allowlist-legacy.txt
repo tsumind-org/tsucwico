@@ -136,3 +136,5 @@
 ^tools/apply_winget_manifest\.py:[0-9]*:.*"t" / "tsudev" / "cwico"
 # publisher quyết định khoá registry Software\<publisher>\<productName> (thư mục cài cũ khi nâng cấp) - đổi cùng productName ở B8
 ^app/src-tauri/tauri\.conf\.json:[0-9]*:.*"publisher": "TsuDEV"
+# host bản kê phiên bản mà app đã cài còn đọc (MANIFEST_URL), đổi ở B10; JSON không có chú thích nên khai theo nội dung
+^network-egress.json:[0-9]*: *"tsudev.com",
