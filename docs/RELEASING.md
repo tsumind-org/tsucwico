@@ -127,7 +127,7 @@ Before publishing, confirm on the draft:
   ```
 
   This is the check worth not skipping. A payload signed by the wrong key -
-  a rotation applied to the repository secrets but not to `tauri.conf.json` -
+  a rotation applied to the `ky-updater` secrets but not to `tauri.conf.json` -
   produces a release that every installed copy shows as a mandatory update and
   then refuses to install. Users are stuck behind a wall with a broken button,
   and the only way out is downloading a fresh installer by hand.
@@ -172,7 +172,7 @@ pull request is merged, change the install command in `README.md`, `winget` in
 ## Checking packaging without releasing
 
 ```bash
-gh workflow run release.yml
+gh workflow run release.yml   # from main only: the ky-updater Environment refuses other branches
 ```
 
 A manual run builds the installers and uploads them as artefacts without

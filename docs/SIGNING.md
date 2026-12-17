@@ -142,7 +142,7 @@ hardware token.
 
 ### Wiring it into the release workflow
 
-Once you have a certificate, add the credentials as repository secrets and put
+Once you have a certificate, add the credentials to an Environment limited to `v*` tags and put
 a signing step after the build, before the artefacts are uploaded. With Azure
 Trusted Signing:
 
@@ -215,7 +215,7 @@ do need one. See [`../packaging/msix/README.md`](../packaging/msix/README.md).
 ## Checklist for a signed release
 
 - [x] Updater keypair generated and stored
-- [x] `TAURI_SIGNING_PRIVATE_KEY` and `..._PASSWORD` in repository secrets
+- [x] `TAURI_SIGNING_PRIVATE_KEY` and `..._PASSWORD` in the `ky-updater` Environment
 - [x] Public key committed to `tauri.conf.json`
 - [x] Release workflow fails when no `.sig` is produced
 - [x] `tools/verify_update_signature.py` checks the signature against the

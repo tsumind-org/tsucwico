@@ -18,7 +18,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 KEY_AGE="${CWICO_UPDATER_KEY_AGE:-$HOME/.tsudev-cwico/updater.key.age}"  # TMNC-EXCEPTION: đường dẫn khoá trên máy giữ nguyên
 AGE_ENV="$HOME/.config/tsumind/backup-age.env"
 PW_ENV="$HOME/.config/tsumind/tsucwico-updater.env"
-TAURI_CLI="@tauri-apps/cli@2"
+TAURI_CLI="@tauri-apps/cli@2.13.1"
 
 need() { command -v "$1" >/dev/null || { echo "thiếu $1" >&2; exit 2; }; }
 need age
@@ -50,6 +50,7 @@ trap cleanup EXIT INT TERM
 
 age -d -i <(printf '%s\n' "$AGE_IDENTITY") -o "$TMP/updater.key" "$KEY_AGE"
 unset AGE_IDENTITY
+unset TAURI_SIGNING_PRIVATE_KEY  # shell có sẵn biến này thì khoá được kiểm có thể khác khoá trong tệp
 
 sign() {
   TAURI_SIGNING_PRIVATE_KEY_PATH="$TMP/updater.key" \
