@@ -301,7 +301,7 @@ nhật sai chữ ký bị từ chối.
       với quyền quản trị - lệnh này vẫn không thay đổi gì.
 - [ ] **Ký số.** Bộ cài chưa ký vẫn chạy được, nhưng SmartScreen sẽ cảnh báo ở
       lần mở đầu - ấn tượng không tốt với công cụ đòi quyền Administrator.
-      Đặt `TAURI_SIGNING_PRIVATE_KEY` trong repository secrets.
+      Đặt `TAURI_SIGNING_PRIVATE_KEY` trong Environment `ky-updater`.
 - [ ] **Nộp Microsoft Store.** Cần tài khoản Partner Center; manifest và ghi
       chú cho người duyệt nằm ở [`packaging/msix/`](packaging/msix/).
 - [ ] **Đăng lên `winget`.** Cần một bản phát hành có tag, rồi gửi pull request

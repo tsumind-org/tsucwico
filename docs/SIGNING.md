@@ -17,7 +17,7 @@ wastes a lot of time. One is already in place; the other costs money.
 | What it costs | Nothing | An OV or EV certificate from a commercial CA |
 | Failure symptom | Updates silently rejected on users' machines | "Windows protected your PC" on first run |
 | State here | **Done** | **Not done** - needs a certificate |
-| Key location | `~/.tsudev-cwico/`, and repository secrets | - |
+| Key location | `~/.tsudev-cwico/`, and the `ky-updater` Environment | - |
 
 ---
 
@@ -33,8 +33,8 @@ The keypair was generated with:
 npx @tauri-apps/cli@2 signer generate -w ~/.tsudev-cwico/updater.key
 ```
 
-* Private key → repository secret `TAURI_SIGNING_PRIVATE_KEY`
-* Passphrase → repository secret `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`
+* Private key → `TAURI_SIGNING_PRIVATE_KEY` in the `ky-updater` Environment (`main` + `v*` tags only)
+* Passphrase → `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` in the same Environment
 * Public key → committed in `tauri.conf.json`
 * Both private halves → kept on the maintainer's machine, which is **the only
   recoverable copy**: GitHub secrets are write-only. Since 02/12/2026 (ticket
@@ -47,6 +47,7 @@ To sign by hand (releases are still signed in CI):
 ```bash
 bash scripts/ky-updater.sh --kiem        # sign a sample, verify against tauri.conf.json
 bash scripts/ky-updater.sh <file>...     # writes <file>.sig
+bash scripts/ky-updater.sh --day-ci      # --kiem, then copy the key to the `ky-updater` Environment
 ```
 
 The script decrypts the key into a 700 `mktemp -d` folder and `shred`s it on
@@ -74,7 +75,7 @@ Two layers:
    ```
 
 The second catches the failure that matters most - a key rotation applied to
-the repository secrets but not to `tauri.conf.json`. That produces a
+the `ky-updater` secrets but not to `tauri.conf.json`. That produces a
 perfectly-signed release that every installed copy shows as a mandatory update
 and then refuses to install, which is worse than no release at all.
 
@@ -141,7 +142,7 @@ hardware token.
 
 ### Wiring it into the release workflow
 
-Once you have a certificate, add the credentials as repository secrets and put
+Once you have a certificate, add the credentials to an Environment limited to `v*` tags and put
 a signing step after the build, before the artefacts are uploaded. With Azure
 Trusted Signing:
 
@@ -214,7 +215,7 @@ do need one. See [`../packaging/msix/README.md`](../packaging/msix/README.md).
 ## Checklist for a signed release
 
 - [x] Updater keypair generated and stored
-- [x] `TAURI_SIGNING_PRIVATE_KEY` and `..._PASSWORD` in repository secrets
+- [x] `TAURI_SIGNING_PRIVATE_KEY` and `..._PASSWORD` in the `ky-updater` Environment
 - [x] Public key committed to `tauri.conf.json`
 - [x] Release workflow fails when no `.sig` is produced
 - [x] `tools/verify_update_signature.py` checks the signature against the

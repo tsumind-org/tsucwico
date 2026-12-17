@@ -2,6 +2,7 @@
 # Ký tệp bằng khoá updater Tauri khi khoá chỉ được lưu dạng mã hoá `age` (phiếu MH1/XK2, SECURITY_BASELINE 12.2).
 #
 #   bash scripts/ky-updater.sh <tệp> [<tệp>...]   # ghi <tệp>.sig cạnh mỗi tệp
+#   bash scripts/ky-updater.sh --day-ci           # --kiem đạt rồi mới đẩy khoá lên Environment `ky-updater` (stdin; cần quyền admin)
 #   bash scripts/ky-updater.sh --kiem             # ký thử một tệp mẫu + xác minh bằng pubkey trong tauri.conf.json
 #
 # - Khoá: ~/.tsudev-cwico/updater.key.age (mã hoá tới AGE_RECIPIENT). KHÔNG xoay khoá: các bản đã cài chỉ nhận chữ (TMNC-EXCEPTION: đường dẫn khoá trên máy giữ nguyên)
@@ -10,14 +11,14 @@
 #   TAURI_SIGNING_PRIVATE_KEY_PASSWORD trong ~/.config/tsumind/tsucwico-updater.env. Cả hai nạp bằng `set -a; .`,
 #   truyền qua biến môi trường / process substitution - không in, không vào tham số dòng lệnh.
 # - Khoá giải mã tạm vào thư mục 700 (mktemp -d, ổ Linux); `trap` shred -u khi xong hoặc khi lỗi.
-# - Bản phát hành thật vẫn ký ở CI (secret TAURI_SIGNING_PRIVATE_KEY); script này cho ký thủ công/kiểm chứng.
+# - Bản phát hành thật vẫn ký ở CI (secret TAURI_SIGNING_PRIVATE_KEY của Environment `ky-updater`); script này cho ký thủ công/kiểm chứng.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 KEY_AGE="${CWICO_UPDATER_KEY_AGE:-$HOME/.tsudev-cwico/updater.key.age}"  # TMNC-EXCEPTION: đường dẫn khoá trên máy giữ nguyên
 AGE_ENV="$HOME/.config/tsumind/backup-age.env"
 PW_ENV="$HOME/.config/tsumind/tsucwico-updater.env"
-TAURI_CLI="@tauri-apps/cli@2"
+TAURI_CLI="@tauri-apps/cli@2.13.1"
 
 need() { command -v "$1" >/dev/null || { echo "thiếu $1" >&2; exit 2; }; }
 need age
@@ -49,6 +50,7 @@ trap cleanup EXIT INT TERM
 
 age -d -i <(printf '%s\n' "$AGE_IDENTITY") -o "$TMP/updater.key" "$KEY_AGE"
 unset AGE_IDENTITY
+unset TAURI_SIGNING_PRIVATE_KEY  # shell có sẵn biến này thì khoá được kiểm có thể khác khoá trong tệp
 
 sign() {
   TAURI_SIGNING_PRIVATE_KEY_PATH="$TMP/updater.key" \
@@ -57,15 +59,22 @@ sign() {
   echo "đã ký: $1.sig"
 }
 
-if [ "${1:-}" = "--kiem" ]; then
+if [ "${1:-}" = "--kiem" ] || [ "${1:-}" = "--day-ci" ]; then
   mkdir -m 700 "$TMP/mau"
   printf 'tsucwico ky-updater --kiem %s\n' "$(date -u +%FT%TZ)" > "$TMP/mau/mau.bin"
   sign "$TMP/mau/mau.bin"
   # Xác minh theo pubkey NHÚNG trong app (tauri.conf.json) - đúng điều bản đã cài sẽ kiểm.
   PY="${CWICO_VERIFY_PYTHON:-python3}"
   "$PY" "$ROOT/tools/verify_update_signature.py" "$TMP/mau"
+  if [ "$1" = "--day-ci" ]; then
+    need gh
+    R="tsumind-org/tsucwico"; E="ky-updater"
+    gh secret set TAURI_SIGNING_PRIVATE_KEY -R "$R" --env "$E" < "$TMP/updater.key"
+    printf '%s' "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD" | gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD -R "$R" --env "$E"
+    gh secret list -R "$R" --env "$E"
+  fi
   exit 0
 fi
 
-[ $# -gt 0 ] || { echo "dùng: $0 <tệp>... | --kiem" >&2; exit 2; }
+[ $# -gt 0 ] || { echo "dùng: $0 <tệp>... | --kiem | --day-ci" >&2; exit 2; }
 for f in "$@"; do sign "$f"; done

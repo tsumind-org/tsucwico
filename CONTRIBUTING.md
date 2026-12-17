@@ -182,8 +182,8 @@ git tag "$(tools/version.py current | awk '{print $1}')" && git push --tags
 
 Publishing the resulting draft pushes a **mandatory** update to every
 installed copy, which is why the workflow drafts rather than publishes.
-`gh workflow run release.yml` builds the same installers without touching
-anyone.
+`gh workflow run release.yml` (from `main` only) builds the same installers
+without touching anyone.
 
 ## Commit style
 

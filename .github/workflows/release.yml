@@ -26,6 +26,8 @@ jobs:
       id-token: write
       attestations: write
     runs-on: windows-latest
+    # The updater key lives only in this Environment (main + v* tags), not at repository level (LO-0052).
+    environment: ky-updater
     env:
       # Windows runners default Python's file and console encoding to cp1252;
       # CHANGELOG.md and the release notes carry Vietnamese. Without this the
