@@ -160,10 +160,10 @@ Nghiệm thu: mục 6 phiếu TM7 (trừ B8/B10); PR riêng `chore(brand)`.
 
 ## Phase TM7-B10 - Updater + gói qua `*.tsumind.com` - CHỜ
 
-Điều kiện mở: `cwico.tsumind.com` phục vụ được + TM9 của hệ. Winget `tsudev.cwico` → `tsumind.TsuCwico` (cầu nối); bản cầu nối cuối
+Điều kiện mở: `cwico.tsumind.com` phục vụ được + TM9 của hệ. Winget `tsudev.cwico` → `tsumind.TsuCwico`; bản cầu nối cuối
 phát qua URL cũ `tsudev-org/tsudev-cwico/.../latest.json` (tên bất khả xâm phạm).
-- [ ] DP-0006: `Publisher` = `TsuMIND` trong bộ cài, hai manifest cùng phiên bản (`tsudev.cwico` cầu nối + `tsumind.TsuCwico`),
-  `winget validate` đạt, thử cầu nối trong Sandbox; nộp `microsoft/winget-pkgs` sau khi chủ dự án duyệt (G8). Không xoá manifest mã cũ.
+- [ ] DP-0006: bộ sinh manifest `tsumind.TsuCwico` đã soạn (17/12/2026, `winget validate` đạt; không làm cầu nối theo HD-0217). Còn:
+  nộp `microsoft/winget-pkgs` ở bản phát hành kế sau khi chủ dự án duyệt (G8); `Publisher` = `TsuMIND` trong bộ cài làm cùng B8.
 
 ## Tiếp nhận phiếu MỞ (lập 14/12/2026)
 

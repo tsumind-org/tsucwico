@@ -87,7 +87,7 @@ $today = Get-Date -Format 'yyyy-MM-dd'
 $lines = @(
     '# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.12.0.schema.json'
     ''
-    'PackageIdentifier: tsudev.cwico'
+    'PackageIdentifier: tsumind.TsuCwico'
     "PackageVersion: $Version"
     'Platform:'
     '- Windows.Desktop'

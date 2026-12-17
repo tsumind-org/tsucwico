@@ -153,13 +153,19 @@ re-run by hand: `gh workflow run kenh-phat-hanh.yml -f version=<YY.M.DDNN>`.
 ### 7. Update winget
 
 The build attaches `winget-installer-manifest.yaml` with the real SHA256 and
-ProductCode. Copy it over
-`packaging/winget/manifests/t/tsudev/cwico/<version>/tsudev.cwico.installer.yaml`,
-update the other two manifests in that directory, and open a pull request
-against [`microsoft/winget-pkgs`](https://github.com/microsoft/winget-pkgs).
+ProductCode. The package id is `tsumind.TsuCwico` (DP-0006).
 `python3 tools/apply_winget_manifest.py <artefact>/winget-installer-manifest.yaml`
-does the first part; `scripts/submit-winget.sh <semver>` forks (if needed),
-pushes the version's manifest files and opens the pull request without cloning winget-pkgs.
+writes all three manifests to
+`packaging/winget/manifests/t/tsumind/TsuCwico/<version>/`, rendering the version
+and locale files from `packaging/winget/template/`. Once the owner has approved
+the submission (G8), `scripts/submit-winget.sh <semver>` forks (if needed),
+pushes the manifest files and opens the pull request against
+[`microsoft/winget-pkgs`](https://github.com/microsoft/winget-pkgs) without
+cloning it. Deploy the website first: the manifest's `PrivacyUrl` points at
+`cwico.tsumind.com/bao-mat/`, which must carry the privacy statement. After the
+pull request is merged, change the install command in `README.md`, `winget` in
+`packaging/package.json` and the winget-pkgs link in
+`website/src/pages/tai-ve.astro` to the new id.
 
 ---
 
