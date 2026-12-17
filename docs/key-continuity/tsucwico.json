@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "type": "tsumind-key-continuity",
+  "product": "tsucwico",
+  "effective_date": "2026-11-30",
+  "rename": {
+    "brand_from": "TsuDEV",
+    "brand_to": "TsuMIND",
+    "names_from": [
+      "tsudev-cwico"
+    ],
+    "name_to": "tsucwico",
+    "repo_from": "https://github.com/tsudev-org/tsudev-cwico",
+    "repo_to": "https://github.com/tsumind-org/tsucwico"
+  },
+  "keys": [
+    {
+      "id": "tsucwico-updater",
+      "alg": "minisign",
+      "purpose": "updater",
+      "public_key": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDNBMDU5NzhFODY4QkU3Q0UKUldUTzU0dUdqcGNGT293UVN1Q28zbWhjNXdqL2o3NEM1OHRCWlVIQkdNWjZEZWNER1Y5S01RSlEK",
+      "fingerprint": "sha256:092445811607d920d0de6b8cd6e800074f1a70e659665c89bb9d9685a25c61e0",
+      "changed": false,
+      "note": "Khoá updater Tauri (minisign, id khoá 3A05978E868BE7CE) ký gói cập nhật và SHA256SUMS.txt.sig. Ghim trong app/src-tauri/tauri.conf.json (plugins.updater.pubkey) từ bản tsudev-cwico-v26.8.19, cùng giá trị ở mọi bản sau."
+    }
+  ],
+  "statement": "TsuDEV đổi tên thành TsuMIND (ngày hiệu lực ở trên); repo tsudev-org/tsudev-cwico nay là tsumind-org/tsucwico. Tsu Cwico vẫn do cùng chủ dự án phát triển và phát hành; mọi khoá ký liệt kê trong tệp này GIỮ NGUYÊN, không đổi theo tên. Tệp này được ký bằng chính từng khoá đó: bản phát hành ký bằng khoá khác, hoặc tuyên bố không kèm đủ chữ ký hợp lệ, là KHÔNG chính thức."
+}
