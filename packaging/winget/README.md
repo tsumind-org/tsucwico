@@ -5,12 +5,16 @@ These are the manifests submitted to
 users can install with:
 
 ```powershell
-winget install tsudev.cwico
+winget install tsumind.TsuCwico
 ```
+
+The id becomes available once the first `tsumind.TsuCwico` pull request is
+merged. Until then the published package is the old id, whose manifests are
+kept under `manifests/t/tsudev/` unchanged.
 
 ## The installer manifest is generated, not written
 
-`tsudev.cwico.installer.yaml` in each version directory carries an
+`tsumind.TsuCwico.installer.yaml` in each version directory carries an
 `InstallerSha256` and a `ProductCode`. **Both change with every build** -
 Tauri's builds are not reproducible, and two runs of the same commit have
 produced different values for each. Transcribing them by hand is how a
@@ -23,8 +27,8 @@ gh run download <release-run-id> -n installers -D /tmp/release
 python3 ../../tools/apply_winget_manifest.py /tmp/release/winget-installer-manifest.yaml
 ```
 
-That creates the version directory if it is new, copying the locale manifests
-forward and rewriting the version and URLs in them.
+That writes the version directory, rendering the version and locale manifests
+from `template/`.
 
 ## Submitting
 
@@ -33,12 +37,12 @@ forward and rewriting the version and URLs in them.
 2. Verify the manifests locally on a Windows machine if you can:
 
    ```powershell
-   winget validate --manifest packaging\winget\manifests\t\tsudev\cwico\<version>
-   winget install --manifest packaging\winget\manifests\t\tsudev\cwico\<version>
+   winget validate --manifest packaging\winget\manifests\t\tsumind\TsuCwico\<version>
+   winget install --manifest packaging\winget\manifests\t\tsumind\TsuCwico\<version>
    ```
 
 3. Fork `microsoft/winget-pkgs`, copy the version directory to
-   `manifests/t/tsudev/cwico/<version>/`, and open a pull request.
+   `manifests/t/tsumind/TsuCwico/<version>/`, and open a pull request.
 
    `wingetcreate submit` does the same thing in one command if you have it.
 
