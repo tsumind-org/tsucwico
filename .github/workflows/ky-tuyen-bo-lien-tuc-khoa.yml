@@ -1,0 +1,80 @@
+# Ký Tuyên bố liên tục khoá bằng khoá updater Tauri hiện có của repo (DISTRIBUTION_TRUST 2.1, phiếu DP-0005.tsucwico).
+# Theo mẫu `.standards/templates/lien-tuc-khoa/ky-tuyen-bo-tauri.yml`. DÙNG LẠI secret updater sẵn có, KHÔNG tạo/xoay khoá (D-06).
+# Không đặt `environment`: khoá updater của repo này là secret cấp repo (release.yml cũng dùng như vậy), một Environment mới
+# không siết thêm được gì mà GitHub còn tự tạo nó không có bảo vệ. Thay vào đó chỉ chạy tay từ `main`, quyền `contents: read`.
+# Đầu ra là chữ ký CÔNG KHAI: tóm tắt job + artifact, để mở PR thêm `.sig` và gửi phiếu WEB cho website chính.
+name: Ký tuyên bố liên tục khoá
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha256:
+        description: "SHA-256 của tệp tuyên bố đã chốt (lấy ở phiếu DP-0005.tsucwico) - lệch thì dừng"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ky-tuyen-bo-lien-tuc-khoa
+  cancel-in-progress: false
+
+jobs:
+  ky:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MA: tsucwico
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Kiểm tệp tuyên bố đúng bản đã chốt
+        env:
+          SHA_CHOT: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          tep="docs/key-continuity/${MA}.json"
+          that="$(sha256sum "$tep" | cut -d' ' -f1)"
+          [[ "$that" == "$SHA_CHOT" ]] || { echo "SHA-256 lệch bản đã chốt - dừng"; exit 1; }
+          rc=0; python3 -I .standards/scripts/kiem-lien-tuc-khoa.py --nhap "$tep" || rc=$?
+          [[ $rc -eq 3 ]] || { echo "tuyên bố phải là bản nháp hợp lệ chưa ký (mong mã 3, nhận $rc)"; exit 1; }
+
+      - name: Ký bằng khoá updater hiện tại
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$TAURI_SIGNING_PRIVATE_KEY" || { echo "Thiếu secret TAURI_SIGNING_PRIVATE_KEY"; exit 1; }
+          mkdir -p "${RUNNER_TEMP}/ky"
+          cp "docs/key-continuity/${MA}.json" "${RUNNER_TEMP}/ky/${MA}.json"
+          cd "${RUNNER_TEMP}/ky"
+          npx --yes @tauri-apps/cli@2.13.1 signer sign "${MA}.json" >/dev/null
+          mv "${MA}.json.sig" "${MA}.json.${MA}-updater.sig"
+
+      - name: Tự kiểm chữ ký với khoá công khai đã phát hành
+        run: |
+          set -euo pipefail
+          cp "docs/key-continuity/${MA}.json" "${RUNNER_TEMP}/ky/"
+          python3 -I .standards/scripts/kiem-lien-tuc-khoa.py "${RUNNER_TEMP}/ky/${MA}.json"
+          {
+            echo "### Chữ ký \`${MA}.json.${MA}-updater.sig\` (công khai)"
+            echo '```'
+            cat "${RUNNER_TEMP}/ky/${MA}.json.${MA}-updater.sig"
+            echo
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chu-ky-lien-tuc-khoa
+          path: ${{ runner.temp }}/ky/tsucwico.json.tsucwico-updater.sig
+          if-no-files-found: error
+          retention-days: 30
