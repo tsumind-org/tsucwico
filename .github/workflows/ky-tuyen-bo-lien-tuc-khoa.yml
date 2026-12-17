@@ -1,7 +1,7 @@
 # Ký Tuyên bố liên tục khoá bằng khoá updater Tauri hiện có của repo (DISTRIBUTION_TRUST 2.1, phiếu DP-0005.tsucwico).
 # Theo mẫu `.standards/templates/lien-tuc-khoa/ky-tuyen-bo-tauri.yml`. DÙNG LẠI secret updater sẵn có, KHÔNG tạo/xoay khoá (D-06).
-# Không đặt `environment`: khoá updater của repo này là secret cấp repo (release.yml cũng dùng như vậy), một Environment mới
-# không siết thêm được gì mà GitHub còn tự tạo nó không có bảo vệ. Thay vào đó chỉ chạy tay từ `main`, quyền `contents: read`.
+# Khoá updater nằm ở Environment `ky-updater` (chỉ `main` + thẻ `v*`, release.yml dùng chung; LO-0052). Chỉ chạy tay từ `main`,
+# quyền `contents: read`.
 # Đầu ra là chữ ký CÔNG KHAI: tóm tắt job + artifact, để mở PR thêm `.sig` và gửi phiếu WEB cho website chính.
 name: Ký tuyên bố liên tục khoá
 
@@ -24,6 +24,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment: ky-updater
     env:
       MA: tsucwico
     steps:
