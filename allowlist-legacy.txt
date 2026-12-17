@@ -138,3 +138,6 @@
 ^app/src-tauri/tauri\.conf\.json:[0-9]*:.*"publisher": "TsuDEV"
 # host bản kê phiên bản mà app đã cài còn đọc (MANIFEST_URL), đổi ở B10; JSON không có chú thích nên khai theo nội dung
 ^network-egress.json:[0-9]*: *"tsudev.com",
+
+# Tuyên bố liên tục khoá ký (DP-0005, DISTRIBUTION_TRUST 2.1): tệp đã ký, PHẢI ghi tên cũ để chứng minh đổi tên
+^docs/key-continuity/tsucwico\.json:[0-9]*:
