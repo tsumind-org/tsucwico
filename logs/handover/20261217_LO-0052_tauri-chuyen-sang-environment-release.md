@@ -3,7 +3,7 @@
 - **Mã phiếu**: LO-0052
 - **Từ**: tsumind-standards (phiên kiểm kê CL4) - **Đến**: tsumind-org/tsucwico
 - **Thời điểm**: 21:36 17/12/2026
-- **Trạng thái**: ĐANG XỬ LÝ
+- **Trạng thái**: HOÀN THÀNH
 - **Ưu tiên / hạn**: cao
 - **AKB**: không
 
@@ -34,6 +34,6 @@ Tên secret: `gh api repos/tsumind-org/tsucwico/actions/secrets`; nơi dùng: `r
 
 - **Đã làm** (khác đề xuất): #186, Environment riêng `ky-updater` (chỉ `main` + thẻ `v*`, admin không vượt được, không người duyệt). Khoá nạp bằng
   công cụ của repo từ bản gốc trên máy, sau khi kiểm khớp khoá công khai đang phát hành; không xoay khoá. Phiên bộ quy ước làm theo ủy quyền
-  trực tiếp của chủ dự án 17/12/2026. Còn lại: build thử trên `main` ký đạt rồi xoá bản cấp repo.
+  trực tiếp của chủ dự án 17/12/2026. Build thử trên `main` (run 50091332445) ký đạt: bộ cài xác minh bằng tools/verify_update_signature.py với khoá trong tauri.conf.json. Đã xoá bản cấp repo 17/12/2026; chỉ còn ở Environment `ky-updater`.
 - **Ngày**: 17/12/2026
 - **Ghi chú cho phiên gửi**:
