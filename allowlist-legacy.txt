@@ -52,7 +52,6 @@
 ^docs/README\.vi\.md:[0-9]*:.*tsudev-cwico-v26\.11\.10\.2
 ^docs/README\.vi\.md:[0-9]*:.*tsudev\.cwico
 ^docs/RELEASING\.md:[0-9]*:.*/tsudev\.cwico\.installer\.yaml
-^docs/RELEASING\.md:[0-9]*:.*packaging/winget/manifests/t/tsudev
 ^docs/RELEASING\.md:[0-9]*:.*tsudev-cwico
 ^docs/RELEASING\.md:[0-9]*:.*tsudev-cwico-v26\.11\.10\.2
 ^docs/RELEASING\.md:[0-9]*:.*tsudev-cwico-v26\.8\.19
@@ -85,16 +84,8 @@
 ^scripts/host-manifest\.sh:[0-9]*:.*/\.tsudev-cwico
 ^scripts/host-manifest\.sh:[0-9]*:.*/projects/tsudev
 ^scripts/host-manifest\.sh:[0-9]*:.*HOME/\.tsudev-cwico
-^scripts/submit-winget\.sh:[0-9]*:.*manifests/t/tsudev
-^scripts/submit-winget\.sh:[0-9]*:.*tsudev\.cwico
-^scripts/submit-winget\.sh:[0-9]*:.*tsudev\.cwico-
 ^tools/apply_winget_manifest\.py:[0-9]*:.*\.\.\./download/tsudev-cwico-v26\.8\.19
-^tools/apply_winget_manifest\.py:[0-9]*:.*Tsu Cwico
-^tools/apply_winget_manifest\.py:[0-9]*:.*github\.com/tsudev-org/tsudev-cwico
 ^tools/apply_winget_manifest\.py:[0-9]*:.*tsudev-cwico
-^tools/apply_winget_manifest\.py:[0-9]*:.*tsudev-cwico_
-^tools/apply_winget_manifest\.py:[0-9]*:.*tsudev\.cwico
-^tools/apply_winget_manifest\.py:[0-9]*:.*tsudev\.cwico\.installer\.yaml
 ^tools/changelog_section\.py:[0-9]*:.*tsudev-cwico-v
 ^tools/changelog_section\.py:[0-9]*:.*tsudev-cwico-v26\.11\.10\.2
 ^tools/test_version\.py:[0-9]*:.*tsudev-cwico
@@ -105,7 +96,6 @@
 ^tools/version\.py:[0-9]*:.*tsudev-cwico-v26\.8\.19
 ^tools/version\.py:[0-9]*:.*tsudev-cwico-v26\.8\.19\.2
 ^tools/winget-manifest\.ps1:[0-9]*:.*tsudev-cwico-v26\.11\.10\.2
-^tools/winget-manifest\.ps1:[0-9]*:.*tsudev\.cwico
 ^website/public/\.well-known/security\.txt:[0-9]*:.*security@tsudev\.com
 ^website/scripts/check-a11y\.mjs:[0-9]*:.*tsudev-theme
 ^website/scripts/check-dist\.mjs:[0-9]*:.*security@tsudev
@@ -133,7 +123,6 @@
 ^packaging/msix/AppxManifest\.xml:[0-9]*:.*CN=tsudev
 ^packaging/msix/README\.md:[0-9]*:.*CN=tsudev
 # thư mục manifest winget ID cũ tsudev.cwico (cầu nối ở Phase TM7-B10)
-^tools/apply_winget_manifest\.py:[0-9]*:.*"t" / "tsudev" / "cwico"
 # publisher quyết định khoá registry Software\<publisher>\<productName> (thư mục cài cũ khi nâng cấp) - đổi cùng productName ở B8
 ^app/src-tauri/tauri\.conf\.json:[0-9]*:.*"publisher": "TsuDEV"
 # host bản kê phiên bản mà app đã cài còn đọc (MANIFEST_URL), đổi ở B10; JSON không có chú thích nên khai theo nội dung
