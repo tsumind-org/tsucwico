@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createExternalGate, confirmText, supportText } from "../src/external.ts";
+import { createExternalGate, confirmText } from "../src/external.ts";
 
-const req = { url: "https://tsumind.com/ung-ho?app=tsucwico", destination: "support" };
+const req = { url: "https://cwico.tsumind.com/tai-ve/", destination: "download" };
 const make = () => {
   const opened = [];
   return { opened, gate: createExternalGate(async (url) => void opened.push(url)) };
@@ -54,26 +54,14 @@ test("lối ra thứ hai không thay đích đang hỏi", async () => {
 });
 
 test("modal xác nhận đúng mẫu", () => {
-  assert.equal(confirmText(req).title, "Mở trang đồng hành trên tsumind.com?");
-  assert.equal(confirmText(req).primary, "Mở trang đồng hành");
+  assert.equal(confirmText(req).title, "Mở trang tải về trên cwico.tsumind.com?");
+  assert.equal(confirmText(req).primary, "Mở trang tải về");
   assert.equal(confirmText(req).cancel, "Huỷ");
 });
 
-test("modal Đồng hành đúng nguyên văn mẫu của bộ quy ước", () => {
-  const mau = readFileSync(
-    new URL("../../.standards/docs/templates/UNG_HO_VA_MO_NGOAI_APP.md", import.meta.url),
-    "utf8",
-  );
-  const t = supportText();
-  for (const chuoi of [t.title, t.primary, t.close, ...t.paragraphs]) {
-    assert.ok(mau.includes(`| ${chuoi.replaceAll("TsuCwico", "{ten}")} |`), chuoi);
-  }
-  assert.equal(t.button, "Đồng hành");
-});
-
-test("giao diện không còn chữ Ủng hộ", () => {
-  for (const file of ["i18n.ts", "external.ts", "components/AboutView.tsx"]) {
+test("giao diện không kêu gọi ủng hộ, đồng hành (ADR-0047 bộ quy ước)", () => {
+  for (const file of ["i18n.ts", "api.ts", "external.ts", "components/AboutView.tsx"]) {
     const src = readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
-    assert.doesNotMatch(src, /[Ủủ]ng hộ/, file);
+    assert.doesNotMatch(src, /[Ủủ]ng hộ|[Đđ]ồng hành|ung-ho|donat/i, file);
   }
 });

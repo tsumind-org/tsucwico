@@ -46,8 +46,8 @@ mod tests {
     fn passes_and_returns_the_reserialised_url() {
         for (raw, opened) in [
             (
-                "https://tsumind.com/ung-ho?app=x",
-                "https://tsumind.com/ung-ho?app=x",
+                "https://tsumind.com/apps?app=x",
+                "https://tsumind.com/apps?app=x",
             ),
             ("HTTPS://TSUMIND.COM/", "https://tsumind.com/"),
             ("https://files.tsumind.com/", "https://files.tsumind.com/"),
@@ -60,12 +60,7 @@ mod tests {
 
     #[test]
     fn the_app_s_own_exits_pass() {
-        for raw in [
-            crate::PRODUCT_URL,
-            crate::DOWNLOAD_URL,
-            crate::MAKER_URL,
-            crate::DONATE_URL,
-        ] {
+        for raw in [crate::PRODUCT_URL, crate::DOWNLOAD_URL, crate::MAKER_URL] {
             assert!(allowed(raw).is_some(), "{raw}");
         }
     }
