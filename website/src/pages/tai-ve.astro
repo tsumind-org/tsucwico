@@ -65,7 +65,7 @@ const tenExe = exe?.ten ?? `tsucwico_${ban.phienBan}_windows-x64-setup.exe`;
       <h2 id="kiem-tra">Kiểm tra tệp trước khi chạy</h2>
       <p>So mã SHA-256 của tệp tải về với mã ở trên. Trong PowerShell:</p>
       <pre tabindex="0"><code>Get-FileHash .\{tenExe} -Algorithm SHA256</code></pre>
-      <p>Mỗi bản phát hành còn kèm <code>SHA256SUMS.txt</code> ký bằng Sigstore và SBOM (danh sách thành phần, định dạng SPDX).</p>
+      <p>Bản này còn kèm <code>SHA256SUMS.txt</code>{ban.coSigstore && ' có chữ ký Sigstore'}{ban.coSbom && ', và SBOM (danh sách thành phần)'}.</p>
       <div class="chu-y">
         <p><strong>Bộ cài chưa có chữ ký Authenticode.</strong> Windows SmartScreen sẽ cảnh báo ở lần chạy đầu ("Windows protected your PC"). Hãy kiểm tra mã SHA-256 như trên trước, rồi mới chọn <em>More info → Run anyway</em>. Dự án chưa có chứng chỉ ký mã; khi có, trang này sẽ ghi rõ.</p>
         <p><strong>Chỉ tải từ trang này hoặc cài bằng lệnh ở trên.</strong> Mọi trang khác tự xưng là "bản chính thức" đều không liên quan.</p>

@@ -211,7 +211,7 @@ export function mucMd(tepMd: string, tieuDe: string): string {
 // ---------------------------------------------------------------------------
 
 export interface GoiTai { loai: 'exe' | 'msi' | 'cli'; ten: string; url: string; sha256: string; kichThuoc: number }
-export interface BanPhatHanh { tag: string; phienBan: string; ngay: string; goi: GoiTai[] }
+export interface BanPhatHanh { tag: string; phienBan: string; ngay: string; goi: GoiTai[]; coSigstore: boolean; coSbom: boolean }
 
 let boNho: Promise<BanPhatHanh> | undefined;
 
@@ -249,6 +249,9 @@ export function banMoiNhat(): Promise<BanPhatHanh> {
       phienBan: r.tag_name.replace(/^(?:(?:tsucwico|tsudev-cwico)-)?v/, ''),
       ngay: `${d}/${m}/${y}`,
       goi,
+      // Trang chỉ khai những gì bản này có thật.
+      coSigstore: r.assets.some((a) => a.name.endsWith('.sigstore.json')),
+      coSbom: r.assets.some((a) => /\.(spdx|cdx)\.json$/.test(a.name)),
     };
   })();
   return boNho;

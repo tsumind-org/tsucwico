@@ -3,7 +3,10 @@
 // Mỗi mục có liên kết tới trang kết quả của bên thứ ba + ngày đo; dữ liệu: docs/security/trust.json (src/lib/tin-cay.ts).
 // Chính sách đầy đủ (phiên bản được hỗ trợ, phạm vi, cam kết thiết kế) vẫn ở /bao-mat/ (SECURITY.md).
 import Trang from '../layouts/Trang.astro';
+import { banMoiNhat } from '../lib/noi-dung';
 import { BANG_CHUNG, CAP_NHAT, CHUA_CO, ngayVn } from '../lib/tin-cay';
+const ban = await banMoiNhat();
+const tenExe = ban.goi.find((g) => g.loai === 'exe')?.ten ?? `tsucwico_${ban.phienBan}_windows-x64-setup.exe`;
 const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
 ---
 <Trang tieuDe="Bảo mật và tin cậy" moTa="Bằng chứng tin cậy của TsuCwico mà bạn tự kiểm được: SSL Labs, Observatory, Best Practices, VirusTotal, cách kiểm tệp tải về và cách báo lỗ hổng." duongDan="/security/">
@@ -52,7 +55,7 @@ const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
         <code>SHA256SUMS.txt</code>. So mã băm của tệp đã tải với dòng tương ứng; lệch thì đừng chạy. Mã của bản mới
         nhất cũng in sẵn ở <a href="/tai-ve/#kiem-tra">Tải về</a>.</p>
       <pre tabindex="0"><code>{`# Windows (PowerShell), trong thư mục chứa tệp đã tải
-Get-FileHash .\\tsucwico_<phiên bản>_windows-x64-setup.exe -Algorithm SHA256`}</code></pre>
+Get-FileHash .\\${tenExe} -Algorithm SHA256`}</code></pre>
       <p>Trình cập nhật trong ứng dụng chỉ cài gói có chữ ký minisign khớp khóa công khai gắn sẵn trong ứng dụng; gói bị sửa hoặc tải
         từ nơi khác bị từ chối.</p>
 
