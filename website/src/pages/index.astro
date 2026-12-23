@@ -1,7 +1,7 @@
 ---
 import Trang from '../layouts/Trang.astro';
 import Anh from '../components/Anh.astro';
-import { banMoiNhat, CSDL, demLop, REPO_URL, TINH_CHINH, TEN_LOP } from '../lib/noi-dung';
+import { banMoiNhat, CSDL, demLop, TINH_CHINH, TEN_LOP } from '../lib/noi-dung';
 
 const ban = await banMoiNhat();
 const exe = ban.goi.find((g) => g.loai === 'exe');
@@ -49,7 +49,7 @@ const tinhNang = [
   {
     id: 'tn-cap-nhat',
     t: 'Cập nhật có chữ ký, không đoán mò',
-    d: 'Lúc khởi động, app hỏi GitHub Releases xem có bản mới không - không gửi dữ liệu máy. Gói cập nhật phải khớp chữ ký minisign gắn trong app thì mới được cài.',
+    d: 'Lúc khởi động, app hỏi máy chủ phát hành xem có bản mới không - không gửi dữ liệu máy. Gói cập nhật phải khớp chữ ký minisign gắn trong app thì mới được cài.',
     anh: 'update-gate-vi', rong: 1100, cao: 860,
     alt: 'Màn hình cập nhật bắt buộc: đang dùng 26.11.1002, phiên bản mới 26.11.1901, ghi chú thay đổi và nút Cập nhật',
   },
@@ -202,14 +202,13 @@ const lop = [
           <a href="/dong-lenh/">Hướng dẫn dòng lệnh</a>
         </li>
       </ul>
-      <p class="muc__dan">TsuCwico chỉ dành cho Windows - macOS, Linux và điện thoại không có thứ để nó dọn.</p>
     </div>
   </section>
 
   <section class="muc" aria-labelledby="nguon-goc">
     <div class="khung">
       <h2 id="nguon-goc">Mã nguồn mở, chạy ngoại tuyến</h2>
-      <p class="muc__dan">Mã nguồn công khai trên <a href={REPO_URL} target="_blank" rel="noopener noreferrer">GitHub</a>, giấy phép MIT, viết bằng Rust. Hạng sản phẩm C theo quy ước TsuMIND: không tài khoản, không đăng nhập; yêu cầu mạng duy nhất là kiểm tra bản cập nhật có chữ ký, mất mạng vẫn chạy bình thường.</p>
+      <p class="muc__dan">Phần mềm mã nguồn mở theo giấy phép MIT, viết bằng Rust. Hạng sản phẩm C theo quy ước TsuMIND: không tài khoản, không đăng nhập; yêu cầu mạng duy nhất là kiểm tra bản cập nhật có chữ ký, mất mạng vẫn chạy bình thường.</p>
       <div class="mo-dau__nut">
         <a class="nut nut--phu" href="/an-toan/">Đọc cơ chế an toàn</a>
         <a class="nut nut--phu" href="/dong-lenh/">Dùng từ dòng lệnh</a>

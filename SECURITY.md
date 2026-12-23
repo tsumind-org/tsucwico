@@ -52,7 +52,7 @@ is worth being explicit about what we treat as a vulnerability:
 Please **do not open a public issue** for anything in the high-priority list.
 
 * GitHub: [private vulnerability reporting](https://github.com/tsumind-org/tsucwico/security/advisories/new)
-* Email: security@tsudev.com
+* Email: security@tsumind.com
 
 Include the item's `id` and classification if the report involves a specific
 piece of software, and the exact path or registry key if it involves the guard.

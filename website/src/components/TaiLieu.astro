@@ -1,7 +1,7 @@
 ---
 // Trang tài liệu: mục lục bên trái (tự sinh từ các tiêu đề h2), nội dung HTML đã render bên phải.
-interface Props { tieuDe: string; html: string; ghiChu?: string; nguon?: { ten: string; url: string } }
-const { tieuDe, html, ghiChu, nguon } = Astro.props;
+interface Props { tieuDe: string; html: string; ghiChu?: string }
+const { tieuDe, html, ghiChu } = Astro.props;
 const muc = [...html.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)].map((m) => ({ id: m[1], ten: m[2].replace(/<[^>]+>/g, '') }));
 ---
 <div class="khung tai-lieu">
@@ -13,7 +13,7 @@ const muc = [...html.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)].map((m) => ({ id
   )}
   <article class="van-ban">
     <h1>{tieuDe}</h1>
-    {ghiChu && <p class="ghi-chu-nguon">{ghiChu}{nguon && <> Bản gốc: <a href={nguon.url} target="_blank" rel="noopener noreferrer">{nguon.ten}</a>.</>}</p>}
+    {ghiChu && <p class="ghi-chu-nguon">{ghiChu}</p>}
     <slot name="dau" />
     <Fragment set:html={html} />
     <slot />
