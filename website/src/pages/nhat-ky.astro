@@ -4,7 +4,7 @@ import TaiLieu from '../components/TaiLieu.astro';
 import { docTep, renderMd } from '../lib/noi-dung';
 
 // Bỏ tên tổ chức trước tên kho trong lịch sử (website không ghi địa chỉ kho mã nguồn, PRODUCT_POLICY 3.10); tệp trong repo giữ nguyên.
-const html = renderMd(docTep('CHANGELOG.md').replace(/(?:github\.com\/)?\b(?:tsumind-org|tsudev-org|tsudev-tsudev)\/(?=[\w.-])/g, ''), 'CHANGELOG.md');
+const html = renderMd(docTep('CHANGELOG.md').replace(/(?:github\.com\/)?\b(?:tsumind-org|tsudev-org|tsudev-tsudev)\/(?=[\w.-])/g, ''), 'CHANGELOG.md');   // TMNC-EXCEPTION: lọc tên tổ chức cũ trong lịch sử
 ---
 <Trang tieuDe="Nhật ký thay đổi" moTa="Lịch sử phát hành của TsuCwico: thay đổi, sửa lỗi và cập nhật cơ sở dữ liệu an toàn qua từng phiên bản, kèm quy ước đặt tên phiên bản theo ngày." duongDan="/nhat-ky/">
   <TaiLieu tieuDe="Nhật ký thay đổi" html={html} ghiChu="Nhật ký được viết bằng tiếng Anh." />

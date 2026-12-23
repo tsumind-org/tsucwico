@@ -41,9 +41,9 @@ function kiemTra(tep, html) {
   if (!html.includes(`<meta property="og:url" content="${SITE}/`)) loi.push(`${ten}: thiếu og:url ${SITE}`);
   // Không dẫn hay nhắc tới kho mã nguồn của hệ, không kêu gọi góp tiền (PRODUCT_POLICY 3.7, 3.10; ADR-0046, ADR-0047).
   // Chính sách bảo mật khai đúng kết nối đang có thật (tải bản cập nhật từ GitHub); nhật ký giữ nguyên văn lịch sử.
-  if (/tsumind-org|tsudev-org|tsudev-tsudev/i.test(html.replace(/brew install tsumind-org/g, ''))) loi.push(`${ten}: còn địa chỉ kho mã nguồn của hệ`);
+  if (/tsumind-org|tsudev-org|tsudev-tsudev/i.test(html.replace(/brew install tsumind-org/g, ''))) loi.push(`${ten}: còn địa chỉ kho mã nguồn của hệ`);   // TMNC-EXCEPTION: regex chặn tên tổ chức cũ
   if (!/^\/(bao-mat|nhat-ky)\//.test(ten) && /github/i.test(html)) loi.push(`${ten}: còn nhắc GitHub`);
-  if (!/^\/nhat-ky\//.test(ten) && /ủng hộ|trang đồng hành|>Đồng hành<|donate/i.test(html)) loi.push(`${ten}: còn lời kêu gọi ủng hộ`);
+  if (!/^\/nhat-ky\//.test(ten) && /ủng hộ|trang đồng hành|>Đồng hành<|donate/i.test(html)) loi.push(`${ten}: còn lời kêu gọi ủng hộ`);   // UNGHO-MAY: chính lớp chặn lời kêu gọi ủng hộ
   const mota = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
   const dai = [...mota.replace(/&[a-z#0-9]+;/g, 'x')].length;
   if (dai < 120 || dai > 160) loi.push(`${ten}: description ${dai} ký tự (cần 120-160)`);
@@ -99,7 +99,7 @@ if (!readFileSync(join(dist, '_redirects'), 'utf8').split(/\r?\n/).includes(DONG
 
 for (const [ten, duong, href] of lienKet) {
   if (/^(https?:|mailto:)/.test(href)) continue;
-  if (/^\/tai\/(?:tsudev-cwico-)?v[0-9][0-9A-Za-z.-]*\/[0-9A-Za-z._-]+$/.test(href)) continue;   // chuyển tiếp qua _redirects
+  if (/^\/tai\/(?:tsudev-cwico-)?v[0-9][0-9A-Za-z.-]*\/[0-9A-Za-z._-]+$/.test(href)) continue;   // chuyển tiếp qua _redirects; TMNC-EXCEPTION: thẻ phát hành cũ
   const [p, neo] = href.split('#', 2);
   const dich = p === '' ? duong : p;
   if (!dich.startsWith('/')) { loi.push(`${ten}: liên kết tương đối: ${href}`); continue; }
