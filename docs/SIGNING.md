@@ -61,6 +61,13 @@ version permanently; the only remedy is asking each of them to download and
 run a new installer by hand. `~/.tsudev-cwico/README.md` says the same thing
 next to the key itself.
 
+### Rotating it
+
+The key changes only through a bridge release that pins the new key and is
+signed with the old one: [ADR-0006](adr/0006-xoay-khoa-updater-qua-ban-chuyen-tiep.md).
+`tools/updater_feed.py` keeps two feeds apart and stops the release when a
+package does not verify under the key its readers pin.
+
 ### Verifying a release actually got signed
 
 Two layers:

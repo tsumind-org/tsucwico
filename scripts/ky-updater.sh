@@ -5,8 +5,8 @@
 #   bash scripts/ky-updater.sh --day-ci           # --kiem đạt rồi mới đẩy khoá lên Environment `ky-updater` (stdin; cần quyền admin)
 #   bash scripts/ky-updater.sh --kiem             # ký thử một tệp mẫu + xác minh bằng pubkey trong tauri.conf.json
 #
-# - Khoá: ~/.tsudev-cwico/updater.key.age (mã hoá tới AGE_RECIPIENT). KHÔNG xoay khoá: các bản đã cài chỉ nhận chữ (TMNC-EXCEPTION: đường dẫn khoá trên máy giữ nguyên)
-#   ký của đúng khoá này (CLAUDE.md, ADR-0001).
+# - Khoá: ~/.tsudev-cwico/updater.key.age (mã hoá tới AGE_RECIPIENT). Các bản đã cài chỉ nhận chữ ký (TMNC-EXCEPTION: đường dẫn khoá trên máy giữ nguyên)
+#   của đúng khoá này; đổi khoá chỉ qua bản chuyển tiếp (ADR-0006).
 # - Danh tính age: AGE_IDENTITY trong ~/.config/tsumind/backup-age.env; mật khẩu khoá:
 #   TAURI_SIGNING_PRIVATE_KEY_PASSWORD trong ~/.config/tsumind/tsucwico-updater.env. Cả hai nạp bằng `set -a; .`,
 #   truyền qua biến môi trường / process substitution - không in, không vào tham số dòng lệnh.

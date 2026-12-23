@@ -111,7 +111,7 @@ nothing reaches users yet.
 
 Before publishing, confirm on the draft:
 
-- [ ] `latest.json` is attached - without it no update is ever delivered
+- [ ] `latest.json` **and** `latest-2026b.json` are attached (ADR-0006) - without them no update is ever delivered. After the bridge release, `latest.json` still names the bridge version
 - [ ] The NSIS installer is attached and its size looks sane (no MSI since ADR-0004)
 - [ ] Title is `TsuCwico <version>`; files are `tsucwico_<semver>_windows-x64-setup.exe`, `..._windows-x64-cli.exe` (`cli.exe info` runs), `..._sbom.spdx.json`
 - [ ] `SHA256SUMS.txt`, `SHA256SUMS.txt.sigstore.json` and `SHA256SUMS.txt.sig` are attached; the sums list every `.exe`, `.sig`, `latest.json` and the SBOM; the `cosign verify-blob` command in the notes passes

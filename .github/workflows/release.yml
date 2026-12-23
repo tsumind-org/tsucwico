@@ -75,6 +75,22 @@ jobs:
         shell: bash
         run: python3 tools/test_version.py
 
+      # ADR-0006: which updater key signs this tag, and is the build ready for it.
+      - name: Choose the updater key
+        id: feed
+        shell: bash
+        run: |
+          set -euo pipefail
+          key=$(python3 tools/updater_feed.py key --tag "$GITHUB_REF_NAME")
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+          echo "bridge=$(python3 -c "import json; print(json.load(open('docs/key-continuity/updater-feeds.json'))['bridge_tag'] or '')")" >> "$GITHUB_OUTPUT"
+          echo "updater key: $key"
+
+      - name: Updater key and endpoint gate (blocks the release)
+        if: startsWith(github.ref, 'refs/tags/') || inputs.publish
+        shell: bash
+        run: python3 tools/updater_feed.py check
+
       - name: Version as users see it
         id: ver
         shell: bash
@@ -130,8 +146,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Signs the update payload so installed copies will accept it.
           # Not the same as Authenticode - see docs/SIGNING.md.
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ steps.feed.outputs.key == '2026B' && secrets.TAURI_SIGNING_PRIVATE_KEY_2026B || secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ steps.feed.outputs.key == '2026B' && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD_2026B || secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           projectPath: app/src-tauri
           tagName: ${{ github.ref_name }}
@@ -155,8 +171,8 @@ jobs:
         uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ steps.feed.outputs.key == '2026B' && secrets.TAURI_SIGNING_PRIVATE_KEY_2026B || secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ steps.feed.outputs.key == '2026B' && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD_2026B || secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           projectPath: app/src-tauri
           args: --verbose
@@ -232,13 +248,26 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ steps.feed.outputs.key == '2026B' && secrets.TAURI_SIGNING_PRIVATE_KEY_2026B || secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ steps.feed.outputs.key == '2026B' && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD_2026B || secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          FEED_KEY: ${{ steps.feed.outputs.key }}
+          BRIDGE_TAG: ${{ steps.feed.outputs.bridge }}
         run: |
           set -euo pipefail
           tag="${{ github.ref_name }}"
           rm -rf dist-release && mkdir dist-release
           gh release download "$tag" -D dist-release -p '*.exe' -p '*.sig' -p 'latest.json' -p '*.spdx.json'
+          # ADR-0006: copies older than the bridge read latest.json, everything else reads the
+          # feed named in updater-feeds.json. Also verifies the package under the key that feed's
+          # readers pin, so a missing or wrong secret stops here and not on users' machines.
+          bridge_args=()
+          if [ "$FEED_KEY" = 2026B ]; then
+            mkdir -p dist-bridge
+            gh release download "$BRIDGE_TAG" -D dist-bridge --clobber -p '*-setup.exe' -p 'latest.json'
+            bridge_args=(--bridge-dir dist-bridge)
+          fi
+          python3 tools/updater_feed.py split --tag "$tag" --dir dist-release "${bridge_args[@]}"
+          gh release upload "$tag" dist-release/latest*.json --clobber
           cd dist-release
           ls -1 | grep -v '^SHA256SUMS' | sort | xargs sha256sum > SHA256SUMS.txt
           cat SHA256SUMS.txt
