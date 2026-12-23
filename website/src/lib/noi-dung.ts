@@ -293,7 +293,7 @@ export function lenhCai(): Promise<LenhCai[]> {
     const ds: LenhCai[] = [];
     if (GOI.winget) ds.push({ kenh: 'winget', heDieuHanh: 'Windows', lenh: [`winget install --id ${GOI.winget} -e`] });
     for (const p of scoop)
-      ds.push({ kenh: 'Scoop', heDieuHanh: 'Windows', lenh: ['scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket', `scoop install tsumind/${p.name}`] });
+      ds.push({ kenh: 'Scoop', heDieuHanh: 'Windows', lenh: ['scoop bucket add tsumind https://tsumind.com/git/scoop-bucket', `scoop install tsumind/${p.name}`] });
     for (const p of brew) ds.push({ kenh: 'Homebrew', heDieuHanh: 'macOS', lenh: [`brew install tsumind-org/tap/${p.name}`] });
     for (const p of pkg) {
       ds.push({ kenh: 'APT', heDieuHanh: 'Linux', lenh: [`sudo apt install ${p.name}`] });
