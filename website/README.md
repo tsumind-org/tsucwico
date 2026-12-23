@@ -30,13 +30,13 @@ npm run dev          # xem thử ở http://localhost:4321
 npm run build        # dựng vào dist/ và kiểm tra
 npm run check:a11y   # axe-core WCAG 2.2 AA mọi trang, sáng + tối (lần đầu: npx playwright install chromium)
 npm run check:app-gate  # cổng phiên bản của app (ui/dist, ?preview=lock|unofficial): nguyên văn, 2 nút, bẫy focus, axe
-npm run deploy       # build rồi wrangler deploy (cần `npx wrangler login` với tài khoản TsuMIND)
+npm run deploy       # build rồi wrangler deploy (chỉ khi CI chưa bật; token theo ADR-0003 của bộ quy ước, không `wrangler login`)
 ```
 
 Deploy production chạy trong CI: `.github/workflows/deploy-website.yml`, khi gộp `main` hoặc chạy tay (`gh workflow run deploy-website.yml`). Workflow
 chỉ bật khi biến repo `WEBSITE_DEPLOY` là `1` và Environment `production` đã có hai secret (HD-0253). Khi CI đã deploy đạt một lần thì không deploy từ máy nữa.
 
-Sau mỗi lần phát hành bản mới hoặc sửa `data/*.json`, chạy lại `npm run deploy` để trang cập nhật.
+Sau mỗi lần phát hành bản mới hoặc sửa `data/*.json`, chạy `gh workflow run deploy-website.yml` (CI chưa bật thì `npm run deploy`) để trang cập nhật.
 
 Sinh lại tài sản thương hiệu (khi thương hiệu đổi):
 
