@@ -224,8 +224,7 @@ export default function App() {
     };
   }, []);
 
-  // Nothing invites to donate on its own (PRODUCT_POLICY 3.8). Only keys that
-  // older builds left behind are cleared here.
+  // Keys that older builds left behind are cleared here.
   useEffect(() => {
     try {
       for (const key of Object.keys(localStorage)) {
