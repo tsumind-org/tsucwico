@@ -13,14 +13,14 @@
     "check:theme": "node scripts/check-theme.mjs"
   },
   "dependencies": {
-    "astro": "7.4.14",
-    "marked": "18.4.0"
+    "astro": "7.5.2",
+    "marked": "18.4.2"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "playwright": "1.65.2",
+    "playwright": "1.66.1",
     "sharp": "0.35.6",
-    "wrangler": "4.173.1"
+    "wrangler": "4.176.0"
   },
   "overrides": {
     "css-select": "^7.0.0",
