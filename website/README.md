@@ -33,6 +33,9 @@ npm run check:app-gate  # cổng phiên bản của app (ui/dist, ?preview=lock|
 npm run deploy       # build rồi wrangler deploy (cần `npx wrangler login` với tài khoản TsuMIND)
 ```
 
+Deploy production chạy trong CI: `.github/workflows/deploy-website.yml`, khi gộp `main` hoặc chạy tay (`gh workflow run deploy-website.yml`). Workflow
+chỉ bật khi biến repo `WEBSITE_DEPLOY` là `1` và Environment `production` đã có hai secret (HD-0253). Khi CI đã deploy đạt một lần thì không deploy từ máy nữa.
+
 Sau mỗi lần phát hành bản mới hoặc sửa `data/*.json`, chạy lại `npm run deploy` để trang cập nhật.
 
 Sinh lại tài sản thương hiệu (khi thương hiệu đổi):
