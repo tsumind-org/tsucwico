@@ -1,5 +1,5 @@
 // Kiểm tra bản build (chạy sau astro build, CI chặn khi lỗi):
-// - security.txt còn hạn 30-366 ngày, có mailto security@tsudev.com, Policy /security/; trang /security/ có nội dung thật;
+// - security.txt còn hạn 30-366 ngày, có mailto security@tsumind.com, Policy /security/; trang /security/ có nội dung thật;
 // - mọi trang có title đúng khuôn, og:site_name = TsuMIND, canonical, description 120-160 ký tự (ECOSYSTEM_IDENTITY mục 2.2);
 // - không có script/CSS nội tuyến (CSP chặn); script ngoài chỉ được là /js/loc.js, /js/hien-dan.js và /js/theme.js; không có on*="...";
 // - /js/theme.js (chống nháy màu) nạp đồng bộ trong <head>, trước mọi stylesheet; _headers giữ script-src 'self';
@@ -39,6 +39,11 @@ function kiemTra(tep, html) {
   if (!html.includes('<meta property="og:site_name" content="TsuMIND">')) loi.push(`${ten}: thiếu og:site_name TsuMIND`);
   if (!html.includes(`<link rel="canonical" href="${SITE}/`)) loi.push(`${ten}: thiếu canonical ${SITE}`);
   if (!html.includes(`<meta property="og:url" content="${SITE}/`)) loi.push(`${ten}: thiếu og:url ${SITE}`);
+  // Không dẫn hay nhắc tới kho mã nguồn của hệ, không kêu gọi góp tiền (PRODUCT_POLICY 3.7, 3.10; ADR-0046, ADR-0047).
+  // Chính sách bảo mật khai đúng kết nối đang có thật (tải bản cập nhật từ GitHub); nhật ký giữ nguyên văn lịch sử.
+  if (/tsumind-org|tsudev-org|tsudev-tsudev/i.test(html.replace(/brew install tsumind-org/g, ''))) loi.push(`${ten}: còn địa chỉ kho mã nguồn của hệ`);
+  if (!/^\/(bao-mat|nhat-ky)\//.test(ten) && /github/i.test(html)) loi.push(`${ten}: còn nhắc GitHub`);
+  if (!/^\/nhat-ky\//.test(ten) && /ủng hộ|trang đồng hành|>Đồng hành<|donate/i.test(html)) loi.push(`${ten}: còn lời kêu gọi ủng hộ`);
   const mota = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
   const dai = [...mota.replace(/&[a-z#0-9]+;/g, 'x')].length;
   if (dai < 120 || dai > 160) loi.push(`${ten}: description ${dai} ký tự (cần 120-160)`);
@@ -88,8 +93,13 @@ function kiemTra(tep, html) {
 
 duyet(dist);
 
+// Lớp chuyển tiếp nút tải (ADR-0046): phải có đúng dòng này, nếu không mọi nút Tải về ra 404.
+const DONG_TAI = '/tai/:the/:tep https://github.com/tsumind-org/tsucwico/releases/download/:the/:tep 302';   // GHLINK-MAY: so khớp dòng chuyển tiếp của _redirects
+if (!readFileSync(join(dist, '_redirects'), 'utf8').split(/\r?\n/).includes(DONG_TAI)) loi.push('_redirects: thiếu dòng chuyển tiếp /tai/:the/:tep');
+
 for (const [ten, duong, href] of lienKet) {
   if (/^(https?:|mailto:)/.test(href)) continue;
+  if (/^\/tai\/(?:tsudev-cwico-)?v[0-9][0-9A-Za-z.-]*\/[0-9A-Za-z._-]+$/.test(href)) continue;   // chuyển tiếp qua _redirects
   const [p, neo] = href.split('#', 2);
   const dich = p === '' ? duong : p;
   if (!dich.startsWith('/')) { loi.push(`${ten}: liên kết tương đối: ${href}`); continue; }
@@ -124,11 +134,11 @@ for (const f of ['video/gioi-thieu.mp4', 'video/gioi-thieu.webm', 'video/gioi-th
 }
 if (!/media-src 'self'/.test(readFileSync(join(dist, '_headers'), 'utf8'))) loi.push(`_headers: thiếu media-src 'self' - video sẽ bị chặn`);
 
-// security.txt (RFC 9116, phiếu 20261125-SEC2 E4): có mailto security@tsudev.com, Policy trỏ /security/, Expires còn
+// security.txt (RFC 9116, phiếu 20261125-SEC2 E4): có mailto security@tsumind.com, Policy trỏ /security/, Expires còn
 // >= 30 ngày và không quá 1 năm tính từ lúc build - quá hạn thì dừng build để nhớ gia hạn.
 {
   const st = readFileSync(join(dist, '.well-known/security.txt'), 'utf8');
-  if (!/^Contact: mailto:security@tsudev\.com$/m.test(st)) loi.push('security.txt: thiếu Contact: mailto:security@tsudev.com');
+  if (!/^Contact: mailto:security@tsumind\.com$/m.test(st)) loi.push('security.txt: thiếu Contact: mailto:security@tsumind.com');
   if (!st.split('\n').includes(`Policy: ${SITE}/security/`)) loi.push(`security.txt: Policy phải là ${SITE}/security/`);
   if (!st.split('\n').includes(`Canonical: ${SITE}/.well-known/security.txt`)) loi.push('security.txt: Canonical sai (lệch website/site.json)');
   if (!readFileSync(join(dist, 'robots.txt'), 'utf8').split('\n').includes(`Sitemap: ${SITE}/sitemap.xml`)) loi.push('robots.txt: Sitemap lệch website/site.json');
@@ -141,7 +151,7 @@ if (!/media-src 'self'/.test(readFileSync(join(dist, '_headers'), 'utf8'))) loi.
 {
   const f = join(dist, 'security/index.html');
   const h = existsSync(f) ? readFileSync(f, 'utf8') : '';
-  if (!h.includes('id="bao-lo-hong"') || !h.includes('mailto:security@tsudev.com') || !h.includes('Kiểm chứng ↗')) loi.push('security/: thiếu nội dung Báo lỗ hổng hoặc bảng bằng chứng');
+  if (!h.includes('id="bao-lo-hong"') || !h.includes('mailto:security@tsumind.com') || !h.includes('Kiểm chứng ↗')) loi.push('security/: thiếu nội dung Báo lỗ hổng hoặc bảng bằng chứng');
 }
 for (const l of loi) console.error('[check-dist] LỖI', l);
 console.log(`[check-dist] ${trang.size} trang, ${lienKet.length} liên kết, ${loi.length} lỗi`);

@@ -5,13 +5,11 @@ import { dirname, join, normalize } from 'node:path';
 import { Marked } from 'marked';
 import cauHinhSite from '../../site.json';
 
-export const REPO = 'tsumind-org/tsucwico';
-export const REPO_URL = `https://github.com/${REPO}`;
+// Chỉ để đọc bản phát hành lúc build. MUST NOT đưa ra trang (PRODUCT_POLICY 3.10, ADR-0046 bộ quy ước).
+const REPO = 'tsumind-org/tsucwico'; // GHLINK-MAY: gọi API đọc bản phát hành lúc build
 /** Địa chỉ gốc website: đọc từ website/site.json (MỘT chỗ cấu hình, cùng astro.config.mjs). */
 export const SITE: string = cauHinhSite.site;
 export const SAN_PHAM = 'TsuCwico';
-/** Trang Đồng hành trung tâm của hệ sinh thái (quyết định 20261112-02): site sản phẩm chỉ trỏ về đây, không nhúng STK/QR. */
-export const UNG_HO_URL = 'https://tsumind.com/ung-ho?app=tsucwico';
 
 // Gốc repo: build chạy trong website/ (npm run build), nên gốc là thư mục cha.
 const GOC = normalize(join(process.cwd(), '..'));
@@ -112,7 +110,7 @@ export function chuanHoa(s: string): string {
 // Markdown của repo -> HTML
 // ---------------------------------------------------------------------------
 
-/** Tệp của repo có trang riêng trên website. Tệp khác trỏ về GitHub. */
+/** Tệp của repo có trang riêng trên website. Tệp khác không có trang: chỉ hiện chữ, không liên kết. */
 const TRANG_MD: Record<string, string> = {
   'CHANGELOG.md': '/nhat-ky/',
   'SECURITY.md': '/bao-mat/',
@@ -132,15 +130,18 @@ export function slug(text: string): string {
   return s.replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
 }
 
-function viTriLienKet(href: string, tepMd: string): string {
-  if (/^(https?:|mailto:|#)/.test(href)) return href;
+// Địa chỉ mã nguồn của hệ trên GitHub, kể cả nhúng trong tham số (vd. scorecard.dev): website không dẫn tới (PRODUCT_POLICY 3.10).
+const LA_GITHUB_HE = /(github\.com|githubusercontent\.com)(\/|%2F)(tsumind-org|tsudev-org|tsudev-tsudev|tsumind-dev|tsumind-tsudev)\b/i;
+
+// Đích của liên kết trong tệp .md; null = không có trang tương ứng, bỏ liên kết.
+function viTriLienKet(href: string, tepMd: string): string | null {
+  if (/^(https?:|mailto:|#)/.test(href)) return LA_GITHUB_HE.test(href) ? null : href;
   const [duong, neo] = href.split('#', 2);
   const tuyetDoi = normalize(join(dirname(tepMd), decodeURI(duong))).replace(/\\/g, '/').replace(/\/$/, '');
   if (tuyetDoi.startsWith('docs/screenshots/')) return '/anh/' + tuyetDoi.slice('docs/screenshots/'.length);
   const trang = TRANG_MD[tuyetDoi];
   if (trang) return neo ? `${trang}#${neo}` : trang;
-  const loai = /\.[A-Za-z0-9_-]+$/.test(tuyetDoi) ? 'blob' : 'tree';
-  return `${REPO_URL}/${loai}/main/${encodeURI(tuyetDoi)}${neo ? '#' + neo : ''}`;
+  return null;
 }
 
 /** Liên kết ngoài = http(s) tới host khác trang này (so hostname, không so chuỗi đầu). */
@@ -176,11 +177,13 @@ export function renderMd(md: string, tepMd: string): string {
       link({ href, title, tokens }) {
         const text = this.parser.parseInline(tokens);
         const dich = viTriLienKet(href, tepMd);
+        if (dich === null) return text;
         const ngoai = laNgoai(dich) ? ' target="_blank" rel="noopener noreferrer"' : '';
         return `<a href="${dich}"${title ? ` title="${title}"` : ''}${ngoai}>${text}</a>`;
       },
       image({ href, title, text }) {
-        return `<img src="${viTriLienKet(href, tepMd)}" alt="${text}"${title ? ` title="${title}"` : ''} loading="lazy">`;
+        const nguon = viTriLienKet(href, tepMd);
+        return nguon === null ? text : `<img src="${nguon}" alt="${text}"${title ? ` title="${title}"` : ''} loading="lazy">`;
       },
       // HTML thô trong Markdown (thẻ <div>, <picture> của README GitHub) không đưa lên website.
       html() {
@@ -208,7 +211,7 @@ export function mucMd(tepMd: string, tieuDe: string): string {
 // ---------------------------------------------------------------------------
 
 export interface GoiTai { loai: 'exe' | 'msi' | 'cli'; ten: string; url: string; sha256: string; kichThuoc: number }
-export interface BanPhatHanh { tag: string; phienBan: string; ngay: string; url: string; goi: GoiTai[] }
+export interface BanPhatHanh { tag: string; phienBan: string; ngay: string; goi: GoiTai[] }
 
 let boNho: Promise<BanPhatHanh> | undefined;
 
@@ -225,8 +228,7 @@ export function banMoiNhat(): Promise<BanPhatHanh> {
     const r = (await res.json()) as {
       tag_name: string;
       published_at: string;
-      html_url: string;
-      assets: { name: string; browser_download_url: string; size: number; digest?: string | null }[];
+      assets: { name: string; size: number; digest?: string | null }[];
     };
     const goi = r.assets
       .filter((a) => /\.(exe|msi)$/.test(a.name))
@@ -234,7 +236,8 @@ export function banMoiNhat(): Promise<BanPhatHanh> {
         // Tệp CLI (`..._windows-x64-cli.exe`; `..._x64-cli.exe` tới 26.11.1002) không phải bộ cài.
         loai: (a.name.endsWith('-cli.exe') ? 'cli' : a.name.endsWith('.exe') ? 'exe' : 'msi') as GoiTai['loai'],
         ten: a.name,
-        url: a.browser_download_url,
+        // Nút tải đi qua chính website: public/_redirects chuyển tiếp /tai/<thẻ>/<tệp> (ADR-0046 mục 2.1).
+        url: `/tai/${encodeURIComponent(r.tag_name)}/${encodeURIComponent(a.name)}`,
         sha256: a.digest?.startsWith('sha256:') ? a.digest.slice(7) : '',
         kichThuoc: a.size,
       }))
@@ -245,7 +248,6 @@ export function banMoiNhat(): Promise<BanPhatHanh> {
       // Thẻ `v26.11.1901` (VERSIONING.md 2.2); tới 26.11.1002 là `tsudev-cwico-v26.11.10.2`.
       phienBan: r.tag_name.replace(/^(?:(?:tsucwico|tsudev-cwico)-)?v/, ''),
       ngay: `${d}/${m}/${y}`,
-      url: r.html_url,
       goi,
     };
   })();

@@ -1,7 +1,7 @@
 ---
 import Trang from '../layouts/Trang.astro';
 import BoLoc from '../components/BoLoc.astro';
-import { chuanHoa, REPO_URL, TEN_LOP, TEN_NHOM, TINH_CHINH } from '../lib/noi-dung';
+import { chuanHoa, TEN_LOP, TEN_NHOM, TINH_CHINH } from '../lib/noi-dung';
 
 type Op = Record<string, unknown> & { op: string };
 const ds = TINH_CHINH.tweaks;
@@ -33,7 +33,6 @@ function moTaOp(o: Op): string {
   <div class="khung trang-hep">
     <h1>Tinh chỉnh hệ thống</h1>
     <p class="dan">{ds.length} thay đổi chọn riêng từng mục, thay cho mười hai bước cố định của kịch bản PowerShell cũ. Mỗi tinh chỉnh có mức an toàn, lời giải thích cái giá phải trả, và <strong>đường hoàn tác</strong> chạy được từ chính ứng dụng. {dem((x) => !!x.recommended)} mục được đề xuất bật sẵn.</p>
-    <p class="dan">Nguồn: <a href={`${REPO_URL}/blob/main/data/tweaks.json`} target="_blank" rel="noopener noreferrer">data/tweaks.json</a>.</p>
 
     <BoLoc id="tc" danhMuc="tinh-chinh" nhan="Tìm tinh chỉnh" goiY="Ví dụ: telemetry, quảng cáo, ngủ đông, phần mở rộng" tong={ds.length}
       nhom={[

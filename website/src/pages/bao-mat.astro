@@ -1,12 +1,16 @@
 ---
 import Trang from '../layouts/Trang.astro';
 import TaiLieu from '../components/TaiLieu.astro';
-import { docTep, renderMd, REPO_URL } from '../lib/noi-dung';
+import { docTep, renderMd } from '../lib/noi-dung';
 
-const html = renderMd(docTep('SECURITY.md'), 'SECURITY.md');
+// Phần chỉ dành cho người đọc repo (kênh báo lỗi của GitHub, lệnh kiểm chứng ghi địa chỉ repo) không đưa lên website (PRODUCT_POLICY 3.10).
+const goc = docTep('SECURITY.md');
+const md = goc.replace(/^\* GitHub: .*\n/m, '').replace(/\n## Verifying a release\n[\s\S]*$/, '\n');
+if (md === goc || md.includes('/security/advisories')) throw new Error('SECURITY.md đổi cấu trúc: xem lại phần lược ở bao-mat.astro');
+const html = renderMd(md, 'SECURITY.md');
 ---
-<Trang tieuDe="Bảo mật" moTa="Chính sách bảo mật của TsuCwico: phiên bản được hỗ trợ, cách báo cáo lỗ hổng riêng tư qua GitHub, phạm vi lỗi bảo mật và các cam kết thiết kế." duongDan="/bao-mat/">
-  <TaiLieu tieuDe="Chính sách bảo mật" html={html} ghiChu="Chính sách viết bằng tiếng Anh, lấy nguyên văn từ SECURITY.md của repo." nguon={{ ten: 'SECURITY.md', url: `${REPO_URL}/blob/main/SECURITY.md` }}>
-    <p slot="dau" class="chu-y">Quyền riêng tư: TsuCwico không thu thập và không gửi dữ liệu của bạn; mạng chỉ dùng để kiểm phiên bản và tải bản cập nhật đã ký. Phát hiện lỗ hổng? Báo riêng qua <a href={`${REPO_URL}/security/advisories/new`} target="_blank" rel="noopener noreferrer">GitHub Security Advisories</a>, đừng mở issue công khai. Thông tin liên hệ máy đọc được ở <a href="/.well-known/security.txt">security.txt</a>.</p>
+<Trang tieuDe="Bảo mật" moTa="Chính sách bảo mật của TsuCwico: phiên bản được hỗ trợ, cách báo cáo lỗ hổng riêng tư qua thư, phạm vi lỗi bảo mật và các cam kết thiết kế." duongDan="/bao-mat/">
+  <TaiLieu tieuDe="Chính sách bảo mật" html={html} ghiChu="Chính sách viết bằng tiếng Anh.">
+    <p slot="dau" class="chu-y">Quyền riêng tư: TsuCwico không thu thập và không gửi dữ liệu của bạn; mạng chỉ dùng để kiểm phiên bản và tải bản cập nhật đã ký. Phát hiện lỗ hổng? Báo riêng qua <a href="mailto:security@tsumind.com">security@tsumind.com</a>, đừng công khai trước khi có bản sửa. Thông tin liên hệ máy đọc được ở <a href="/.well-known/security.txt">security.txt</a>.</p>
   </TaiLieu>
 </Trang>

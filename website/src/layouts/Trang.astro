@@ -5,7 +5,7 @@ import '../styles/fonts.css';
 import '../../../.standards/tokens/tokens.css';
 import '../../../.standards/tokens/products.css';
 import '../styles/site.css';
-import { REPO_URL, SAN_PHAM, SITE, UNG_HO_URL } from '../lib/noi-dung';
+import { SAN_PHAM, SITE } from '../lib/noi-dung';
 
 interface Props {
   tieuDe?: string;      // Tên trang; bỏ trống ở trang chủ
@@ -98,7 +98,6 @@ const ld = {
           </ul>
         </nav>
         <div class="dau-trang__nut">
-          <a class="nut nut--phu nut--nho" href={REPO_URL} target="_blank" rel="noopener noreferrer">Mã nguồn</a>
           <a class="nut nut--chinh nut--nho" href="/tai-ve/" aria-current={dangO('/tai-ve/') ? 'page' : undefined}>Tải về</a>
         </div>
       </div>
@@ -122,7 +121,6 @@ const ld = {
               <li><a href="https://tsumind.com/terms" target="_blank" rel="noopener noreferrer">Điều khoản sử dụng</a></li>
               <li><a href="https://tsumind.com/privacy" target="_blank" rel="noopener noreferrer">Chính sách riêng tư</a></li>
               <li><a href="https://tsumind.com/projects" target="_blank" rel="noopener noreferrer">Sản phẩm khác</a></li>
-              <li><a href={UNG_HO_URL} target="_blank" rel="noopener noreferrer">Đồng hành</a></li>
             </ul>
           </nav>
           <nav aria-label="Dự án">
@@ -130,8 +128,7 @@ const ld = {
               <li><a href="/nhat-ky/">Nhật ký thay đổi</a></li>
               <li><a href="/security/">Bảo mật và tin cậy</a></li>
               <li><a href="/bao-mat/">Chính sách bảo mật</a></li>
-              <li><a href={REPO_URL} target="_blank" rel="noopener noreferrer">Mã nguồn</a></li>
-              <li><a href={`${REPO_URL}/issues`} target="_blank" rel="noopener noreferrer">Báo lỗi, góp ý</a></li>
+              <li><a href="mailto:contact@tsumind.com">Báo lỗi, góp ý</a></li>
             </ul>
           </nav>
         </div>

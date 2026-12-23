@@ -1,6 +1,6 @@
 ---
 import Trang from '../layouts/Trang.astro';
-import { banMoiNhat, mb, REPO_URL } from '../lib/noi-dung';
+import { banMoiNhat, mb } from '../lib/noi-dung';
 
 const cli = (await banMoiNhat()).goi.find((g) => g.loai === 'cli');
 
@@ -67,12 +67,11 @@ const co = [
               {cli.sha256 && <p class="goi__bam">SHA-256: {cli.sha256}</p>}
             </div>
           </div>
-          <p>Đổi tên thành <code>cwico.exe</code> nếu muốn gõ ngắn. Hoặc tự build từ mã nguồn bằng <a href="https://rustup.rs/" target="_blank" rel="noopener noreferrer">Rust</a> 1.82 trở lên:</p>
+          <p>Đổi tên thành <code>cwico.exe</code> nếu muốn gõ ngắn.</p>
         </>
       ) : (
-        <p>Bản dòng lệnh hiện được build từ mã nguồn bằng <a href="https://rustup.rs/" target="_blank" rel="noopener noreferrer">Rust</a> (1.82 trở lên). Trên Windows:</p>
+        <p>Bản phát hành này chưa kèm tệp dòng lệnh; tệp sẽ có ở đây trong bản kế tiếp.</p>
       )}
-      <pre tabindex="0"><code>cargo install --git {REPO_URL} cwico-cli</code></pre>
       <p>Chạy trong cửa sổ Terminal mở bằng quyền Administrator để kết quả quét đầy đủ.</p>
 
       <h2 id="lenh">Lệnh</h2>
