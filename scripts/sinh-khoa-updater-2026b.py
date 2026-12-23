@@ -176,17 +176,20 @@ def main() -> int:
                 chay("gh", "secret", "set", ten, "-R", REPO, "--env", ENV, input=gt)
             print(f"3/3 đã đặt {SECRET_KEY} và {SECRET_PW} vào Environment {ENV}")
             print("Cất thêm danh tính `age` ở nơi ngoài máy này nếu chưa có.")
-        if a.thu:
-            print("Chạy thử đạt. Khoá thử đã huỷ, không có gì để điền vào app.")
-        else:
-            print("KHOÁ CÔNG KHAI (điền vào plugins.updater.pubkey):")
-            print(pub)
-        return 0
     finally:
+        for tin_hieu in (signal.SIGHUP, signal.SIGTERM, signal.SIGINT):  # đã vào khối dọn thì không cho ngắt giữa chừng
+            signal.signal(tin_hieu, signal.SIG_IGN)
         for f in tam.rglob("*"):
             if f.is_file():
                 subprocess.run(["shred", "-u", str(f)], capture_output=True)
         shutil.rmtree(tam, ignore_errors=True)
+    # Chỉ in khi khoá riêng đã xoá khỏi đĩa: thấy dòng này là đóng terminal được.
+    if a.thu:
+        print("Chạy thử đạt. Khoá thử đã huỷ, không có gì để điền vào app.")
+    else:
+        print("KHOÁ CÔNG KHAI (điền vào plugins.updater.pubkey):")
+        print(pub)
+    return 0
 
 
 if __name__ == "__main__":

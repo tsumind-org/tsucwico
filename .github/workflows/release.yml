@@ -293,7 +293,7 @@ jobs:
           ls -1 | grep -v '^SHA256SUMS' | sort | xargs sha256sum > SHA256SUMS.txt
           cat SHA256SUMS.txt
           cosign sign-blob --yes --bundle SHA256SUMS.txt.sigstore.json SHA256SUMS.txt
-          npx --yes @tauri-apps/cli@2 signer sign SHA256SUMS.txt
+          npx --yes @tauri-apps/cli@2.13.1 signer sign SHA256SUMS.txt
           gh release upload "$tag" SHA256SUMS.txt SHA256SUMS.txt.sigstore.json SHA256SUMS.txt.sig --clobber
 
       - name: Attest the release files

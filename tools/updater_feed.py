@@ -24,6 +24,7 @@ Commands (release.yml):
 from __future__ import annotations
 
 import argparse
+import base64
 import copy
 import importlib.util
 import json
@@ -83,6 +84,13 @@ def package(directory: pathlib.Path) -> bytes:
     return found[0].read_bytes()
 
 
+def signed_version(signature: str) -> str | None:
+    """The version inside the signed comment; copies built with requireSignedVersion compare it with the feed's."""
+    lines = base64.b64decode(signature).decode("utf-8").splitlines()
+    fields = lines[2].removeprefix("trusted comment: ").split("\t")
+    return next((f.removeprefix("version:") for f in fields if f.startswith("version:")), None)
+
+
 def verify_feed(feed: dict, data: bytes, pubkey: str) -> None:
     """Every platform of the feed must carry a good signature of `data` under `pubkey`."""
     platforms = feed.get("platforms") or {}
@@ -92,6 +100,9 @@ def verify_feed(feed: dict, data: bytes, pubkey: str) -> None:
         problem = _minisign_verify(pubkey, data, platform.get("signature", ""))
         if problem:
             raise FeedError(f"{name}: installed copies would reject this package ({problem})")
+        signed = signed_version(platform["signature"])
+        if signed != feed.get("version"):
+            raise FeedError(f"{name}: the signature names version {signed}, the feed {feed.get('version')}")
 
 
 def split(state: dict, conf: dict, legacy: str, directory: pathlib.Path,

@@ -31,8 +31,13 @@ App chỉ nhận gói cập nhật ký bằng đúng một khoá minisign, ghim 
 2. PR: điền khoá công khai mới vào `tauri.conf.json`, đổi endpoint sang `latest-2026b.json`, sửa tên kênh ở `SECURITY.md` và
    `docs/CODE-SIGNING-POLICY.md`, nâng phiên bản.
 3. Gắn thẻ, thử nâng cấp trên Windows từ 26.11.1002 và 26.8.1901 (`docs/RELEASING.md` mục 5), chủ dự án Publish.
-4. PR ngay sau: `frozen_at` bằng thẻ vừa phát hành, cập nhật tuyên bố liên tục khoá theo khuôn `v: 2`. Rồi gỡ secret khoá cũ
-   khỏi Environment `ky-updater` và gửi phiếu `WEB` cho website chính.
+4. Đóng băng kênh cũ chỉ khi đã nâng cấp thật đạt từ bản đầu tiên ghim khoá mới lên bản kế tiếp: app cũ sẽ dừng ở bản ghi trong
+   `frozen_at`, nên bản đó phải tự cập nhật được. Trước lúc ấy cứ phát hành bình thường, mỗi bản ký hai khoá. Các việc:
+   - Trước hết sửa `ky-tuyen-bo-lien-tuc-khoa.yml` để ký tuyên bố khuôn `v: 2` bằng cả hai khoá (hiện chỉ ký bằng khoá cũ). Khoá
+     cũ giữ id `tsucwico-updater`, vì `updater-feeds.json` tra theo id này; khoá mới dùng id khác.
+   - PR: `frozen_at` bằng thẻ đã thử, cập nhật tuyên bố. Rồi gỡ secret khoá cũ khỏi Environment `ky-updater`, gửi phiếu `WEB`.
+5. Cần mở lại kênh cũ (bản đóng băng có lỗi): đặt lại secret khoá cũ bằng `scripts/ky-updater.sh --day-ci`, đưa `frozen_at` về
+   `null`, phát hành bản mới. Vì vậy `MUST` giữ gói `age` của khoá cũ sau khi gỡ secret.
 
 ## Hệ quả
 

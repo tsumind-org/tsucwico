@@ -132,6 +132,16 @@ with tempfile.TemporaryDirectory() as TMP:
     (d / "second-setup.exe").write_bytes(b"x")
     check("two installers: refused", refused(uf.split, state(), conf(), OLD.pub, d, legacy_sig=sig))
 
+    d, _ = draft(FIRST)
+    side = d / "legacy.sig"
+    side.write_text(OLD.sign(uf.package(d), NEXT))
+    check("legacy signature names another version: refused", refused(uf.split, state(), conf(), OLD.pub, d, legacy_sig=side))
+    d, sig = draft(FIRST)
+    feed = json.loads((d / "latest.json").read_text())
+    (d / "latest.json").write_text(json.dumps({**feed, "version": NEXT}))
+    check("feed names another version than the signature: refused",
+          refused(uf.split, state(), conf(), OLD.pub, d, legacy_sig=sig))
+
     LATER = "26.12.3001"
     d, _ = draft(LATER)
     uf.split(state("v" + NEXT), conf(), OLD.pub, d, frozen_dir=frozen)
