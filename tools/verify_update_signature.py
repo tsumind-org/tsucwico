@@ -43,8 +43,17 @@ TAURI_CONF = ROOT / "app" / "src-tauri" / "tauri.conf.json"
 PREHASHED = b"ED"
 
 
-def load_public_key() -> tuple[bytes, bytes]:
-    """The key id and Ed25519 public key the application was built with."""
+KEYS = ROOT / "docs" / "key-continuity" / "tsucwico.json"
+FEEDS = ROOT / "docs" / "key-continuity" / "updater-feeds.json"
+
+
+def load_public_key(legacy: bool = False) -> tuple[bytes, bytes]:
+    """The key id and Ed25519 public key the application was built with, or the legacy key (ADR-0006)."""
+    if legacy:
+        wanted = json.loads(FEEDS.read_text())["legacy_key"]
+        pubkey_b64 = next(k["public_key"] for k in json.loads(KEYS.read_text())["keys"] if k["id"] == wanted)
+        raw = base64.b64decode(base64.b64decode(pubkey_b64).decode().strip().splitlines()[-1])
+        return raw[2:10], raw[10:42]
     conf = json.loads(TAURI_CONF.read_text())
     try:
         pubkey_b64 = conf["plugins"]["updater"]["pubkey"]
@@ -94,12 +103,13 @@ def main() -> int:
         type=pathlib.Path,
         help="a directory containing the installers and their .sig files",
     )
+    parser.add_argument("--legacy", action="store_true", help="verify with the previous updater key (ADR-0006)")
     args = parser.parse_args()
 
     if not args.directory.is_dir():
         sys.exit(f"not a directory: {args.directory}")
 
-    key_id, public_key = load_public_key()
+    key_id, public_key = load_public_key(args.legacy)
     print(f"  application expects key {key_id.hex()}\n")
 
     signatures = sorted(args.directory.rglob("*.sig"))

@@ -75,6 +75,29 @@ jobs:
         shell: bash
         run: python3 tools/test_version.py
 
+      # ADR-0006. The build signs with the key tauri.conf.json pins; the legacy key only re-signs the
+      # finished package for copies that still pin it. A missing secret must stop here, not mid-build.
+      - name: Updater keys gate
+        shell: bash
+        env:
+          HAS_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_2026B != '' && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD_2026B != '' }}
+          HAS_LEGACY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD != '' }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASING: ${{ startsWith(github.ref, 'refs/tags/') || inputs.publish }}
+        run: |
+          set -euo pipefail
+          [ "$HAS_KEY" = true ] || { echo "::error::the 2026B updater key is not in the ky-updater Environment yet (ADR-0006, step 1)"; exit 1; }
+          if [ "$RELEASING" = true ]; then
+            python3 tools/updater_feed.py check
+            frozen=$(python3 tools/updater_feed.py frozen-at)
+            if [ -z "$frozen" ]; then
+              [ "$HAS_LEGACY" = true ] || { echo "::error::the legacy key is gone but frozen_at is empty (ADR-0006, step 4)"; exit 1; }
+            else
+              draft=$(gh release view "$frozen" --json isDraft --jq .isDraft)
+              [ "$draft" = false ] || { echo "::error::frozen_at names $frozen, which is not published"; exit 1; }
+            fi
+          fi
+
       - name: Version as users see it
         id: ver
         shell: bash
@@ -130,8 +153,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Signs the update payload so installed copies will accept it.
           # Not the same as Authenticode - see docs/SIGNING.md.
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_2026B }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD_2026B }}
         with:
           projectPath: app/src-tauri
           tagName: ${{ github.ref_name }}
@@ -155,8 +178,8 @@ jobs:
         uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_2026B }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD_2026B }}
         with:
           projectPath: app/src-tauri
           args: --verbose
@@ -217,6 +240,33 @@ jobs:
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         if: startsWith(github.ref, 'refs/tags/') || inputs.publish
 
+      # Two feeds (ADR-0006). updater_feed.py verifies each one under the key its readers pin, so a
+      # wrong secret or public key stops here while the release is still a draft.
+      - name: Write the two update feeds
+        if: startsWith(github.ref, 'refs/tags/') || inputs.publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LEGACY_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          LEGACY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APP_VERSION: ${{ steps.ver.outputs.semver }}
+        run: |
+          set -euo pipefail
+          tag="${{ github.ref_name }}"
+          rm -rf dist-feed dist-legacy && mkdir dist-feed dist-legacy
+          gh release download "$tag" -D dist-feed -p '*-setup.exe' -p 'latest.json'
+          frozen=$(python3 tools/updater_feed.py frozen-at)
+          if [ -z "$frozen" ]; then
+            cp dist-feed/*-setup.exe dist-legacy/setup.exe
+            TAURI_SIGNING_PRIVATE_KEY="$LEGACY_KEY" TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$LEGACY_PASSWORD" \
+              npx --yes @tauri-apps/cli@2.13.1 signer sign --app-version "$APP_VERSION" dist-legacy/setup.exe > /dev/null
+            python3 tools/updater_feed.py split --dir dist-feed --legacy-sig dist-legacy/setup.exe.sig
+          else
+            gh release download "$frozen" -D dist-legacy -p '*-setup.exe' -p 'latest.json'
+            python3 tools/updater_feed.py split --dir dist-feed --frozen-dir dist-legacy
+          fi
+          gh release upload "$tag" dist-feed/latest*.json --clobber
+
       # SHA256SUMS.txt lists every file a user can download from the release,
       # under the names it was uploaded with. Scoop and winget take their hashes
       # from it rather than from a copy. Two signatures over it:
@@ -232,13 +282,13 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_2026B }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD_2026B }}
         run: |
           set -euo pipefail
           tag="${{ github.ref_name }}"
           rm -rf dist-release && mkdir dist-release
-          gh release download "$tag" -D dist-release -p '*.exe' -p '*.sig' -p 'latest.json' -p '*.spdx.json'
+          gh release download "$tag" -D dist-release -p '*.exe' -p '*.sig' -p 'latest*.json' -p '*.spdx.json'
           cd dist-release
           ls -1 | grep -v '^SHA256SUMS' | sort | xargs sha256sum > SHA256SUMS.txt
           cat SHA256SUMS.txt

@@ -61,6 +61,14 @@ version permanently; the only remedy is asking each of them to download and
 run a new installer by hand. `~/.tsudev-cwico/README.md` says the same thing
 next to the key itself.
 
+### Rotating it
+
+Releases are signed with the key they pin; copies that pin the previous key
+read a second feed whose signature comes from that key:
+[ADR-0006](adr/0006-doi-khoa-updater-bang-hai-kenh.md).
+`tools/updater_feed.py` stops the release when a package does not verify under
+the key its readers pin.
+
 ### Verifying a release actually got signed
 
 Two layers:

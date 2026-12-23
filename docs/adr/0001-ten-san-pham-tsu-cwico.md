@@ -32,7 +32,7 @@ bản cài thứ hai.
 **Giữ có chủ đích** (bản đã cài hoặc dữ liệu người dùng phụ thuộc):
 
 - `identifier` Tauri `com.tsudev.cwico` - đổi thì updater và thư mục dữ liệu WebView coi là app khác.
-- Khóa công khai updater - bản đã cài chỉ nhận gói ký bằng khóa này.
+- Khóa công khai updater - bản đã cài chỉ nhận gói ký bằng khóa này. (Từ 23/12/2026: đổi được bằng hai kênh cập nhật, ADR-0006.)
 - Mã winget `tsudev.cwico` - mã đã công bố không đổi (`PACKAGING.md` mục 2); chỉ `PackageName` đổi thành `Tsu Cwico`.
 - Lệnh `cwico` / tệp `cwico.exe`, tên crate `cwico-*` - không mang tên cũ `tsudev-cwico`, đổi chỉ làm gãy script.
 - Thư mục sao lưu `%LOCALAPPDATA%\tsudev-cwico\backups` - chứa `.reg` và nhật ký giao dịch để khôi phục; di chuyển

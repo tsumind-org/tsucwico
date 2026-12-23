@@ -1,0 +1,40 @@
+# ADR-0006: Đổi khoá updater bằng hai kênh cập nhật
+
+- **Trạng thái**: chấp nhận, 23/12/2026 (chủ dự án yêu cầu)
+- **Thay**: phần "giữ khoá công khai updater" của ADR-0001 mục 2
+
+## Bối cảnh
+
+App chỉ nhận gói cập nhật ký bằng đúng một khoá minisign, ghim trong `plugins.updater.pubkey`. Đổi khoá thẳng thì mọi bản
+đã cài từ chối gói mới. ADR-0001 vì vậy cấm đổi khoá, và sản phẩm không có cách nào thay khoá khi cần.
+
+## Quyết định
+
+1. Khoá mới có hậu tố `2026B`, chỉ chủ dự án sinh bằng `scripts/sinh-khoa-updater-2026b.py`. Script cất hai bản mã hoá ở hai
+   ổ khác nhau trước khi đặt secret; không ghi đè secret đang dùng.
+2. Mọi bản phát hành ký bằng khoá mà `tauri.conf.json` ghim. Có hai kênh, trạng thái ở `docs/key-continuity/updater-feeds.json`:
+
+   | App đang ghim | Kênh đọc | Nội dung |
+   | --- | --- | --- |
+   | khoá mới | `latest-2026b.json` | bản mới nhất, chữ ký khoá mới |
+   | khoá cũ | `latest.json` | cùng gói đó, ký thêm một lần bằng khoá cũ |
+
+3. Khi thôi dùng khoá cũ: ghi thẻ bản cuối cùng nó ký vào `frozen_at`. Từ đó `latest.json` chép nguyên từ bản ấy; app cũ lên bản
+   ấy trước, rồi mới lên bản mới nhất.
+4. `tools/updater_feed.py` kiểm từng kênh bằng khoá mà người đọc kênh đó ghim. Khoá công khai không khớp secret, thiếu chữ ký cũ
+   hay thiếu bản đóng băng đều dừng khi Release còn là nháp. Hai tệp đính vào mọi Release vì app hỏi `releases/latest/download/`.
+
+## Các bước
+
+1. Chủ dự án: `python3 scripts/sinh-khoa-updater-2026b.py --ban-cat-2 <thư mục trên ổ rời>`. Hỏng giữa chừng, khi khoá mới chưa
+   vào bản phát hành nào: xoá hai gói `age` và secret `_2026B` vừa tạo rồi chạy lại.
+2. PR: điền khoá công khai mới vào `tauri.conf.json`, đổi endpoint sang `latest-2026b.json`, sửa tên kênh ở `SECURITY.md` và
+   `docs/CODE-SIGNING-POLICY.md`, nâng phiên bản.
+3. Gắn thẻ, thử nâng cấp trên Windows từ 26.11.1002 và 26.8.1901 (`docs/RELEASING.md` mục 5), chủ dự án Publish.
+4. PR ngay sau: `frozen_at` bằng thẻ vừa phát hành, cập nhật tuyên bố liên tục khoá theo khuôn `v: 2`. Rồi gỡ secret khoá cũ
+   khỏi Environment `ky-updater` và gửi phiếu `WEB` cho website chính.
+
+## Hệ quả
+
+- `MUST NOT` xoá hay thay tệp của Release ghi ở `frozen_at`: kênh cũ chỉ vào đó.
+- Từ khi gộp PR này tới hết bước 1, `release.yml` dừng ở cổng khoá. Đúng chủ đích: không phát hành thêm bản ghim khoá cũ.
