@@ -2,7 +2,7 @@
 // no IPC here, so `npm test` can pin the rule: nothing opens until the user
 // confirms, and a confirmation opens exactly once.
 
-export type Destination = "home" | "product" | "download" | "support";
+export type Destination = "home" | "product" | "download";
 
 export interface ExternalRequest {
   url: string;
@@ -60,7 +60,7 @@ export function createExternalGate(open: (url: string) => Promise<void>) {
   };
 }
 
-const DESTINATION = { home: "trang chủ", product: "trang sản phẩm", download: "trang tải về", support: "trang đồng hành" };
+const DESTINATION = { home: "trang chủ", product: "trang sản phẩm", download: "trang tải về" };
 
 export function confirmText(request: ExternalRequest) {
   const what = DESTINATION[request.destination];
@@ -70,20 +70,5 @@ export function confirmText(request: ExternalRequest) {
     body: "TsuCwico sẽ mở trình duyệt của bạn tới địa chỉ dưới đây. Bạn có thể quay lại TsuCwico bất cứ lúc nào.",
     primary: `Mở ${what}`,
     cancel: "Huỷ",
-  };
-}
-
-// Verbatim in Vietnamese: UNG_HO_VA_MO_NGOAI_APP.md section 2 (ADR-0038).
-export function supportText() {
-  return {
-    button: "Đồng hành",
-    title: "Mời tác giả ly cà phê",
-    paragraphs: [
-      "TsuCwico miễn phí và không quảng cáo. Nếu TsuCwico giúp bạn tiết kiệm thời gian, hãy mời tác giả một ly cà phê để có thêm động lực duy trì và phát triển TsuCwico.",
-      "Đồng hành là tự nguyện và không mở khoá gì thêm: mọi tính năng vẫn miễn phí cho tất cả mọi người.",
-      "Kênh đồng hành chỉ được công bố tại tsumind.com.",
-    ],
-    primary: "Mở trang đồng hành",
-    close: "Đóng",
   };
 }

@@ -97,10 +97,5 @@ pub const DOWNLOAD_URL: &str = "https://cwico.tsumind.com/tai-ve/";
 /// (BRAND_ASSETS 15.5).
 pub const MAKER_URL: &str = "https://tsumind.com";
 
-/// The ecosystem's single donation page (PRODUCT_POLICY 7.4), tagged with this
-/// product's `client_id`. The desktop app only opens it in the browser: no
-/// account number or QR code is ever built in, and donating unlocks nothing.
-pub const DONATE_URL: &str = "https://tsumind.com/ung-ho?app=tsucwico";
-
 /// Crate version, mirroring the workspace version.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
