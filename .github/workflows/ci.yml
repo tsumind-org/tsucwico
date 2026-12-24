@@ -90,6 +90,9 @@ jobs:
         # ADR-0003 section 12: release.yml relies on it to prove --remap-path-prefix worked.
         run: python3 tools/test_check_build_paths.py
 
+      - name: Check the two update feeds used by release.yml (ADR-0006)
+        run: python3 tools/test_updater_feed.py
+
   ui:
     name: Front end
     runs-on: ubuntu-latest
