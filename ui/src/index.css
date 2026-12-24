@@ -160,18 +160,6 @@ body {
   animation: cwico-sweep 1.4s ease-in-out infinite;
 }
 
-/* Supporter badge (tsumind-standards assets/badges/tsu-badge-donor-*.svg). */
-.tsu-badge-donor {
-  background: #ccfbf1;
-  border-color: #0f766e;
-  color: #134e4a;
-}
-:root[data-theme="dark"] .tsu-badge-donor {
-  background: #042f2e;
-  border-color: #2dd4bf;
-  color: #99f6e4;
-}
-
 /* Signature motif `luoi-quet` (DESIGN_SYSTEM 1.2.4): static horizontal scan
    lines in the product accent + a soft glow; lines cover 1/8 of the area
    (12.5% <= 15%) and fade out top and bottom, so text contrast holds. */

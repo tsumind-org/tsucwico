@@ -20,6 +20,8 @@
 ^scripts/check-standards.sh:
 # tệp do bộ quy ước đồng bộ (không sửa tay)
 ^scripts/sync-standards.sh:
+# miễn trừ cổng liên kết GitHub: nhắc địa chỉ cũ trong bản kê đã ký
+^\.standards-lien-ket-github-bo-qua:
 # bản quyền chủ sở hữu - chủ dự án tự quyết định đổi (cổng bản quyền)
 ^LICENSE:
 

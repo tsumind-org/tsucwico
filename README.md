@@ -393,13 +393,6 @@ không hề đồng ý đánh đổi.
 
 ---
 
-## Ủng hộ
-
-TsuCwico miễn phí và sẽ luôn miễn phí. Nếu công cụ giúp ích cho bạn, có thể ủng
-hộ TsuMIND tại **[tsumind.com/ung-ho](https://tsumind.com/ung-ho)** - tự nguyện,
-100% tới nhà phát triển, không mở khóa tính năng nào. Hộp Giới thiệu trong app
-trỏ về cùng trang đó; không bản phát hành nào chứa thông tin thanh toán.
-
 ## Tên gọi
 
 Đến bản 26.11.1002 sản phẩm tên `tsudev-cwico`; nay là **TsuCwico** (repo
