@@ -76,6 +76,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 24/12/2026 - **Hết địa chỉ GitHub người dùng thấy** (ADR-0046): gợi ý cập nhật của CLI và màn lỗi giao diện nay dẫn trang tải về, contact@tsumind.com; lớp máy của trình cập nhật khai ở `.standards-lien-ket-github-bo-qua`.
 - 14/12/2026 - HD-0073 luồng cập nhật một chạm 2.7: #167 gộp (`cwico_core::selfupdate` + 6 ca, CI 12/12 kể cả Windows build); `check-install-update.sh` còn 2 lỗi chờ XD-0066.
 - 14/12/2026 - RQ1 rà quét sâu: #160, #161 gộp (rà độc lập opus ĐẠT); đóng 12 PR Dependabot; THREAT_MODEL mục 5 rủi ro chấp nhận; phiếu RQ1 ĐÓNG.
 - 01/12/2026 - Phiên tsucwico (INT1-2): app tải bản kê song song `latest.json` (client riêng 5 giây, không chuyển hướng,

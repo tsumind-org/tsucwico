@@ -52,6 +52,7 @@ import {
   gateToShow,
   shouldApplyRecheck,
 } from "./gate";
+import { withoutUrls } from "./external";
 import { Button, Notice, Panel, ProgressBar } from "./components/primitives";
 import { formatBytes } from "./i18n";
 
@@ -588,7 +589,7 @@ export default function App() {
                 className="selectable mt-1 block font-mono text-[11px]"
                 style={{ color: "var(--text-muted)" }}
               >
-                {update.checkError}
+                {withoutUrls(update.checkError)}
               </span>
             )}
           </Notice>

@@ -231,9 +231,6 @@ pub fn now_unix() -> i64 {
 // Offline gate: what the CLI decides with (ADR-0003 mục 11)
 // ---------------------------------------------------------------------------
 
-/// Releases page "Update now" falls back to when no verified URL is known.
-pub const RELEASES_URL: &str = "https://github.com/tsumind-org/tsucwico/releases/latest";
-
 /// The command a Scoop user runs to update (ADR-0003 mục 9).
 pub fn scoop_command() -> String {
     format!("scoop update {PRODUCT}")
@@ -289,16 +286,17 @@ pub fn lock_body_vi(latest: Option<&str>, current_semver: &str) -> String {
 }
 
 /// How to update this copy, as one line: the Scoop command, or a page to
-/// open - the verified, allow-listed URL of the lock, else [`RELEASES_URL`].
+/// open. The manifest may name a GitHub page, but a person is only ever shown a
+/// TsuMIND one (ADR-0036), else [`crate::DOWNLOAD_URL`].
 pub fn update_hint_vi(channel: Channel, gate: &Gate) -> String {
     if channel == Channel::Scoop {
         return format!("Cập nhật bằng lệnh: {}", scoop_command());
     }
     let url = match gate {
-        Gate::Locked { url: Some(url), .. } => allowed_update_url(url),
+        Gate::Locked { url: Some(url), .. } => crate::external::allowed_external_url(url),
         _ => None,
     }
-    .unwrap_or_else(|| RELEASES_URL.to_string());
+    .unwrap_or_else(|| crate::DOWNLOAD_URL.to_string());
     format!("Tải bản mới tại: {url}")
 }
 
@@ -656,15 +654,20 @@ mod tests {
             latest: None,
             url: Some(url.into()),
         };
-        let good = "https://github.com/tsumind-org/tsucwico/releases/tag/v26.12.0101";
+        let good = "https://tsumind.com/apps";
         assert_eq!(
             update_hint_vi(Channel::Github, &locked(good)),
             format!("Tải bản mới tại: {good}")
         );
-        assert_eq!(
-            update_hint_vi(Channel::Github, &locked("https://evil.example/x")),
-            format!("Tải bản mới tại: {RELEASES_URL}")
-        );
+        for unlisted in [
+            "https://evil.example/x",
+            "https://github.com/tsumind-org/tsucwico/releases/latest",
+        ] {
+            assert_eq!(
+                update_hint_vi(Channel::Github, &locked(unlisted)),
+                format!("Tải bản mới tại: {}", crate::DOWNLOAD_URL)
+            );
+        }
         assert_eq!(
             update_hint_vi(Channel::Scoop, &locked(good)),
             "Cập nhật bằng lệnh: scoop update tsucwico"
