@@ -46,8 +46,6 @@
 ^data/version-cases\.json:[0-9]*:.*tsudev-cwico-v26\.8\.19
 ^data/version-cases\.json:[0-9]*:.*tsudev-cwico-vYY\.M\.D
 ^docs/CODE-SIGNING-POLICY\.md:[0-9]*:.*%LOCALAPPDATA%\\tsudev-cwico
-^docs/CODE-SIGNING-POLICY\.md:[0-9]*:.*//github\.com/tsumind-tsudev
-^docs/CODE-SIGNING-POLICY\.md:[0-9]*:.*@tsumind-tsudev
 ^docs/CODE-SIGNING-POLICY\.md:[0-9]*:.*security@tsudev\.com\.
 ^docs/README\.vi\.md:[0-9]*:.*tsudev-cwico
 ^docs/README\.vi\.md:[0-9]*:.*tsudev-cwico-v
