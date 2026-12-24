@@ -29,7 +29,7 @@ edition      = "2021"
 # family; sha2 0.11 needs 1.88).
 # Re-check after dependency bumps: `cargo metadata` rust_version maximum.
 rust-version = "1.95"
-authors      = ["TsuMIND <contact@tsudev.com>"] # TMNC-EXCEPTION: email chờ TM10
+authors      = ["TsuMIND <contact@tsumind.com>"]
 homepage     = "https://tsumind.com"
 repository   = "https://github.com/tsumind-org/tsucwico"
 license      = "MIT"
