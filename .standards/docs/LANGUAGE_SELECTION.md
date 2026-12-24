@@ -1,4 +1,4 @@
-# CHỌN NGÔN NGỮ VÀ NỀN TẢNG THEO LOẠI PROJECT (v4.6.0)
+# CHỌN NGÔN NGỮ VÀ NỀN TẢNG THEO LOẠI PROJECT (v4.7.0)
 
 > **Bắt buộc** với mọi project/tool/phần mềm trong hệ sinh thái TsuMIND, áp dụng
 > cho cả lập trình viên và agent AI. Muốn đi ra ngoài bảng này thì theo quy trình
@@ -261,7 +261,7 @@ Chủ dự án chốt 02/12/2026 (thay bản v3.0.0 "GĐ1 Web/Windows/Android �
 
 | Định hướng sản phẩm | Thứ tự bắt buộc |
 | --- | --- |
-| Mọi dự án phát hành cho người dùng | **Website giới thiệu riêng** trước/cùng bản đầu: chuyên nghiệp, hiện đại, ưu tiên gọn gàng/tối giản, bố cục và khối tính năng không trùng sản phẩm khác (`PRODUCT_POLICY.md` 5.1) |
+| Mọi dự án phát hành cho người dùng | **Website giới thiệu riêng** trước/cùng bản đầu: chuyên nghiệp, hiện đại, ưu tiên gọn gàng/tối giản, được dùng giao diện website chung của hệ (`PRODUCT_POLICY.md` 5.1) |
 | Chỉ Windows | Website → phần mềm Windows **hoàn thiện**: tệp cài `.exe` (theo người dùng, ký) + lệnh cài qua terminal (`winget install --id <id> -e`, `scoop install tsumind/<app>`) + cập nhật một chạm + đủ quy ước hệ |
 | Windows + Android | Website → Windows (hoàn thiện, qua cổng) → Android |
 | Windows + Android + iOS/macOS/Linux | Website → Windows → Android → **DỪNG, hỏi chủ dự án** ngày bắt đầu từng nền tảng còn lại |
@@ -362,8 +362,8 @@ Mọi project mới `MUST` đi hết 8 bước sau **trước khi** viết dòng
    nhắc phương án nào khác.
 6. **Khởi tạo cấu trúc chuẩn** theo [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md)
    và checklist khởi tạo tại [`SECURITY_BASELINE.md`](SECURITY_BASELINE.md) mục 10.1.
-7. **Viết `docs/THREAT_MODEL.md`** bản đầu (mục 5.2 điểm 5) và đăng ký website sản phẩm `<ten>.tsumind.com` với
-   bố cục riêng (`PRODUCT_POLICY.md` mục 5.1).
+7. **Viết `docs/THREAT_MODEL.md`** bản đầu (mục 5.2 điểm 5) và đăng ký website sản phẩm `<ten>.tsumind.com` 
+   (giao diện: `PRODUCT_POLICY.md` mục 5.1).
 8. **Rà soát bởi ít nhất một người hoặc agent khác** trước khi merge cấu trúc
    khởi tạo vào nhánh chính.
 
@@ -384,6 +384,16 @@ Khi project cần ngôn ngữ/framework nằm ngoài bảng (mức ⛔ hoặc ch
 3. Nếu cùng một ngoại lệ được chấp nhận từ **3 lần trở lên** cho cùng một loại
    nhu cầu, `MUST` mở đề xuất cập nhật chính thức bảng ở mục 2. Ngoại lệ lặp lại
    ba lần không còn là ngoại lệ - đó là quy ước đang thiếu.
+
+### 7.1. Mức chuẩn công cụ chung (ADR-0041, từ v4.7.0)
+
+Chọn xong ngôn ngữ thì phiên bản công cụ **không** tự chọn: mọi repo `MUST` ghim chính xác bản trong
+[`toolchains.json`](toolchains.json) (bản chuẩn N hoặc bản liền trước N-1) bằng tệp gốc của công cụ
+(`rust-toolchain.toml`, `.nvmrc`, `flutter-version`/`FLUTTER_VERSION`, `java-version`). `MUST NOT` ghim trôi (`stable`,
+`lts/*`, chỉ bản lớn). Lệch thì có 30 ngày từ ngày trung tâm nâng, `TRƯỢT` từ ngày thứ 30; dưới `toi_thieu_bao_mat` thì cổng đỏ ngay. Ngoại lệ có hạn:
+`.tsu/toolchain-ngoai-le.json`. Chỉ phiên điều phối bộ quy ước nâng mức chuẩn (mỗi tháng + ngay khi có vá bảo mật, bản thường
+chờ 7 ngày, thử 1-2 repo trước). Thư viện của dự án không bị ép cùng bản (lockfile + Dependabot, ADR-0004). Cổng: mục 5p của
+`check-standards.sh`.
 
 ---
 
