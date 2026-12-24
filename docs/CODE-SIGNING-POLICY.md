@@ -11,14 +11,15 @@
 ## Team roles
 
 TsuCwico is maintained by a single person, who therefore holds all three
-roles. Should the project gain additional maintainers, this section is updated
+roles. That person uses one GitHub account for day-to-day work and a separate
+one to approve signing. Should the project gain additional maintainers, this section is updated
 before their first merge.
 
 | Role | Who | What they may do |
 |---|---|---|
-| **Author** | [@tsumind-tsudev](https://github.com/tsumind-tsudev) (Tsu) | Commit directly to `main` |
-| **Reviewer** | [@tsumind-tsudev](https://github.com/tsumind-tsudev) (Tsu) | Approve contributions from outside the team |
-| **Approver** | [@tsumind-tsudev](https://github.com/tsumind-tsudev) (Tsu) | Authorise a release build to be signed |
+| **Author** | [@tsumind-dev](https://github.com/tsumind-dev) (Tsu) | Commit directly to `main` |
+| **Reviewer** | [@tsumind-dev](https://github.com/tsumind-dev) (Tsu) | Approve contributions from outside the team |
+| **Approver** | [@nguyentrangtinhsu](https://github.com/nguyentrangtinhsu) (Tsu) | Authorise a release build to be signed |
 
 All accounts with write access to the repository, and to any signing service,
 have multi-factor authentication enabled.
