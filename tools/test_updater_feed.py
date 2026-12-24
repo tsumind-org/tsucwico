@@ -181,7 +181,9 @@ with tempfile.TemporaryDirectory() as TMP:
     d, sig = draft(LATER)
     check("frozen: missing files of the frozen release: refused",
           refused(uf.split, state("v" + NEXT), conf(), OLD.pub, d, legacy_sig=sig))
-    bad, _ = draft(NEXT)  # its latest.json carries the new key's signature
+    bad, bad_sig = draft(NEXT)
+    uf.split(state(), conf(), OLD.pub, bad, legacy_sig=bad_sig)
+    (bad / "latest.json").write_bytes((bad / FEED).read_bytes())  # complete, but the new key signed the legacy feed
     check("frozen: a release the legacy key did not sign: refused",
           refused(uf.split, state("v" + NEXT), conf(), OLD.pub, d, frozen_dir=bad))
 

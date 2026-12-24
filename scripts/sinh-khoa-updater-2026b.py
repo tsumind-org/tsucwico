@@ -185,7 +185,7 @@ def main() -> int:
         else:
             for ten, gt in ((SECRET_KEY, khoa.read_bytes()), (SECRET_PW, mat_khau.encode())):
                 chay("gh", "secret", "set", ten, "-R", REPO, "--env", ENV, input=gt)
-            print(f"3/3 đã đặt {SECRET_KEY} và {SECRET_PW} vào Environment {ENV}")
+            print(f"3/3 đã đặt hai secret hậu tố _2026B vào Environment {ENV}")
             print("Rút USB an toàn: bấm Eject trong Windows trước khi rút.")
             print("Cất thêm danh tính `age` ở nơi ngoài máy này nếu chưa có.")
     finally:
