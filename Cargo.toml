@@ -46,7 +46,7 @@ tracing     = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 time        = { version = "0.3", features = ["formatting", "macros", "parsing"] }
 rayon       = "1.10"
-walkdir     = "2"
+walkdir     = "3"
 regex       = "1"
 base64      = "0.22"
 # Ed25519 check of the signed version manifest (ADR-0003 mục 2). Already in the

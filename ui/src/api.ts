@@ -134,7 +134,6 @@ export const externalGate = createExternalGate(async (url) => {
 export const PRODUCT_URL = "https://cwico.tsumind.com/";
 export const DOWNLOAD_URL = "https://cwico.tsumind.com/tai-ve/";
 export const MAKER_URL = "https://tsumind.com/";
-export const DONATE_URL = "https://tsumind.com/ung-ho?app=tsucwico";
 
 export function openProductSite(): Promise<boolean> {
   return externalGate.request({ url: PRODUCT_URL, destination: "product" });
@@ -146,10 +145,6 @@ export function openDownloadPage(): Promise<boolean> {
 
 export function openMakerSite(): Promise<boolean> {
   return externalGate.request({ url: MAKER_URL, destination: "home" });
-}
-
-export function openDonatePage(): Promise<boolean> {
-  return externalGate.request({ url: DONATE_URL, destination: "support" });
 }
 
 export async function openBackupDir(): Promise<void> {

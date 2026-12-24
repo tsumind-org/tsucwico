@@ -19,7 +19,7 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 import { Brand } from "./Brand";
 import { Button } from "./primitives";
 
-const ISSUES_URL = "https://github.com/tsumind-org/tsucwico/issues/new";
+const REPORT_TO = "contact@tsumind.com";
 
 interface State {
   error: Error | null;
@@ -53,12 +53,12 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
           <p className="mt-4 text-sm text-[var(--text-primary)]">
             Lỗi hiển thị không gỡ hay thay đổi gì trên máy. Nếu một lượt gỡ đang chạy, điểm khôi phục,
             bản sao lưu <code>.reg</code> và nhật ký giao dịch vẫn nằm trong thư mục sao lưu. Tải lại để
-            tiếp tục, và báo lỗi kèm nội dung bên dưới để dự án sửa.
+            tiếp tục, và gửi nội dung bên dưới tới địa chỉ thư này để dự án sửa.
           </p>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
-            A display error removes or changes nothing. Reload to continue, and report the text below.
+            A display error removes or changes nothing. Reload to continue, and send the text below to this address.
           </p>
-          <p className="mt-2 select-all text-sm text-[var(--text-secondary)]">{ISSUES_URL}</p>
+          <p className="mt-2 select-all text-sm text-[var(--text-secondary)]">{REPORT_TO}</p>
           <pre
             tabIndex={0}
             className="mt-4 max-h-40 overflow-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-sunken)] p-3 text-xs text-[var(--text-secondary)]"

@@ -35,22 +35,6 @@
       "ghi_chu": "Hồ sơ tự khai của dự án, mỗi tiêu chí kèm liên kết bằng chứng; tiêu chí phân tích động (dynamic_analysis) khai Unmet đúng thực tế."
     },
     {
-      "ma": "E2",
-      "ten": "OpenSSF Scorecard",
-      "ket_qua": "7.2/10",
-      "lien_ket": "https://scorecard.dev/viewer/?uri=github.com/tsumind-org/tsucwico",
-      "ngay_do": "2026-11-26",
-      "ghi_chu": "Chấm tự động thực hành bảo mật của repo. Điểm thấp: Code-Review 0 (một người bảo trì, không có người duyệt thứ hai), Fuzzing 0 (chưa có fuzz), Contributors 0, Branch-Protection 3, Vulnerabilities 4: 6 cảnh báo RustSec trong phụ thuộc gián tiếp (5 gói thôi bảo trì - chrono, proc-macro-error, zbus_names, zvariant, zvariant_derive - và glib RUSTSEC-2024-0429); cả 6 chỉ có trong bản build Linux của thư viện giao diện, không có trong bản Windows (kiểm bằng cargo tree --target x86_64-pc-windows-msvc)."
-    },
-    {
-      "ma": "E3",
-      "ten": "Bản phát hành 26.11.1002: SHA-256 và chữ ký gói cập nhật",
-      "ket_qua": "Có tệp SHA256SUMS.txt; bộ cài NSIS và MSI kèm chữ ký minisign (.sig) mà trình cập nhật bắt buộc kiểm",
-      "lien_ket": "https://github.com/tsumind-org/tsucwico/releases/tag/tsudev-cwico-v26.11.10.2",
-      "ngay_do": "2026-11-26",
-      "ghi_chu": "Cách tự kiểm ở mục \"Tự kiểm bản tải về\" bên dưới."
-    },
-    {
       "ma": "E3",
       "ten": "VirusTotal - bộ cài MSI 26.11.1002",
       "ket_qua": "0/62 engine gắn cờ",
@@ -72,13 +56,6 @@
       "lien_ket": "https://www.virustotal.com/gui/file/53d9967a0736aa6e96e5d3d9031a2b0a24cade9168354d15ee3c07e084dea5de",
       "ngay_do": "2026-11-22",
       "ghi_chu": "Công cụ dọn dẹp Windows (sửa registry, tắt dịch vụ) dễ bị nhận diện heuristic; bản dòng lệnh của bản kế tiếp 26.11.1901 đo 0/64 ngày 19/11/2026."
-    },
-    {
-      "ma": "E10",
-      "ten": "Báo lỗ hổng riêng tư trên GitHub",
-      "ket_qua": "Đang bật; có chính sách SECURITY.md",
-      "lien_ket": "https://github.com/tsumind-org/tsucwico/security",
-      "ngay_do": "2026-11-26"
     }
   ],
   "chua_co": [
@@ -89,7 +66,7 @@
     },
     {
       "ma": "E3",
-      "ten": "Chứng thực nguồn gốc build (GitHub attestation) và SHA256SUMS có chữ ký",
+      "ten": "Chứng thực nguồn gốc build và SHA256SUMS có chữ ký",
       "ly_do": "Chưa có trên bản đang phát hành 26.11.1002. Quy trình phát hành đã bổ sung (chứng thực build, SBOM, SHA256SUMS ký và Sigstore) từ bản 26.11.1901, đang chờ kiểm thử nâng cấp trên Windows trước khi phát hành."
     },
     {

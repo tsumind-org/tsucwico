@@ -13,7 +13,6 @@ import { formatBytes, formatDate, translator } from "../i18n";
 import { Brand, MakerBrand } from "./Brand";
 import { Button, Notice, Panel } from "./primitives";
 import { exportData, openBackupDir, openProductSite } from "../api";
-import { SupportButton } from "./SupportButton";
 
 export function AboutView({
   info,
@@ -69,7 +68,6 @@ export function AboutView({
           <Button variant="primary" onClick={() => void openProductSite()}>
             {t("about.website")} ↗
           </Button>
-          <SupportButton />
         </div>
         <p className="flex items-center gap-1.5 text-[12px]" style={{ color: "var(--text-muted)" }}>
           {t("about.madeBy")} <MakerBrand size="sm" />
