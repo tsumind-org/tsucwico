@@ -249,10 +249,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LEGACY_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           LEGACY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          TAG: ${{ github.ref_name }}
           APP_VERSION: ${{ steps.ver.outputs.semver }}
         run: |
           set -euo pipefail
-          tag="${{ github.ref_name }}"
+          tag="$TAG"
           rm -rf dist-feed dist-legacy && mkdir dist-feed dist-legacy
           gh release download "$tag" -D dist-feed -p '*-setup.exe' -p 'latest.json'
           frozen=$(python3 tools/updater_feed.py frozen-at)
@@ -262,7 +263,7 @@ jobs:
               npx --yes @tauri-apps/cli@2.13.1 signer sign --app-version "$APP_VERSION" dist-legacy/setup.exe > /dev/null
             python3 tools/updater_feed.py split --dir dist-feed --legacy-sig dist-legacy/setup.exe.sig
           else
-            gh release download "$frozen" -D dist-legacy -p '*-setup.exe' -p 'latest.json'
+            gh release download "$frozen" -D dist-legacy -p '*-setup.exe' -p 'latest*.json'
             python3 tools/updater_feed.py split --dir dist-feed --frozen-dir dist-legacy
           fi
           gh release upload "$tag" dist-feed/latest*.json --clobber

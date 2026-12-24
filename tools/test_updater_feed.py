@@ -60,7 +60,7 @@ class Signer:
 OLD, NEW, OTHER = Signer(1), Signer(2), Signer(3)
 FIRST, NEXT = "26.12.2801", "26.12.2901"
 FEED = "latest-2026b.json"
-URL = "https://github.com/o/r/releases/latest/download/"
+URL = uf.RELEASES + "/latest/download/"
 
 
 def state(frozen=None):
@@ -76,7 +76,7 @@ def draft(version: str, signer: Signer = NEW, legacy: Signer = OLD):
     d = pathlib.Path(tempfile.mkdtemp(dir=TMP))
     data = f"installer {version}".encode()
     (d / f"tsucwico_{version}_windows-x64-setup.exe").write_bytes(data)
-    entry = {"signature": signer.sign(data, version), "url": version}
+    entry = {"signature": signer.sign(data, version), "url": f"{uf.RELEASES}/download/v{version}/setup.exe"}
     (d / "latest.json").write_text(json.dumps({"version": version, "platforms": {
         "windows-x86_64": entry, "windows-x86_64-nsis": entry}}))
     side = pathlib.Path(tempfile.mkdtemp(dir=TMP)) / "legacy.sig"
@@ -106,6 +106,14 @@ def version(d, name):
 with tempfile.TemporaryDirectory() as TMP:
     check("legacy key still pinned: refused", refused(uf.check, state(), conf(OLD), OLD.pub))
     check("legacy endpoint still used: refused", refused(uf.check, state(), conf(feed="latest.json"), OLD.pub))
+    for name, key in (("empty", ""), ("placeholder", "PUT-KEY-HERE"), ("legacy key with a newline", OLD.pub + "\n")):
+        bad_conf = conf()
+        bad_conf["plugins"]["updater"]["pubkey"] = key
+        check(f"pinned key {name}: refused", refused(uf.check, state(), bad_conf, OLD.pub))
+    for name, url in (("http", (URL + FEED).replace("https", "http")), ("another repo", (URL + FEED).replace("tsumind-org", "x"))):
+        bad_conf = conf()
+        bad_conf["plugins"]["updater"]["endpoints"].append(url)
+        check(f"endpoint on {name}: refused", refused(uf.check, state(), bad_conf, OLD.pub))
     check("new key and endpoint: accepted", not refused(uf.check, state(), conf(), OLD.pub))
 
     for v in (FIRST, NEXT):  # any number of releases before freezing, none of them special
@@ -148,6 +156,28 @@ with tempfile.TemporaryDirectory() as TMP:
     check("frozen: old copies stay on the last release they can install",
           (d / "latest.json").read_bytes() == (frozen / "latest.json").read_bytes() and accepts(OLD, d, "latest.json", frozen))
     check("frozen: that release then takes the newest one", version(d, FEED) == LATER and accepts(NEW, d, FEED))
+    for name, change in (("only pins the legacy key", lambda b: b.unlink()),
+                         ("names another version in its new feed", lambda b: b.write_text(b.read_text().replace(NEXT, FIRST))),
+                         ("has a new feed signed by another key", lambda b: b.write_text(json.dumps({
+                             "version": NEXT, "platforms": {"windows-x86_64": {
+                                 "signature": OTHER.sign(uf.package(b.parent), NEXT), "url": f"{uf.RELEASES}/download/v1/x"}}})))):
+        stop, stop_sig = draft(NEXT)
+        uf.split(state(), conf(), OLD.pub, stop, legacy_sig=stop_sig)
+        change(stop / FEED)
+        d, _ = draft(LATER)
+        before = (d / "latest.json").read_bytes()
+        check(f"frozen: a release that {name}: refused, nothing written",
+              refused(uf.split, state("v" + NEXT), conf(), OLD.pub, d, frozen_dir=stop)
+              and (d / "latest.json").read_bytes() == before and not (d / FEED).exists())
+    d, _ = draft(FIRST)
+    feed = json.loads((d / "latest.json").read_text())
+    api = "https://api.github.com/repos/{}/tsucwico/releases/assets/7298"
+    for name, url, ok in (("the API form tauri-action writes", api.format("tsumind-org"), True), ("another owner", api.format("x"), False),
+                          ("another host", "https://example.com/setup.exe", False)):
+        feed["platforms"]["windows-x86_64"]["url"] = url
+        check(f"package URL, {name}: {'accepted' if ok else 'refused'}",
+              refused(uf.verify_feed, feed, uf.package(d), NEW.pub) != ok)
+
     d, sig = draft(LATER)
     check("frozen: missing files of the frozen release: refused",
           refused(uf.split, state("v" + NEXT), conf(), OLD.pub, d, legacy_sig=sig))

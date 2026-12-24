@@ -105,16 +105,26 @@ def ky_thu(khoa: pathlib.Path, mat_khau: str, pub: str, tam: pathlib.Path) -> No
         dung(f"chữ ký thử không đạt: {loi}")
 
 
+def kiem_nguoi_chay() -> None:
+    """Khoá thật chỉ do chủ dự án sinh, ở terminal thật, không qua agent."""
+    if any(os.environ.get(b) for b in ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT")):
+        dung("không sinh khoá thật trong phiên agent; mở cửa sổ terminal riêng")
+    if not (sys.stdin.isatty() and sys.stdout.isatty()):
+        dung("cần chạy trực tiếp ở terminal, không qua ống hay tệp")
+
+
 def kiem_noi_2(thu_muc: pathlib.Path) -> None:
     """Bản cất thứ hai phải sống sót khi máy này hỏng: khác ổ với $HOME, không phải RAM, không phải ổ C (nơi WSL đặt VHDX)."""
     if thu_muc.stat().st_dev == pathlib.Path.home().stat().st_dev:
         dung("--ban-cat-2 nằm cùng ổ với $HOME")
-    if chay("stat", "-f", "-c", "%T", str(thu_muc), text=True).stdout.strip() in ("tmpfs", "ramfs"):
-        dung("--ban-cat-2 nằm trong RAM, tắt máy là mất")
+    if chay("stat", "-f", "-c", "%T", str(thu_muc), text=True).stdout.strip() in ("tmpfs", "ramfs", "overlayfs"):
+        dung("--ban-cat-2 nằm trong RAM hoặc lớp tạm, tắt máy là mất")
     that = thu_muc.resolve()
     if that.parts[:3] == ("/", "mnt", "c"):
         dung("--ban-cat-2 ở ổ C, cùng ổ vật lý với đĩa của WSL; dùng USB hoặc ổ rời")
-    print(f"Bản cất thứ hai: {that} (phải là ổ rời, cất ngoài máy này)")
+    print(f"Bản cất thứ hai: {that}")
+    if input("Đây phải là USB hoặc ổ rời, không phải ổ cứng trong máy. Đúng thì gõ USB: ").strip().upper() != "USB":
+        dung("chưa xác nhận ổ rời")
 
 
 def main() -> int:
@@ -136,6 +146,7 @@ def main() -> int:
             for n in noi:
                 n.mkdir()
         else:
+            kiem_nguoi_chay()
             if not a.ban_cat_2 or not a.ban_cat_2.is_dir():
                 dung("cần --ban-cat-2 <thư mục đang có> trên ổ khác")
             kiem_noi_2(a.ban_cat_2)
@@ -147,7 +158,7 @@ def main() -> int:
                 dung(f"secret 2026B đã có trong Environment {ENV} - không ghi đè")
         for n in noi:
             if (n / TEN_GOI).exists():
-                dung(f"đã có {n / TEN_GOI} - không ghi đè")
+                dung(f"đã có {n / TEN_GOI} - không ghi đè. Lần trước dừng giữa chừng và secret 2026B CHƯA đặt thì đổi tên tệp này rồi chạy lại; đừng xoá")
 
         khoa = tam / "updater.key"
         mat_khau = secrets.token_urlsafe(32)
@@ -175,6 +186,7 @@ def main() -> int:
             for ten, gt in ((SECRET_KEY, khoa.read_bytes()), (SECRET_PW, mat_khau.encode())):
                 chay("gh", "secret", "set", ten, "-R", REPO, "--env", ENV, input=gt)
             print(f"3/3 đã đặt {SECRET_KEY} và {SECRET_PW} vào Environment {ENV}")
+            print("Rút USB an toàn: bấm Eject trong Windows trước khi rút.")
             print("Cất thêm danh tính `age` ở nơi ngoài máy này nếu chưa có.")
     finally:
         for tin_hieu in (signal.SIGHUP, signal.SIGTERM, signal.SIGINT):  # đã vào khối dọn thì không cho ngắt giữa chừng

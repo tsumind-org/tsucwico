@@ -29,12 +29,17 @@ import copy
 import importlib.util
 import json
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STATE = ROOT / "docs" / "key-continuity" / "updater-feeds.json"
 KEYS = ROOT / "docs" / "key-continuity" / "tsucwico.json"
 TAURI_CONF = ROOT / "app" / "src-tauri" / "tauri.conf.json"
+RELEASES = "https://github.com/tsumind-org/tsucwico/releases"
+# tauri-action writes the API form of an asset URL, a hand-made feed the browser form.
+PACKAGE_URL = re.compile(r"https://(github\.com/tsumind-org/tsucwico/releases/download/[\w.-]+/[\w.-]+"
+                         r"|api\.github\.com/repos/tsumind-org/tsucwico/releases/assets/\d+)")
 MINISIGN = ROOT / ".standards" / "scripts" / "kiem-lien-tuc-khoa.py"
 
 
@@ -67,14 +72,26 @@ def legacy_pubkey(state: dict, keys: dict) -> str:
     return found[0]
 
 
+def key_id(pubkey: str) -> bytes:
+    """The minisign key id. Comparing ids, not text, sees through whitespace; an empty or placeholder key has none."""
+    try:
+        lines = base64.b64decode("".join(pubkey.split()), validate=True).decode("utf-8").splitlines()
+        raw = base64.b64decode(lines[1], validate=True)
+    except (ValueError, IndexError):
+        raise FeedError("plugins.updater.pubkey is not a minisign public key") from None
+    if len(raw) != 42 or raw[:2] != b"Ed":
+        raise FeedError("plugins.updater.pubkey is not a minisign public key")
+    return raw[2:10]
+
+
 def check(state: dict, conf: dict, legacy: str) -> None:
     updater = conf["plugins"]["updater"]
-    if updater["pubkey"] == legacy:
+    if key_id(updater["pubkey"]) == key_id(legacy):
         raise FeedError("tauri.conf.json still pins the legacy key - put the new public key in first (ADR-0006)")
-    wanted = f"/releases/latest/download/{state['feed']}"
+    wanted = f"{RELEASES}/latest/download/{state['feed']}"
     endpoints = updater["endpoints"]
-    if not endpoints or not all(e.endswith(wanted) for e in endpoints):
-        raise FeedError(f"every updater endpoint must end with {wanted} (ADR-0006), found {endpoints}")
+    if not endpoints or any(e != wanted for e in endpoints):
+        raise FeedError(f"every updater endpoint must be {wanted} (ADR-0006), found {endpoints}")
 
 
 def package(directory: pathlib.Path) -> bytes:
@@ -97,6 +114,8 @@ def verify_feed(feed: dict, data: bytes, pubkey: str) -> None:
     if not platforms:
         raise FeedError("the feed lists no platform - no update would be delivered")
     for name, platform in platforms.items():
+        if not PACKAGE_URL.fullmatch(str(platform.get("url", ""))):
+            raise FeedError(f"{name}: the package must be an asset of {RELEASES}")
         problem = _minisign_verify(pubkey, data, platform.get("signature", ""))
         if problem:
             raise FeedError(f"{name}: installed copies would reject this package ({problem})")
@@ -127,7 +146,17 @@ def split(state: dict, conf: dict, legacy: str, directory: pathlib.Path,
         if frozen_dir is None:
             raise FeedError(f"--frozen-dir with the files of {state['frozen_at']} is required (ADR-0006)")
         out = (frozen_dir / state["legacy_feed"]).read_bytes()
-        verify_feed(json.loads(out), package(frozen_dir), legacy)
+        frozen, frozen_data = json.loads(out), package(frozen_dir)
+        verify_feed(frozen, frozen_data, legacy)
+        # That release must itself pin the current key. If it still pinned the legacy one it would keep
+        # reading the frozen feed, and every old copy would stop there for good.
+        bridge_file = frozen_dir / state["feed"]
+        if not bridge_file.is_file():
+            raise FeedError(f"{state['frozen_at']} has no {state['feed']}: it pins the legacy key and cannot be the last stop")
+        bridge = json.loads(bridge_file.read_bytes())
+        verify_feed(bridge, frozen_data, conf["plugins"]["updater"]["pubkey"])
+        if bridge["version"] != frozen["version"]:
+            raise FeedError(f"the two feeds of {state['frozen_at']} name different versions")
 
     (directory / state["feed"]).write_bytes(built)
     legacy_file.write_bytes(out)
