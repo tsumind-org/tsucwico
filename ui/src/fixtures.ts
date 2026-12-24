@@ -582,7 +582,7 @@ export async function checkForUpdate(): Promise<UpdateStatus> {
       checked: true,
       lockSource: "manifest",
       latest: "26.12.0101",
-      url: "https://github.com/tsumind-org/tsucwico/releases/tag/v26.12.0101",
+      url: "https://cwico.tsumind.com/tai-ve/",
     };
   }
   if (modes.includes("unofficial")) {
@@ -648,7 +648,7 @@ export async function checkForUpdate(): Promise<UpdateStatus> {
 
 export async function openUpdate(): Promise<UpdateAction> {
   await sleep(200);
-  return { kind: "open", url: "https://github.com/tsumind-org/tsucwico/releases/latest" };
+  return { kind: "open", url: "https://cwico.tsumind.com/tai-ve/" };
 }
 
 export async function exportData(_settings: ExportSettings): Promise<ExportSummary | null> {

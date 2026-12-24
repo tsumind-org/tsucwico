@@ -1,0 +1,8 @@
+# Miễn trừ của check-lien-ket-github.py (ADR-0046): chỉ lớp máy của trình cập nhật và ca kiểm thử nằm trong chính tệp mã.
+crates/cwico-core/src/integrity/mod.rs :: github.com/tsumind-org/tsucwico  # máy: danh sách địa chỉ bản kê được phép và ca kiểm thử của nó
+crates/cwico-core/src/integrity/mod.rs :: github.com/tsudev-org/tsucwico/  # máy: địa chỉ trong bản kê đã ký trước khi đổi tên tổ chức
+crates/cwico-core/src/integrity/mod.rs :: GITHUB.com/tsumind-org/tsucwico/releases  # máy: kiểm thử chữ hoa của danh sách địa chỉ
+crates/cwico-core/src/integrity/manifest.rs :: github.com/tsumind-org/tsucwico  # máy: bản kê mẫu trong ca kiểm thử
+crates/cwico-core/src/integrity/store.rs :: github.com/tsumind-org/tsucwico  # máy: bản kê mẫu trong ca kiểm thử
+crates/cwico-core/src/external.rs :: github.com/tsumind-org/  # máy: kiểm thử chứng minh lối ra trình duyệt từ chối GitHub
+app/src-tauri/src/integrity.rs :: github.com/tsumind-org/tsucwico  # máy: kiểm thử trả lời của máy chủ và từ chối mở GitHub
