@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createExternalGate, confirmText } from "../src/external.ts";
+import { createExternalGate, confirmText, withoutUrls } from "../src/external.ts";
 
 const req = { url: "https://cwico.tsumind.com/tai-ve/", destination: "download" };
 const make = () => {
@@ -64,4 +64,11 @@ test("giao diện không kêu gọi ủng hộ, đồng hành (ADR-0047 bộ quy
     const src = readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
     assert.doesNotMatch(src, /[Ủủ]ng hộ|[Đđ]ồng hành|ung-ho|donat/i, file);
   }
+});
+
+test("lỗi kiểm cập nhật không lộ địa chỉ", () => {
+  const url = "https://github.com/x/latest.json";
+  assert.equal(withoutUrls(`error sending request for url (${url})`), "error sending request");
+  assert.equal(withoutUrls(`error sending request for url (${url}): timed out`), "error sending request: timed out");
+  assert.equal(withoutUrls("the update check did not answer within 5s"), "the update check did not answer within 5s");
 });

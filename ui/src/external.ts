@@ -72,3 +72,9 @@ export function confirmText(request: ExternalRequest) {
     cancel: "Huỷ",
   };
 }
+
+// The updater's own error text without the addresses in it: users never see a
+// GitHub URL (PRODUCT_POLICY 3.10).
+export function withoutUrls(message: string) {
+  return message.replace(/\s*(?:for url\s*)?\(?https?:\/\/[^\s)]+\)?/gi, "");
+}
