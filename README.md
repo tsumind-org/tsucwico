@@ -272,7 +272,7 @@ việc nguy hiểm.
 cargo test
 ```
 
-**220 tests.** Đáng chú ý nhất: chọn hết mọi dòng vẫn không gỡ được thành phần Trọng yếu; điểm khôi phục bắt buộc
+**222 tests.** Đáng chú ý nhất: chọn hết mọi dòng vẫn không gỡ được thành phần Trọng yếu; điểm khôi phục bắt buộc
 mà lỗi thì dừng trước khi đụng vào bất cứ thứ gì; trình gỡ lỗi thì không chạy xoá tận gốc; bản kê phiên bản và gói cập
 nhật sai chữ ký bị từ chối.
 
