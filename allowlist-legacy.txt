@@ -80,7 +80,6 @@
 ^packaging/winget/README\.md:[0-9]*:.*packaging\\winget\\manifests\\t\\tsudev
 ^packaging/winget/README\.md:[0-9]*:.*tsudev\.cwico
 ^packaging/winget/README\.md:[0-9]*:.*tsudev\.cwico\.installer\.yaml
-^scripts/deploy-website\.sh:[0-9]*:.*tsudev\.com
 ^scripts/host-manifest\.sh:[0-9]*:.*/\.tsudev-cwico
 ^scripts/host-manifest\.sh:[0-9]*:.*/projects/tsudev
 ^scripts/host-manifest\.sh:[0-9]*:.*HOME/\.tsudev-cwico

@@ -9,7 +9,7 @@
 > ⚠ KHÔNG phát hành trước INT1-5. Phiếu 01/12: ACC1R/DL1/TMD1 ✅; MỞ: TM7 (Phase TM7-A), MH1+XK2 (👤 cài `age`).
 > (1) **REL-TSU-1** vẫn chờ 👤 (Sandbox chưa có `ketqua/`, VT 26.11.1901 NSIS 3/51). (2) Phiếu MỞ:
 > **INT1** (Opus), **UI2** (còn Lighthouse/INP, phần B), **QR1**, SEC2-d (E8 SignPath - 👤). (3) 👤: co VHDX (phiếu DD1
-> mục 3). Deploy: `scripts/deploy-website.sh` (`--kiem` trước) - token `~/.config/tsumind/cloudflare.env`; 👤 nên tạo `tsucwico-cloudflare.env` riêng.
+> mục 3). Website tự triển khai qua workflow `deploy-website.yml` mỗi lần gộp vào `main`, không triển khai từ máy.
 
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `.standards/docs/AGENT_PROTOCOL.md`.
