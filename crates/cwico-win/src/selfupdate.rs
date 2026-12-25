@@ -7,7 +7,7 @@ use std::io;
 use std::os::windows::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 
-use windows::core::{HRESULT, PCWSTR};
+use windows::core::PCWSTR;
 use windows::Win32::Foundation::{LocalFree, ERROR_CANCELLED, HLOCAL};
 use windows::Win32::Security::Authorization::{
     ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1,
@@ -137,9 +137,7 @@ fn shell_runas(exe: &Path, args: &str) -> Result<(), RelaunchError> {
     // SAFETY: every string outlives the call; `info` is fully initialised.
     match unsafe { ShellExecuteExW(&mut info) } {
         Ok(()) => Ok(()),
-        Err(e) if e.code() == HRESULT::from_win32(ERROR_CANCELLED.0) => {
-            Err(RelaunchError::Declined)
-        }
+        Err(e) if e.code() == ERROR_CANCELLED.to_hresult() => Err(RelaunchError::Declined),
         Err(e) => Err(RelaunchError::Other(io::Error::other(e.to_string()))),
     }
 }

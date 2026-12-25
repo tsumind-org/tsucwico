@@ -70,15 +70,18 @@ pub fn enumerate(all_users: bool) -> Result<Vec<PackageInfo>> {
     for package in packages {
         let Ok(id) = package.Id() else { continue };
 
-        let full_name = id.FullName().map(|s| s.to_string()).unwrap_or_default();
+        let full_name = id
+            .FullName()
+            .map(|s| s.to_string_lossy())
+            .unwrap_or_default();
         if full_name.is_empty() {
             continue;
         }
         let family_name = id
             .FamilyName()
-            .map(|s| s.to_string())
+            .map(|s| s.to_string_lossy())
             .unwrap_or_else(|_| family_from_full_name(&full_name));
-        let name = id.Name().map(|s| s.to_string()).unwrap_or_default();
+        let name = id.Name().map(|s| s.to_string_lossy()).unwrap_or_default();
 
         let version = id
             .Version()
@@ -94,13 +97,13 @@ pub fn enumerate(all_users: bool) -> Result<Vec<PackageInfo>> {
         let display_name = package
             .DisplayName()
             .ok()
-            .map(|s| s.to_string())
+            .map(|s| s.to_string_lossy())
             .filter(|s| !s.is_empty());
 
         let publisher_display_name = package
             .PublisherDisplayName()
             .ok()
-            .map(|s| s.to_string())
+            .map(|s| s.to_string_lossy())
             .filter(|s| !s.is_empty());
 
         // `InstalledPath` returns the path directly; `InstalledLocation`
@@ -108,7 +111,7 @@ pub fn enumerate(all_users: bool) -> Result<Vec<PackageInfo>> {
         let install_location = package
             .InstalledPath()
             .ok()
-            .map(|p| p.to_string())
+            .map(|p| p.to_string_lossy())
             .filter(|s| !s.is_empty());
 
         let is_framework = package.IsFramework().unwrap_or(false);
@@ -124,7 +127,7 @@ pub fn enumerate(all_users: bool) -> Result<Vec<PackageInfo>> {
             is_provisioned: provisioned
                 .iter()
                 .any(|f| f.eq_ignore_ascii_case(&family_name)),
-            publisher: id.Publisher().ok().map(|s| s.to_string()),
+            publisher: id.Publisher().ok().map(|s| s.to_string_lossy()),
             full_name,
             family_name,
             name,
@@ -152,7 +155,7 @@ fn list_provisioned_family_names(pm: &PackageManager) -> Result<Vec<String>> {
     for package in provisioned {
         if let Ok(id) = package.Id() {
             if let Ok(family) = id.FamilyName() {
-                out.push(family.to_string());
+                out.push(family.to_string_lossy());
             }
         }
     }
@@ -170,22 +173,25 @@ pub fn enumerate_provisioned() -> Result<Vec<PackageInfo>> {
     let mut out = Vec::new();
     for package in provisioned {
         let Ok(id) = package.Id() else { continue };
-        let full_name = id.FullName().map(|s| s.to_string()).unwrap_or_default();
+        let full_name = id
+            .FullName()
+            .map(|s| s.to_string_lossy())
+            .unwrap_or_default();
         if full_name.is_empty() {
             continue;
         }
         out.push(PackageInfo {
             family_name: id
                 .FamilyName()
-                .map(|s| s.to_string())
+                .map(|s| s.to_string_lossy())
                 .unwrap_or_else(|_| family_from_full_name(&full_name)),
-            name: id.Name().map(|s| s.to_string()).unwrap_or_default(),
+            name: id.Name().map(|s| s.to_string_lossy()).unwrap_or_default(),
             display_name: package
                 .DisplayName()
                 .ok()
-                .map(|s| s.to_string())
+                .map(|s| s.to_string_lossy())
                 .filter(|s| !s.is_empty()),
-            publisher: id.Publisher().ok().map(|s| s.to_string()),
+            publisher: id.Publisher().ok().map(|s| s.to_string_lossy()),
             publisher_display_name: None,
             version: id
                 .Version()
@@ -237,7 +243,7 @@ pub fn remove_package(package_full_name: &str, all_users: bool) -> Result<StepRe
         if code.is_err() {
             let text = result
                 .ErrorText()
-                .map(|t| t.to_string())
+                .map(|t| t.to_string_lossy())
                 .unwrap_or_default();
             // 0x80073CF1 = the package is not installed. Idempotent success.
             if code.0 as u32 == 0x8007_3CF1 {
@@ -292,7 +298,7 @@ pub fn deprovision(package_name: &str) -> Result<StepResult> {
             }
             let text = result
                 .ErrorText()
-                .map(|t| t.to_string())
+                .map(|t| t.to_string_lossy())
                 .unwrap_or_default();
             return Err(Error::Appx {
                 package: family,
