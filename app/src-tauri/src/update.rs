@@ -123,7 +123,7 @@ impl Flow {
         if self.running.swap(true, Ordering::SeqCst) {
             return Err(UpdateFailure {
                 code: "update_busy",
-                message: "an update is already in progress".into(),
+                message: "đang có một lượt cập nhật chạy".into(),
             });
         }
         self.cancel.store(false, Ordering::SeqCst);
@@ -272,7 +272,7 @@ pub async fn check(app: &AppHandle) -> UpdateStatus {
 
     let updater = match app.updater() {
         Ok(updater) => updater,
-        Err(e) => return UpdateStatus::check_failed(format!("updater unavailable: {e}")),
+        Err(e) => return UpdateStatus::check_failed(format!("không dùng được bộ cập nhật: {e}")),
     };
 
     match updater.check().await {
@@ -330,7 +330,7 @@ pub async fn install(app: &AppHandle, flow: &Flow, elevated: bool) -> Result<(),
         if launched_for_update() {
             return Err(UpdateFailure {
                 code: "update_elevation",
-                message: "started to update but without administrator rights".into(),
+                message: "đã bắt đầu cập nhật nhưng không có quyền Administrator".into(),
             });
         }
         let target = exe.clone();
@@ -347,7 +347,7 @@ pub async fn install(app: &AppHandle, flow: &Flow, elevated: bool) -> Result<(),
             }
             Err(cwico_win::selfupdate::RelaunchError::Declined) => Err(UpdateFailure {
                 code: "update_uac_declined",
-                message: "the administrator prompt was declined".into(),
+                message: "hộp thoại xin quyền Administrator đã bị từ chối".into(),
             }),
             Err(cwico_win::selfupdate::RelaunchError::Other(e)) => Err(UpdateFailure::other(e)),
         };
@@ -377,7 +377,7 @@ async fn install_elevated(
         .map_err(UpdateFailure::network)?
         .ok_or_else(|| UpdateFailure {
             code: "update_not_newer",
-            message: "there is no update to install".into(),
+            message: "không có bản cập nhật nào để cài".into(),
         })?;
     tracing::info!(version = %update.version, "downloading update");
 
@@ -484,7 +484,7 @@ fn pinned_pubkey(app: &AppHandle) -> Result<String, UpdateFailure> {
         .map(str::to_owned)
         .ok_or_else(|| UpdateFailure {
             code: "update_signature",
-            message: "no updater key is pinned in this build".into(),
+            message: "bản này không ghim khoá cập nhật".into(),
         })
 }
 
@@ -503,6 +503,6 @@ pub async fn check(_app: &AppHandle) -> UpdateStatus {
 pub async fn install(_app: &AppHandle, _flow: &Flow, _elevated: bool) -> Result<(), UpdateFailure> {
     Err(UpdateFailure {
         code: "update_failed",
-        message: "updates are only delivered to Windows builds".into(),
+        message: "chỉ bản Windows nhận cập nhật".into(),
     })
 }

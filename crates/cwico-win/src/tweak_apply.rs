@@ -25,7 +25,7 @@ const INTERNAL_PREFIX: &str = "cwico:";
 fn to_reg_value(kind: RegValueKind, raw: &str) -> Result<RegValue> {
     let bad = |what: &str| {
         Err(Error::other(format!(
-            "tweak value `{raw}` is not a valid {what}"
+            "giá trị tinh chỉnh `{raw}` không phải {what} hợp lệ"
         )))
     };
     match kind {
@@ -50,7 +50,9 @@ fn to_reg_value(kind: RegValueKind, raw: &str) -> Result<RegValue> {
                 .filter(|s| !s.is_empty())
                 .map(|s| u8::from_str_radix(s.trim_start_matches("0x"), 16))
                 .collect();
-            bytes.map(RegValue::Binary).or_else(|_| bad("binary blob"))
+            bytes
+                .map(RegValue::Binary)
+                .or_else(|_| bad("dữ liệu nhị phân"))
         }
     }
 }
@@ -67,7 +69,7 @@ pub fn apply_effect(effect: &TweakEffect, dry_run: bool) -> Result<StepResult> {
             let typed = to_reg_value(*kind, value)?;
             if dry_run {
                 return Ok(StepResult::simulated(format!(
-                    "would set {key}::{name} = {value}"
+                    "sẽ đặt {key}::{name} = {value}"
                 )));
             }
             // Policy keys usually do not exist yet, so create rather than open.
@@ -78,7 +80,7 @@ pub fn apply_effect(effect: &TweakEffect, dry_run: bool) -> Result<StepResult> {
 
         TweakEffect::DeleteRegistryValue { key, name } => {
             if dry_run {
-                return Ok(StepResult::simulated(format!("would delete {key}::{name}")));
+                return Ok(StepResult::simulated(format!("sẽ xoá {key}::{name}")));
             }
             match RegKey::open_path(
                 key,
@@ -88,13 +90,15 @@ pub fn apply_effect(effect: &TweakEffect, dry_run: bool) -> Result<StepResult> {
             ) {
                 Ok(reg_key) => {
                     if reg_key.delete_value(name)? {
-                        Ok(StepResult::ok(format!("deleted {key}::{name}")))
+                        Ok(StepResult::ok(format!("đã xoá {key}::{name}")))
                     } else {
-                        Ok(StepResult::skipped(format!("{key}::{name} was not set")))
+                        Ok(StepResult::skipped(format!(
+                            "{key}::{name} chưa từng được đặt"
+                        )))
                     }
                 }
                 // The key not existing is the state the deletion wanted.
-                Err(_) => Ok(StepResult::skipped(format!("{key} does not exist"))),
+                Err(_) => Ok(StepResult::skipped(format!("không có {key}"))),
             }
         }
 
@@ -104,12 +108,12 @@ pub fn apply_effect(effect: &TweakEffect, dry_run: bool) -> Result<StepResult> {
         } => {
             let start = StartType::parse(start_type).ok_or_else(|| Error::Service {
                 service: service.clone(),
-                source_msg: format!("unrecognised start type `{start_type}`"),
+                source_msg: format!("không nhận ra kiểu khởi động `{start_type}`"),
             })?;
             if dry_run {
                 return Ok(StepResult::simulated(format!(
-                    "would set `{service}` to {}",
-                    start.label()
+                    "sẽ đặt `{service}` thành {}",
+                    start.label_vi()
                 )));
             }
             if start == StartType::Disabled {
@@ -122,8 +126,8 @@ pub fn apply_effect(effect: &TweakEffect, dry_run: bool) -> Result<StepResult> {
         TweakEffect::SetOptionalFeature { feature, enabled } => {
             if dry_run {
                 return Ok(StepResult::simulated(format!(
-                    "would {} the `{feature}` optional feature",
-                    if *enabled { "enable" } else { "disable" }
+                    "sẽ {} tính năng tuỳ chọn `{feature}`",
+                    if *enabled { "bật" } else { "tắt" }
                 )));
             }
             run_allowed(
@@ -145,7 +149,7 @@ pub fn apply_effect(effect: &TweakEffect, dry_run: bool) -> Result<StepResult> {
         TweakEffect::SetPowerScheme { scheme } => {
             if dry_run {
                 return Ok(StepResult::simulated(format!(
-                    "would activate the `{scheme}` power scheme"
+                    "sẽ bật chế độ nguồn điện `{scheme}`"
                 )));
             }
             run_allowed("powercfg", &["/setactive".to_string(), scheme.clone()])
@@ -157,7 +161,7 @@ pub fn apply_effect(effect: &TweakEffect, dry_run: bool) -> Result<StepResult> {
             }
             if dry_run {
                 return Ok(StepResult::simulated(format!(
-                    "would run `{program} {}`",
+                    "sẽ chạy `{program} {}`",
                     args.join(" ")
                 )));
             }
@@ -176,8 +180,7 @@ fn run_allowed(program: &str, args: &[String]) -> Result<StepResult> {
 
     if !ALLOWED_PROGRAMS.contains(&leaf.as_str()) {
         return Err(Error::other(format!(
-            "the tweak catalogue tried to run `{program}`, which is not on the allow-list \
-             ({}). Tweaks are data and must not be able to execute arbitrary programs.",
+            "danh mục tinh chỉnh muốn chạy `{program}`, không có trong danh sách cho phép ({}). Tinh chỉnh chỉ là dữ liệu, không được chạy chương trình tuỳ ý.",
             ALLOWED_PROGRAMS.join(", ")
         )));
     }
@@ -185,16 +188,16 @@ fn run_allowed(program: &str, args: &[String]) -> Result<StepResult> {
     let output = Command::new(program)
         .args(args)
         .output()
-        .map_err(|e| Error::other(format!("could not run `{program}`: {e}")))?;
+        .map_err(|e| Error::other(format!("không chạy được `{program}`: {e}")))?;
 
     if output.status.success() {
         Ok(StepResult::ok(format!(
-            "{program} {} succeeded",
+            "đã chạy xong {program} {}",
             args.join(" ")
         )))
     } else {
         Err(Error::other(format!(
-            "`{program} {}` failed with {:?}: {}",
+            "`{program} {}` báo lỗi {:?}: {}",
             args.join(" "),
             output.status.code(),
             String::from_utf8_lossy(&output.stderr).trim()
@@ -207,7 +210,7 @@ fn run_internal(action: &str, dry_run: bool) -> Result<StepResult> {
     match action {
         "clean-temp" => clean_temp(dry_run),
         other => Err(Error::other(format!(
-            "unknown internal tweak action `{INTERNAL_PREFIX}{other}`"
+            "không có thao tác tinh chỉnh nội bộ `{INTERNAL_PREFIX}{other}`"
         ))),
     }
 }
@@ -268,7 +271,7 @@ fn clean_temp(dry_run: bool) -> Result<StepResult> {
     }
 
     let detail = format!(
-        "{removed} item(s) removed, {locked} in use and skipped, {:.1} MB freed",
+        "đã xoá {removed} mục, bỏ qua {locked} mục đang dùng, giải phóng {:.1} MB",
         freed as f64 / 1_048_576.0
     );
     Ok(if dry_run {
@@ -284,7 +287,7 @@ pub fn apply(tweak: &Tweak, enable: bool, dry_run: bool) -> Result<Vec<StepResul
 
     if effects.is_empty() {
         return Err(Error::other(format!(
-            "`{}` cannot be reverted: it has no revert path",
+            "không hoàn tác được `{}`: tinh chỉnh này không có đường hoàn tác",
             tweak.id
         )));
     }
@@ -375,6 +378,6 @@ mod tests {
         )
         .unwrap();
         let err = apply(&tweak, false, true).unwrap_err();
-        assert!(err.to_string().contains("no revert path"));
+        assert!(err.to_string().contains("không có đường hoàn tác"));
     }
 }

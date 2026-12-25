@@ -38,7 +38,7 @@ pub fn export_key(key: &str, out_dir: &Path, view: RegView) -> Result<Option<Reg
         .output()
         .map_err(|e| Error::RegistryBackup {
             key: key.to_string(),
-            source_msg: format!("could not run reg.exe: {e}"),
+            source_msg: format!("không chạy được reg.exe: {e}"),
         })?;
 
     if !output.status.success() {
@@ -55,7 +55,7 @@ pub fn export_key(key: &str, out_dir: &Path, view: RegView) -> Result<Option<Reg
         return Err(Error::RegistryBackup {
             key: key.to_string(),
             source_msg: format!(
-                "reg.exe export failed ({:?}): {}",
+                "reg.exe export báo lỗi ({:?}): {}",
                 output.status.code(),
                 stderr.trim()
             ),

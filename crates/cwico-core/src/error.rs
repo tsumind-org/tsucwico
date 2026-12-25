@@ -13,40 +13,40 @@ pub type Result<T, E = Error> = std::result::Result<T, E>;
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     /// The operation requires an elevated (Administrator) process.
-    #[error("operation requires Administrator privileges: {0}")]
+    #[error("thao tác cần quyền Administrator: {0}")]
     NeedsElevation(String),
 
     /// The item is classified `Critical` and removal is refused outright.
-    #[error("refusing to remove protected system component: {name} ({reason})")]
+    #[error("không gỡ thành phần hệ thống được bảo vệ: {name} ({reason})")]
     ProtectedComponent { name: String, reason: String },
 
     /// The caller asked for an item that is not in the current scan report.
-    #[error("unknown item id: {0}")]
+    #[error("không có mục nào mang mã: {0}")]
     UnknownItem(String),
 
     /// A safety precondition (restore point, registry backup) could not be met
     /// and the run was configured to require it.
-    #[error("safety precondition failed: {0}")]
+    #[error("không đạt điều kiện an toàn: {0}")]
     SafetyPrecondition(String),
 
     /// Creating the System Restore Point failed.
-    #[error("could not create system restore point: {0}")]
+    #[error("không tạo được điểm khôi phục hệ thống: {0}")]
     RestorePoint(String),
 
     /// Exporting a registry key to a `.reg` backup failed.
-    #[error("registry backup failed for {key}: {source_msg}")]
+    #[error("không sao lưu được khoá registry {key}: {source_msg}")]
     RegistryBackup { key: String, source_msg: String },
 
     /// A registry read/write/delete failed.
-    #[error("registry operation failed on {key}: {source_msg}")]
+    #[error("thao tác registry hỏng ở {key}: {source_msg}")]
     Registry { key: String, source_msg: String },
 
     /// Launching or waiting on an external uninstaller failed.
-    #[error("uninstaller process failed ({command}): {source_msg}")]
+    #[error("trình gỡ cài đặt báo lỗi ({command}): {source_msg}")]
     UninstallerProcess { command: String, source_msg: String },
 
     /// Terminating a running process failed.
-    #[error("could not terminate process {pid} ({name}): {source_msg}")]
+    #[error("không tắt được tiến trình {pid} ({name}): {source_msg}")]
     ProcessKill {
         pid: u32,
         name: String,
@@ -54,30 +54,30 @@ pub enum Error {
     },
 
     /// An AppX / MSIX package operation failed.
-    #[error("appx operation failed for {package}: {source_msg}")]
+    #[error("thao tác gói AppX hỏng với {package}: {source_msg}")]
     Appx { package: String, source_msg: String },
 
     /// A Windows service could not be queried or reconfigured.
-    #[error("service operation failed for {service}: {source_msg}")]
+    #[error("thao tác dịch vụ hỏng với {service}: {source_msg}")]
     Service { service: String, source_msg: String },
 
     /// A scheduled task could not be queried or reconfigured.
-    #[error("scheduled task operation failed for {task}: {source_msg}")]
+    #[error("thao tác tác vụ lập lịch hỏng với {task}: {source_msg}")]
     ScheduledTask { task: String, source_msg: String },
 
     /// Deep-clean refused to touch a path because it failed the guard rails.
-    #[error("unsafe delete target rejected: {path} ({reason})")]
+    #[error("không xoá vì đích không an toàn: {path} ({reason})")]
     UnsafeDeleteTarget { path: PathBuf, reason: String },
 
     /// The safety database could not be read or parsed.
-    #[error("safety database error: {0}")]
+    #[error("lỗi cơ sở dữ liệu an toàn: {0}")]
     SafetyDatabase(String),
 
     /// The current platform has no implementation for this call.
-    #[error("not supported on this platform: {0}")]
+    #[error("nền tảng này không hỗ trợ: {0}")]
     Unsupported(String),
 
-    #[error("i/o error at {path}: {source}")]
+    #[error("lỗi đọc ghi tại {path}: {source}")]
     Io {
         path: PathBuf,
         #[source]

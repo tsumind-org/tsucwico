@@ -71,7 +71,7 @@ pub fn delete_paths(paths: &[String], dry_run: bool) -> Result<CleanSummary> {
 
         let path = Path::new(&expanded);
         if !path.exists() {
-            summary.skipped.push(format!("{expanded} - not present"));
+            summary.skipped.push(format!("{expanded} - không có"));
             continue;
         }
 
@@ -161,7 +161,7 @@ pub fn delete_registry(keys: &[String], values: &[String], dry_run: bool) -> Res
             tracing::info!(key = %key, "removed registry residue");
             summary.removed.push(key.clone());
         } else if errors.is_empty() {
-            summary.skipped.push(format!("{key} - not present"));
+            summary.skipped.push(format!("{key} - không có"));
         } else {
             summary
                 .failed
@@ -205,7 +205,7 @@ pub fn delete_registry(keys: &[String], values: &[String], dry_run: bool) -> Res
         if removed_any {
             summary.removed.push(spec.clone());
         } else if errors.is_empty() {
-            summary.skipped.push(format!("{spec} - not present"));
+            summary.skipped.push(format!("{spec} - không có"));
         } else {
             summary
                 .failed

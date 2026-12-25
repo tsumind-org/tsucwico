@@ -251,8 +251,8 @@ Kết quả 17/12: xong. Phát hiện ngoài phạm vi: CLI (`cwico-cli`) và m�
 
 ## Phase VI1 - Dịch chữ cứng tiếng Anh còn lại (CLI, thông báo engine)
 
-- [ ] `cwico-cli`: trợ giúp, tiêu đề bảng, thông báo sang tiếng Việt; mã máy đọc (`--json`, mã thoát) giữ nguyên
-- [ ] Cảnh báo/nhật ký của `cwico-core`/`cwico-win` hiện lên giao diện: tiếng Việt
+- [x] `cwico-cli`: trợ giúp, tiêu đề bảng, thông báo sang tiếng Việt; mã máy đọc (`--json`, mã thoát) giữ nguyên
+- [x] Cảnh báo/nhật ký của `cwico-core`/`cwico-win` hiện lên giao diện: tiếng Việt
 
 ## Phase UT1 - Nền tảng: Website → Windows x64; ẩn nền tảng đã dừng
 

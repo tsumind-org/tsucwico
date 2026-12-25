@@ -36,7 +36,7 @@ pub struct ProcessInfo {
 pub fn enumerate() -> Result<Vec<ProcessInfo>> {
     // SAFETY: the snapshot handle is closed on every path below.
     let snapshot = unsafe { CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) }
-        .map_err(|e| Error::other(format!("CreateToolhelp32Snapshot failed: {e}")))?;
+        .map_err(|e| Error::other(format!("CreateToolhelp32Snapshot báo lỗi: {e}")))?;
 
     let mut out = Vec::new();
     let mut entry = PROCESSENTRY32W {
@@ -138,7 +138,7 @@ pub fn kill_matching(executables: &[String]) -> Result<Vec<KilledProcess>> {
                         process = %proc.name,
                         pid = proc.pid,
                         error = %e,
-                        "could not open the process for termination"
+                        "không mở được tiến trình để tắt"
                     );
                     false
                 }

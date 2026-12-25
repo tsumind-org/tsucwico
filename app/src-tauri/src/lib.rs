@@ -164,7 +164,7 @@ async fn scan(
         Ok::<_, cwico_core::Error>(report)
     })
     .await
-    .map_err(|e| ApiError::other(format!("the scan task did not finish: {e}")))??;
+    .map_err(|e| ApiError::other(format!("lượt quét không chạy xong: {e}")))??;
 
     Ok(report)
 }
@@ -182,7 +182,7 @@ fn build_plan(
     let guard = state.last_scan.lock().expect("scan mutex");
     let report = guard
         .as_ref()
-        .ok_or_else(|| ApiError::other("no scan has been run yet"))?;
+        .ok_or_else(|| ApiError::other("chưa quét lần nào"))?;
 
     let mut options = options.unwrap_or_default();
     if options.backup_dir.is_none() {
@@ -206,7 +206,7 @@ async fn execute_plan(
         engine.execute(&plan, &sink)
     })
     .await
-    .map_err(|e| ApiError::other(format!("the removal task did not finish: {e}")))??;
+    .map_err(|e| ApiError::other(format!("lượt gỡ không chạy xong: {e}")))??;
 
     Ok(report)
 }
@@ -229,13 +229,13 @@ async fn apply_tweaks(
     if !dry_run && !elevated {
         return Err(ApiError {
             code: "needs_elevation".into(),
-            message: "changing system settings requires running as Administrator".into(),
+            message: "đổi thiết lập hệ thống cần chạy bằng quyền Administrator".into(),
         });
     }
 
     tauri::async_runtime::spawn_blocking(move || run_tweaks(ids, enable, dry_run))
         .await
-        .map_err(|e| ApiError::other(format!("the tweak task did not finish: {e}")))?
+        .map_err(|e| ApiError::other(format!("lượt tinh chỉnh không chạy xong: {e}")))?
 }
 
 #[derive(Debug, Serialize)]
@@ -256,7 +256,7 @@ fn run_tweaks(ids: Vec<String>, enable: bool, dry_run: bool) -> ApiResult<Vec<Tw
             out.push(TweakOutcome {
                 id,
                 ok: false,
-                detail: "no such tweak".into(),
+                detail: "không có tinh chỉnh này".into(),
             });
             continue;
         };
@@ -289,8 +289,8 @@ fn run_tweaks(ids: Vec<String>, enable: bool, _dry_run: bool) -> ApiResult<Vec<T
             id: id.clone(),
             ok: true,
             detail: format!(
-                "simulated {} of `{id}` (this build has no Windows backend)",
-                if enable { "apply" } else { "revert" }
+                "mô phỏng: {} `{id}` (bản này không chạy trên Windows)",
+                if enable { "áp dụng" } else { "hoàn tác" }
             ),
         })
         .collect())
@@ -383,7 +383,7 @@ async fn export_data(
         };
         let mut dest = picked
             .into_path()
-            .map_err(|e| ApiError::other(format!("unusable destination: {e}")))?;
+            .map_err(|e| ApiError::other(format!("không dùng được nơi lưu này: {e}")))?;
         if dest.extension().and_then(|e| e.to_str()) != Some(cwico_core::export::EXTENSION) {
             dest.set_extension(cwico_core::export::EXTENSION);
         }
@@ -395,7 +395,7 @@ async fn export_data(
             })
     })
     .await
-    .map_err(|e| ApiError::other(format!("the export task did not finish: {e}")))?
+    .map_err(|e| ApiError::other(format!("lượt xuất dữ liệu không chạy xong: {e}")))?
 }
 
 /// "Cập nhật ngay" with a signed package (APP_INTEGRITY 2.7): relaunch
@@ -438,13 +438,13 @@ fn mo_ngoai(app: AppHandle, url: String) -> ApiResult<()> {
     let Some(url) = cwico_core::external::allowed_external_url(&url) else {
         return Err(ApiError {
             code: "url_not_allowed".into(),
-            message: "this address is not one TsuCwico opens".into(),
+            message: "TsuCwico không mở địa chỉ này".into(),
         });
     };
     use tauri_plugin_opener::OpenerExt;
     app.opener()
         .open_url(url, None::<&str>)
-        .map_err(|e| ApiError::other(format!("could not open the browser: {e}")))
+        .map_err(|e| ApiError::other(format!("không mở được trình duyệt: {e}")))
 }
 
 /// Open the folder holding `.reg` backups and transaction logs.
@@ -452,10 +452,10 @@ fn mo_ngoai(app: AppHandle, url: String) -> ApiResult<()> {
 fn open_backup_dir(app: AppHandle, state: State<'_, AppState>) -> ApiResult<()> {
     use tauri_plugin_opener::OpenerExt;
     std::fs::create_dir_all(&state.backup_dir)
-        .map_err(|e| ApiError::other(format!("could not create the backup folder: {e}")))?;
+        .map_err(|e| ApiError::other(format!("không tạo được thư mục sao lưu: {e}")))?;
     app.opener()
         .open_path(state.backup_dir.to_string_lossy(), None::<&str>)
-        .map_err(|e| ApiError::other(format!("could not open the folder: {e}")))
+        .map_err(|e| ApiError::other(format!("không mở được thư mục: {e}")))
 }
 
 /// Relaunch the application with an elevation prompt.
@@ -464,13 +464,13 @@ fn relaunch_as_admin(app: AppHandle) -> ApiResult<()> {
     #[cfg(windows)]
     {
         let exe = std::env::current_exe()
-            .map_err(|e| ApiError::other(format!("could not locate the executable: {e}")))?;
+            .map_err(|e| ApiError::other(format!("không tìm được tệp chương trình: {e}")))?;
         // `runas` is the shell verb that raises the UAC prompt. Going through
         // the opener plugin keeps this a single, auditable path.
         use tauri_plugin_opener::OpenerExt;
         app.opener()
             .open_path(exe.to_string_lossy(), Some("runas"))
-            .map_err(|e| ApiError::other(format!("the elevation prompt failed: {e}")))?;
+            .map_err(|e| ApiError::other(format!("không hỏi được quyền Administrator: {e}")))?;
         app.exit(0);
         Ok(())
     }
@@ -478,7 +478,7 @@ fn relaunch_as_admin(app: AppHandle) -> ApiResult<()> {
     {
         let _ = app;
         Err(ApiError::other(
-            "elevation is a Windows concept; this build has no Windows backend",
+            "bản này không chạy trên Windows nên không xin được quyền Administrator",
         ))
     }
 }

@@ -165,7 +165,7 @@ impl PlatformBackend for WindowsBackend {
         }
         Ok(if stopped.is_empty() {
             StepResult::skipped(format!(
-                "no running service to stop ({} already stopped or absent)",
+                "không có dịch vụ nào đang chạy để dừng ({} đã dừng hoặc không có)",
                 skipped.len()
             ))
         } else {
@@ -203,8 +203,7 @@ impl PlatformBackend for WindowsBackend {
     fn remove_appx_provisioned(&self, package_name: &str) -> Result<StepResult> {
         if !self.elevated {
             return Ok(StepResult::skipped(
-                "deprovisioning needs Administrator rights; the package will return for \
-                 new user accounts"
+                "bỏ nạp sẵn cần quyền Administrator; gói sẽ xuất hiện lại ở tài khoản người dùng mới"
                     .to_string(),
             ));
         }

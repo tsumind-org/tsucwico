@@ -65,6 +65,31 @@ const vi = {
   "kind.optional_feature": "Tính năng tùy chọn",
   "kind.leftover": "Tàn dư",
 
+  "step.create_restore_point": "Tạo điểm khôi phục",
+  "step.backup_registry": "Sao lưu registry",
+  "step.kill_processes": "Tắt tiến trình",
+  "step.stop_services": "Dừng dịch vụ",
+  "step.disable_tasks": "Tắt tác vụ lập lịch",
+  "step.run_official_uninstaller": "Chạy trình gỡ của nhà phát hành",
+  "step.remove_appx_package": "Gỡ ứng dụng UWP",
+  "step.remove_appx_provisioned": "Bỏ gói nạp sẵn",
+  "step.deep_clean_files": "Dọn thư mục sót lại",
+  "step.deep_clean_registry": "Dọn registry sót lại",
+  "step.set_service_startup": "Đặt kiểu khởi động dịch vụ",
+  "step.set_task_enabled": "Bật hoặc tắt tác vụ lập lịch",
+  "step.remove_startup_entry": "Xoá mục khởi động cùng máy",
+
+  "pass.registry": "Chương trình",
+  "pass.appx": "Ứng dụng UWP",
+  "pass.services": "Dịch vụ",
+  "pass.scheduled_tasks": "Tác vụ lập lịch",
+  "pass.startup": "Khởi động cùng máy",
+
+  "log.debug": "Chi tiết",
+  "log.info": "Thông tin",
+  "log.warn": "Lưu ý",
+  "log.error": "Lỗi",
+
   "select.all": "Chọn tất cả mục An toàn",
   "select.none": "Bỏ chọn tất cả",
   "select.count": "đã chọn",
@@ -214,6 +239,22 @@ export function safetyBlurb(safety: SafetyClass): string {
 
 export function kindLabel(kind: SourceKind): string {
   return translator()(`kind.${kind}` as TranslationKey);
+}
+
+const known = (key: string, fallback: string): string => (vi as Record<string, string>)[key] ?? fallback;
+
+/** Name of a plan step: `kill_processes` (events) or `killProcesses` (plan). */
+export function stepLabel(step: string): string {
+  return known(`step.${step.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)}`, step);
+}
+
+/** Name of a scan pass; the preview build reports the item kind instead. */
+export function passLabel(pass: string): string {
+  return known(`pass.${pass}`, known(`kind.${pass}`, pass));
+}
+
+export function levelLabel(level: string): string {
+  return known(`log.${level.toLowerCase()}`, level);
 }
 
 /** Byte counts, in Vietnamese conventions. */

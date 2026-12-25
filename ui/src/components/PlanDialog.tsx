@@ -9,7 +9,7 @@
  */
 
 import type { RemovalPlan } from "../types";
-import { kindLabel, translator } from "../i18n";
+import { kindLabel, stepLabel, translator } from "../i18n";
 import { Button, Modal, Notice, SafetyBadge } from "./primitives";
 import { Pager } from "./Pager";
 import { usePaged } from "../pagination";
@@ -167,10 +167,10 @@ function PlanItems({ items }: { items: RemovalPlan["items"] }) {
             {item.steps.map((step, index) => (
               <li
                 key={`${item.itemId}-${step.kind}-${index}`}
-                className="rounded px-1.5 py-0.5 font-mono"
+                className="rounded px-1.5 py-0.5"
                 style={{ background: "var(--surface-sunken)" }}
               >
-                {index + 1}. {step.kind}
+                {index + 1}. {stepLabel(step.kind)}
               </li>
             ))}
           </ol>

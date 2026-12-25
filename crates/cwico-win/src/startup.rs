@@ -161,9 +161,9 @@ pub fn remove(location: &str, name: &str) -> Result<StepResult> {
             }
         }
         return Ok(if removed {
-            StepResult::ok(format!("removed autostart value `{name}` from {location}"))
+            StepResult::ok(format!("đã xoá mục tự khởi động `{name}` khỏi {location}"))
         } else {
-            StepResult::skipped(format!("autostart value `{name}` was not present"))
+            StepResult::skipped(format!("không có mục tự khởi động `{name}`"))
         });
     }
 
@@ -174,14 +174,14 @@ pub fn remove(location: &str, name: &str) -> Result<StepResult> {
         if candidate.exists() {
             std::fs::remove_file(&candidate).map_err(|e| cwico_core::Error::io(&candidate, e))?;
             return Ok(StepResult::ok(format!(
-                "removed startup shortcut `{}`",
+                "đã xoá lối tắt khởi động `{}`",
                 candidate.display()
             )));
         }
     }
 
     Ok(StepResult::skipped(format!(
-        "startup shortcut `{name}` was not present in {location}"
+        "không có lối tắt khởi động `{name}` ở {location}"
     )))
 }
 

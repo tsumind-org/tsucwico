@@ -213,46 +213,46 @@ pub fn validate_delete_path(raw: &str) -> Result<()> {
     };
 
     if raw.trim().is_empty() {
-        return reject("empty path");
+        return reject("đường dẫn trống");
     }
     if raw.contains('%') {
-        return reject("contains an unexpanded environment variable");
+        return reject("còn biến môi trường chưa được thay");
     }
     if raw.contains("..") {
-        return reject("contains a parent-directory traversal");
+        return reject("có phần đi ngược lên thư mục cha");
     }
     if raw.contains('*') || raw.contains('?') {
-        return reject("contains a wildcard; deep clean deletes exact paths only");
+        return reject("có ký tự đại diện; dọn sâu chỉ xoá đúng đường dẫn cụ thể");
     }
 
     let norm = normalize_path(raw);
 
     // UNC and device paths are out of scope and too easy to get wrong.
     if norm.starts_with("\\\\") {
-        return reject("UNC and device paths are not deletable targets");
+        return reject("không xoá đường dẫn mạng (UNC) hay đường dẫn thiết bị");
     }
     if !(norm.len() >= 3 && norm.starts_with("?:\\")) {
-        return reject("not an absolute path on a local drive");
+        return reject("không phải đường dẫn đầy đủ trên ổ của máy");
     }
 
     for protected in PROTECTED_DIRS {
         if norm == *protected {
-            return reject("protected system directory");
+            return reject("thư mục hệ thống được bảo vệ");
         }
         // Deleting a parent of a protected directory takes it with it.
         if protected.starts_with(&format!("{norm}\\")) {
-            return reject("is a parent of a protected system directory");
+            return reject("là thư mục cha của thư mục hệ thống được bảo vệ");
         }
     }
 
     let segs = segments(&norm);
     if segs.len() < MIN_PATH_DEPTH {
-        return reject("too close to the drive root");
+        return reject("quá gần gốc ổ đĩa");
     }
 
     if let Some(leaf) = segs.last() {
         if PROTECTED_LEAF_NAMES.contains(leaf) {
-            return reject("targets a user-data or shared system folder");
+            return reject("trỏ tới thư mục dữ liệu người dùng hoặc thư mục hệ thống dùng chung");
         }
     }
 
@@ -260,14 +260,14 @@ pub fn validate_delete_path(raw: &str) -> Result<()> {
     // containers, not residue; only things below them may be removed.
     if segs.first() == Some(&"users") {
         if segs.len() < 4 {
-            return reject("targets a user profile root or a known folder");
+            return reject("trỏ tới gốc hồ sơ người dùng hoặc thư mục cá nhân");
         }
         if segs.len() == 4 && segs[2] == "appdata" {
-            return reject("targets an AppData root");
+            return reject("trỏ tới gốc AppData");
         }
         // Anything under Documents, Desktop, OneDrive… is the user's data.
         if USER_DATA_FOLDERS.contains(&segs[2]) {
-            return reject("targets the user's own data folders");
+            return reject("trỏ tới thư mục dữ liệu riêng của người dùng");
         }
     }
 
@@ -284,26 +284,26 @@ pub fn validate_delete_key(raw: &str) -> Result<()> {
     };
 
     if raw.trim().is_empty() {
-        return reject("empty registry key");
+        return reject("khoá registry trống");
     }
     if raw.contains('*') || raw.contains('?') {
-        return reject("contains a wildcard; deep clean deletes exact keys only");
+        return reject("có ký tự đại diện; dọn sâu chỉ xoá đúng khoá cụ thể");
     }
 
     let norm = normalize_key(raw);
 
     for protected in PROTECTED_KEYS {
         if norm == *protected {
-            return reject("protected registry key");
+            return reject("khoá registry được bảo vệ");
         }
         if protected.starts_with(&format!("{norm}\\")) {
-            return reject("is a parent of a protected registry key");
+            return reject("là khoá cha của khoá registry được bảo vệ");
         }
     }
 
     let segs: Vec<&str> = norm.split('\\').filter(|s| !s.is_empty()).collect();
     if segs.len() < MIN_KEY_DEPTH + 1 {
-        return reject("too close to a hive root");
+        return reject("quá gần gốc nhánh registry");
     }
 
     // The service control database is off limits at every depth. A service
@@ -311,16 +311,14 @@ pub fn validate_delete_key(raw: &str) -> Result<()> {
     // service needs to start. Services are turned off through the service
     // control manager, which is reversible - deep clean has no business here.
     if norm.starts_with(r"hklm\system\currentcontrolset\services") {
-        return reject(
-            "targets the service control database; disable the service instead of deleting it",
-        );
+        return reject("trỏ tới cơ sở dữ liệu dịch vụ; hãy tắt dịch vụ thay vì xoá");
     }
 
     // Likewise the driver and class registration trees.
     if norm.starts_with(r"hklm\system\currentcontrolset\control\class")
         || norm.starts_with(r"hklm\system\currentcontrolset\enum")
     {
-        return reject("targets the device and driver registration database");
+        return reject("trỏ tới cơ sở dữ liệu đăng ký thiết bị và trình điều khiển");
     }
 
     Ok(())
@@ -331,13 +329,13 @@ pub fn validate_delete_value(raw: &str) -> Result<(String, String)> {
     let Some((key, value)) = raw.split_once("::") else {
         return Err(Error::UnsafeDeleteTarget {
             path: raw.into(),
-            reason: "expected `KEY::ValueName`".into(),
+            reason: "phải có dạng `KEY::ValueName`".into(),
         });
     };
     if value.trim().is_empty() {
         return Err(Error::UnsafeDeleteTarget {
             path: raw.into(),
-            reason: "empty value name".into(),
+            reason: "tên giá trị trống".into(),
         });
     }
     // Deleting a *value* is far less destructive than deleting a key, so the
@@ -347,7 +345,7 @@ pub fn validate_delete_value(raw: &str) -> Result<(String, String)> {
     if segs.len() < 2 {
         return Err(Error::UnsafeDeleteTarget {
             path: raw.into(),
-            reason: "value lives directly under a hive root".into(),
+            reason: "giá trị nằm ngay dưới gốc nhánh registry".into(),
         });
     }
     Ok((key.to_string(), value.to_string()))

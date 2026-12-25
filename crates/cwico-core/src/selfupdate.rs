@@ -63,29 +63,29 @@ const CHUNK: usize = 1 << 20;
 pub enum UpdateError {
     /// The package does not match its signature, or the signature or the
     /// pinned key does not decode.
-    #[error("the update package failed its signature check: {0}")]
+    #[error("gói cập nhật không đạt kiểm chữ ký: {0}")]
     Signature(String),
     /// The signature does not say which version it was made for.
-    #[error("the update signature does not name the version it was made for")]
+    #[error("chữ ký của gói cập nhật không ghi phiên bản")]
     MissingSignedVersion,
     /// Signed for one version, announced as another.
-    #[error("the package was signed for {signed}, but {announced} was announced")]
+    #[error("gói được ký cho bản {signed} nhưng bản công bố là {announced}")]
     VersionMismatch { signed: String, announced: String },
     /// Not newer than the running build: a downgrade or a replay.
-    #[error("version {offered} is not newer than the running {current}")]
+    #[error("bản {offered} không mới hơn bản đang chạy {current}")]
     NotNewer { offered: String, current: String },
     /// A version string that is not semver.
-    #[error("unreadable version {0:?}")]
+    #[error("không đọc được phiên bản {0:?}")]
     BadVersion(String),
     /// The user pressed "Huỷ".
-    #[error("the update was cancelled")]
+    #[error("đã huỷ cập nhật")]
     Cancelled,
     /// The folder the installer would run from is not one only
     /// administrators can write to.
-    #[error("refusing to stage the update in {0}")]
+    #[error("không đặt gói cập nhật ở {0}")]
     UnsafeLocation(String),
     /// The bytes read back are not the bytes that were verified.
-    #[error("the staged installer does not match the verified package")]
+    #[error("trình cài đặt đã chuẩn bị không khớp gói đã kiểm")]
     HashMismatch,
     #[error(transparent)]
     Io(#[from] io::Error),
@@ -136,7 +136,7 @@ pub fn verify_package(
 ) -> Result<VerifiedPackage, UpdateError> {
     let key_text = decode_text(pubkey_b64, "public key")?;
     let key = minisign_verify::PublicKey::decode(&key_text)
-        .map_err(|e| UpdateError::Signature(format!("public key: {e}")))?;
+        .map_err(|e| UpdateError::Signature(format!("khoá công khai: {e}")))?;
     let sig_text = decode_text(signature_b64, "signature")?;
     let sig = minisign_verify::Signature::decode(&sig_text)
         .map_err(|e| UpdateError::Signature(format!("signature: {e}")))?;

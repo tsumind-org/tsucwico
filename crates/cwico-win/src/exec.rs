@@ -40,7 +40,7 @@ pub fn run(command: &str, prefer_silent: bool, timeout: Duration) -> Result<Exec
         .spawn()
         .map_err(|e| Error::UninstallerProcess {
             command: command.to_string(),
-            source_msg: format!("could not start `{}`: {e}", final_command.program),
+            source_msg: format!("không khởi động được `{}`: {e}", final_command.program),
         })?;
 
     // Poll rather than `wait()` so a hung uninstaller cannot block the run
@@ -58,7 +58,7 @@ pub fn run(command: &str, prefer_silent: bool, timeout: Duration) -> Result<Exec
             Err(e) => {
                 return Err(Error::UninstallerProcess {
                     command: command.to_string(),
-                    source_msg: format!("waiting on the uninstaller failed: {e}"),
+                    source_msg: format!("lỗi khi chờ trình gỡ cài đặt: {e}"),
                 })
             }
         }
@@ -71,7 +71,7 @@ pub fn run(command: &str, prefer_silent: bool, timeout: Duration) -> Result<Exec
         exit_code,
         stdout_tail: String::new(),
         stderr_tail: if timed_out {
-            format!("timed out after {} seconds", timeout.as_secs())
+            format!("quá thời gian chờ {} giây", timeout.as_secs())
         } else {
             String::new()
         },

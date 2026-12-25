@@ -45,7 +45,7 @@ pub struct PackageInfo {
 fn manager() -> Result<PackageManager> {
     PackageManager::new().map_err(|e| Error::Appx {
         package: "<package manager>".into(),
-        source_msg: format!("PackageManager::new failed: {e}"),
+        source_msg: format!("PackageManager::new báo lỗi: {e}"),
     })
 }
 
@@ -63,7 +63,7 @@ pub fn enumerate(all_users: bool) -> Result<Vec<PackageInfo>> {
     }
     .map_err(|e| Error::Appx {
         package: "<enumerate>".into(),
-        source_msg: format!("FindPackages failed: {e}"),
+        source_msg: format!("FindPackages báo lỗi: {e}"),
     })?;
 
     let mut out = Vec::new();
@@ -145,7 +145,7 @@ pub fn enumerate(all_users: bool) -> Result<Vec<PackageInfo>> {
 fn list_provisioned_family_names(pm: &PackageManager) -> Result<Vec<String>> {
     let provisioned = pm.FindProvisionedPackages().map_err(|e| Error::Appx {
         package: "<provisioned>".into(),
-        source_msg: format!("FindProvisionedPackages failed: {e}"),
+        source_msg: format!("FindProvisionedPackages báo lỗi: {e}"),
     })?;
 
     let mut out = Vec::new();
@@ -164,7 +164,7 @@ pub fn enumerate_provisioned() -> Result<Vec<PackageInfo>> {
     let pm = manager()?;
     let provisioned = pm.FindProvisionedPackages().map_err(|e| Error::Appx {
         package: "<provisioned>".into(),
-        source_msg: format!("FindProvisionedPackages failed: {e}"),
+        source_msg: format!("FindProvisionedPackages báo lỗi: {e}"),
     })?;
 
     let mut out = Vec::new();
@@ -223,14 +223,14 @@ pub fn remove_package(package_full_name: &str, all_users: bool) -> Result<StepRe
         .RemovePackageWithOptionsAsync(&name, options)
         .map_err(|e| Error::Appx {
             package: package_full_name.to_string(),
-            source_msg: format!("RemovePackageWithOptionsAsync failed to start: {e}"),
+            source_msg: format!("không khởi động được RemovePackageWithOptionsAsync: {e}"),
         })?;
 
     // `join` blocks until the deployment operation finishes. The engine
     // already runs each step sequentially, so blocking here is what we want.
     let result = operation.join().map_err(|e| Error::Appx {
         package: package_full_name.to_string(),
-        source_msg: format!("removal did not complete: {e}"),
+        source_msg: format!("gỡ chưa xong: {e}"),
     })?;
 
     if let Ok(code) = result.ExtendedErrorCode() {
@@ -242,19 +242,23 @@ pub fn remove_package(package_full_name: &str, all_users: bool) -> Result<StepRe
             // 0x80073CF1 = the package is not installed. Idempotent success.
             if code.0 as u32 == 0x8007_3CF1 {
                 return Ok(StepResult::skipped(format!(
-                    "`{package_full_name}` was not installed"
+                    "`{package_full_name}` không được cài"
                 )));
             }
             return Err(Error::Appx {
                 package: package_full_name.to_string(),
-                source_msg: format!("removal failed (0x{:08X}): {text}", code.0),
+                source_msg: format!("gỡ không thành công (0x{:08X}): {text}", code.0),
             });
         }
     }
 
     Ok(StepResult::ok(format!(
         "removed `{package_full_name}`{}",
-        if all_users { " for all users" } else { "" }
+        if all_users {
+            " cho mọi người dùng"
+        } else {
+            ""
+        }
     )))
 }
 
@@ -270,12 +274,12 @@ pub fn deprovision(package_name: &str) -> Result<StepResult> {
         .DeprovisionPackageForAllUsersAsync(&name)
         .map_err(|e| Error::Appx {
             package: family.clone(),
-            source_msg: format!("DeprovisionPackageForAllUsersAsync failed to start: {e}"),
+            source_msg: format!("không khởi động được DeprovisionPackageForAllUsersAsync: {e}"),
         })?;
 
     let result = operation.join().map_err(|e| Error::Appx {
         package: family.clone(),
-        source_msg: format!("deprovisioning did not complete: {e}"),
+        source_msg: format!("bỏ nạp sẵn chưa xong: {e}"),
     })?;
 
     if let Ok(code) = result.ExtendedErrorCode() {
@@ -283,7 +287,7 @@ pub fn deprovision(package_name: &str) -> Result<StepResult> {
             // Not provisioned in the first place: nothing to do.
             if code.0 as u32 == 0x8007_3CF1 {
                 return Ok(StepResult::skipped(format!(
-                    "`{family}` was not provisioned"
+                    "`{family}` không phải gói nạp sẵn"
                 )));
             }
             let text = result
@@ -292,7 +296,7 @@ pub fn deprovision(package_name: &str) -> Result<StepResult> {
                 .unwrap_or_default();
             return Err(Error::Appx {
                 package: family,
-                source_msg: format!("deprovisioning failed (0x{:08X}): {text}", code.0),
+                source_msg: format!("bỏ nạp sẵn không thành công (0x{:08X}): {text}", code.0),
             });
         }
     }

@@ -26,51 +26,52 @@ use std::process::ExitCode;
 const HELP: &str = concat!(
     "TsuCwico ",
     env!("CARGO_PKG_VERSION"),
-    r#" - deep Windows debloater and software removal toolkit
+    r#" - gỡ phần mềm thừa và dọn sạch Windows
 https://tsumind.com
 
-USAGE
-    cwico <COMMAND> [OPTIONS]
+CÁCH DÙNG
+    cwico <LỆNH> [TUỲ CHỌN]
 
-COMMANDS
-    scan                 Inventory the machine and classify everything found
-    plan                 Show what removing the selected items would do
-    remove               Remove the selected items (dry run unless --apply).
-                         Refused with exit code 3 when the app has found
-                         a newer version (update first).
-    tweaks               List the system tweaks in the catalogue
-    info                 Report the platform, elevation and safety database
-    help                 Show this text
+LỆNH
+    scan                 Quét máy và phân loại mọi thứ tìm thấy
+    plan                 Xem trước việc sẽ làm nếu gỡ các mục đã chọn
+    remove               Gỡ các mục đã chọn (chỉ chạy thử nếu thiếu --apply).
+                         Từ chối với mã thoát 3 khi app đã thấy bản mới
+                         (cập nhật trước rồi mới gỡ).
+    tweaks               Liệt kê các tinh chỉnh hệ thống
+    info                 Nền tảng, quyền đang có và cơ sở dữ liệu an toàn
+    help                 Hiện trợ giúp này
 
-SELECTION (plan / remove)
-    --id <ID>            Select one item by id. Repeatable.
-    --name <TEXT>        Select every item whose name contains TEXT.
-    --safe-only          Select every item classified Safe. Never selects
-                         Caution, Unknown or Critical items.
-    --confirm            Acknowledge Caution and Unknown items. Without this
-                         they are reported and skipped.
+CHỌN MỤC (plan / remove)
+    --id <MÃ>            Chọn một mục theo mã. Dùng được nhiều lần.
+    --name <CHỮ>         Chọn mọi mục có tên chứa CHỮ.
+    --safe-only          Chọn mọi mục loại An toàn. Không bao giờ chọn mục
+                         Cẩn trọng, Chưa rõ hay Trọng yếu.
+    --confirm            Xác nhận các mục Cẩn trọng và Chưa rõ. Thiếu tuỳ
+                         chọn này thì chúng được báo ra rồi bỏ qua.
 
-SCAN OPTIONS
-    --quick              Installed programs and AppX packages only
-    --deep               Every pass, including residue and disk measurement
-    --kind <KIND>        Filter: reg, appx, appxprov, svc, task, startup
-    --safety <CLASS>     Filter: safe, caution, unknown, critical
-    --search <TEXT>      Filter by name, publisher or identifier
+TUỲ CHỌN QUÉT
+    --quick              Chỉ chương trình đã cài và gói AppX
+    --deep               Mọi lượt quét, gồm tàn dư và đo dung lượng
+    --kind <LOẠI>        Lọc: reg, appx, appxprov, svc, task, startup
+    --safety <MỨC>       Lọc: safe, caution, unknown, critical
+    --search <CHỮ>       Lọc theo tên, nhà phát hành hoặc mã
 
-OUTPUT
-    --json               Machine-readable output on stdout
-    --quiet              Errors only
+ĐẦU RA
+    --json               Dữ liệu cho máy đọc, ra stdout
+    --quiet              Chỉ hiện lỗi
 
-REMOVAL
-    --apply              Actually make changes. Everything is a dry run
-                         without it.
-    --deep-clean         Also sweep leftover folders and registry keys
-    --no-restore-point   Skip the System Restore Point. Not recommended:
-                         the run then has no single-click rollback.
-    --backup-dir <DIR>   Where .reg backups and the transaction log go
-                         (default: %LOCALAPPDATA%\tsudev-cwico\backups)
+KHI GỠ
+    --apply              Thay đổi thật. Thiếu tuỳ chọn này thì mọi lệnh chỉ
+                         chạy thử.
+    --deep-clean         Dọn cả thư mục và khoá registry sót lại
+    --no-restore-point   Không tạo điểm khôi phục. Không khuyến nghị: lượt
+                         chạy sẽ không hoàn tác được bằng một thao tác.
+    --backup-dir <THƯ MỤC>
+                         Nơi lưu bản sao .reg và nhật ký thao tác
+                         (mặc định: %LOCALAPPDATA%\tsudev-cwico\backups)
 
-EXAMPLES
+VÍ DỤ
     cwico scan --safety safe
     cwico scan --json > inventory.json
     cwico remove --name OneDrive --deep-clean --apply
@@ -95,45 +96,43 @@ impl EventSink for ConsoleSink {
                 message,
             } = &event
             {
-                eprintln!("error: {message}");
+                eprintln!("lỗi: {message}");
             }
             return;
         }
         match event {
             Event::ScanPassStarted { pass, index, total } => {
-                eprint!("  [{index}/{total}] scanning {pass}… ");
+                eprint!("  [{index}/{total}] đang quét {}… ", pass_label(&pass));
                 let _ = std::io::stderr().flush();
             }
-            Event::ScanPassFinished { found, .. } => eprintln!("{found} found"),
+            Event::ScanPassFinished { found, .. } => eprintln!("{found} mục"),
             Event::ScanFinished { total, duration_ms } => {
-                eprintln!("  {total} items in {duration_ms} ms\n");
+                eprintln!("  {total} mục trong {duration_ms} ms\n");
             }
             Event::RunStarted {
                 total_steps,
                 dry_run,
             } => {
                 eprintln!(
-                    "  {} {total_steps} step(s)\n",
-                    if dry_run { "Simulating" } else { "Running" }
+                    "  {} {total_steps} bước\n",
+                    if dry_run {
+                        "Chạy thử"
+                    } else {
+                        "Đang chạy"
+                    }
                 );
             }
             Event::StepStarted {
                 step, index, total, ..
             } => {
-                eprint!("  [{index}/{total}] {step}… ");
+                eprint!("  [{index}/{total}] {}… ", step_label(&step));
                 let _ = std::io::stderr().flush();
             }
             Event::StepFinished { status, detail, .. } => {
-                let mark = match status {
-                    StepStatus::Succeeded => "ok",
-                    StepStatus::Skipped => "skip",
-                    StepStatus::Simulated => "dry",
-                    StepStatus::Failed => "FAIL",
-                };
-                eprintln!("[{mark}] {detail}");
+                eprintln!("[{}] {detail}", status_label(status));
             }
             Event::ItemFinished { name, status, .. } => {
-                eprintln!("  -> {name}: {status:?}\n");
+                eprintln!("  -> {name}: {}\n", status_label(status));
             }
             Event::RunFinished {
                 succeeded,
@@ -142,13 +141,49 @@ impl EventSink for ConsoleSink {
                 duration_ms,
             } => {
                 eprintln!(
-                    "\n  {succeeded} succeeded, {failed} failed, {skipped} skipped \
-                     in {duration_ms} ms"
+                    "\n  {succeeded} xong, {failed} lỗi, {skipped} bỏ qua \
+                     trong {duration_ms} ms"
                 );
             }
-            Event::Log { level, message } => eprintln!("  {level:?}: {message}"),
+            Event::Log { level, message } => {
+                let label = match level {
+                    LogLevel::Debug => "chi tiết",
+                    LogLevel::Info => "thông tin",
+                    LogLevel::Warn => "lưu ý",
+                    LogLevel::Error => "lỗi",
+                };
+                eprintln!("  {label}: {message}");
+            }
             Event::ScanStarted { .. } => {}
         }
+    }
+}
+
+fn status_label(status: StepStatus) -> &'static str {
+    match status {
+        StepStatus::Succeeded => "xong",
+        StepStatus::Skipped => "bỏ qua",
+        StepStatus::Simulated => "chạy thử",
+        StepStatus::Failed => "LỖI",
+    }
+}
+
+fn step_label(slug: &str) -> &str {
+    match cwico_core::plan::step_label_vi(slug) {
+        "" => slug,
+        label => label,
+    }
+}
+
+fn pass_label(pass: &str) -> &str {
+    match pass {
+        "registry" | "reg" => "chương trình",
+        "appx" => "ứng dụng UWP",
+        "appx_provisioned" | "appxprov" => "gói nạp sẵn",
+        "services" | "svc" => "dịch vụ",
+        "scheduled_tasks" | "task" => "tác vụ lập lịch",
+        "startup" => "mục khởi động cùng máy",
+        other => other,
     }
 }
 
@@ -169,10 +204,10 @@ fn human_bytes(bytes: u64) -> String {
 
 fn safety_tag(class: SafetyClass) -> &'static str {
     match class {
-        SafetyClass::Safe => "SAFE    ",
-        SafetyClass::Caution => "CAUTION ",
-        SafetyClass::Unknown => "UNKNOWN ",
-        SafetyClass::Critical => "CRITICAL",
+        SafetyClass::Safe => "An toàn  ",
+        SafetyClass::Caution => "Cẩn trọng",
+        SafetyClass::Unknown => "Chưa rõ  ",
+        SafetyClass::Critical => "Trọng yếu",
     }
 }
 
@@ -231,7 +266,10 @@ fn parse_args() -> Result<Args, String> {
     let mut scan_touched = false;
 
     while let Some(flag) = raw.next() {
-        let mut value = || raw.next().ok_or_else(|| format!("`{flag}` needs a value"));
+        let mut value = || {
+            raw.next()
+                .ok_or_else(|| format!("`{flag}` cần một giá trị"))
+        };
         match flag.as_str() {
             "--id" => args.ids.push(value()?),
             "--name" => args.names.push(value()?),
@@ -248,12 +286,12 @@ fn parse_args() -> Result<Args, String> {
             "--kind" => {
                 let v = value()?;
                 args.kinds
-                    .push(parse_kind(&v).ok_or_else(|| format!("unknown kind `{v}`"))?);
+                    .push(parse_kind(&v).ok_or_else(|| format!("không có loại `{v}`"))?);
             }
             "--safety" => {
                 let v = value()?;
                 args.safety
-                    .push(parse_safety(&v).ok_or_else(|| format!("unknown safety class `{v}`"))?);
+                    .push(parse_safety(&v).ok_or_else(|| format!("không có mức an toàn `{v}`"))?);
             }
             "--search" => args.search = value()?,
             "--json" => args.json = true,
@@ -263,7 +301,7 @@ fn parse_args() -> Result<Args, String> {
             "--no-restore-point" => args.no_restore_point = true,
             "--backup-dir" => args.backup_dir = Some(PathBuf::from(value()?)),
             "-h" | "--help" => args.command = "help".into(),
-            other => return Err(format!("unknown option `{other}`")),
+            other => return Err(format!("không có tuỳ chọn `{other}`")),
         }
     }
 
@@ -380,7 +418,7 @@ fn build_selections(report: &ScanReport, args: &Args) -> Vec<Selection> {
         if let Some(item) = report.get(id) {
             picked.push(item);
         } else {
-            eprintln!("warning: no item with id `{id}`");
+            eprintln!("lưu ý: không có mục nào mang mã `{id}`");
         }
     }
     for needle in &args.names {
@@ -390,7 +428,7 @@ fn build_selections(report: &ScanReport, args: &Args) -> Vec<Selection> {
             .filter(|i| name_matches(&i.search_haystack(), needle))
             .collect();
         if matches.is_empty() {
-            eprintln!("warning: nothing matched `{needle}`");
+            eprintln!("lưu ý: không mục nào khớp `{needle}`");
         }
         picked.extend(matches);
     }
@@ -426,8 +464,8 @@ fn print_report(report: &ScanReport, args: &Args) {
     cwico_core::scan::sort_items(&mut items, SortBy::Safety);
 
     println!(
-        "\n  {:<8}  {:<9}  {:<46}  {:>10}  VERSION",
-        "SAFETY", "KIND", "NAME", "SIZE"
+        "\n  {:<9}  {:<9}  {:<46}  {:>10}  PHIÊN BẢN",
+        "MỨC", "LOẠI", "TÊN", "DUNG LƯỢNG"
     );
     println!("  {}", "-".repeat(96));
 
@@ -449,25 +487,26 @@ fn print_report(report: &ScanReport, args: &Args) {
     }
 
     println!(
-        "\n  {} item(s) shown of {}",
+        "\n  hiện {} trên tổng {} mục",
         items.len(),
         report.stats.total
     );
     for (class, count) in &report.stats.by_safety {
-        print!("  {class}: {count}");
+        let label = parse_safety(class).map_or(class.as_str(), |c| safety_tag(c).trim_end());
+        print!("  {label}: {count}");
     }
     println!(
-        "\n  reclaimable: {}",
+        "\n  có thể lấy lại: {}",
         human_bytes(report.stats.reclaimable_bytes)
     );
     if !report.elevated {
         println!(
-            "\n  note: not running as Administrator - machine-wide programs and service \
-             configuration are incomplete."
+            "\n  lưu ý: đang chạy không có quyền Administrator - chương trình cài cho cả máy và \
+             cấu hình dịch vụ có thể thiếu."
         );
     }
     for warning in &report.warnings {
-        println!("  warning [{}]: {}", warning.pass, warning.message);
+        println!("  lưu ý [{}]: {}", warning.pass, warning.message);
     }
     println!();
 }
@@ -537,34 +576,34 @@ fn run() -> Result<ExitCode, String> {
             } else {
                 println!("\n  TsuCwico {}", env!("CARGO_PKG_VERSION"));
                 println!("  https://tsumind.com\n");
-                println!("  platform         {}", info.platform);
-                println!("  os               {}", info.os_description);
-                println!("  architecture     {}", info.arch);
+                println!("  nền tảng          {}", info.platform);
+                println!("  hệ điều hành      {}", info.os_description);
+                println!("  kiến trúc         {}", info.arch);
                 println!(
-                    "  elevated         {}",
-                    if info.elevated { "yes" } else { "no" }
+                    "  quyền Administrator {}",
+                    if info.elevated { "có" } else { "không" }
                 );
                 println!(
-                    "  system restore   {}",
+                    "  điểm khôi phục    {}",
                     if info.system_restore_available {
-                        "available"
+                        "dùng được"
                     } else {
-                        "UNAVAILABLE - enable System Protection before removing anything"
+                        "KHÔNG DÙNG ĐƯỢC - bật Bảo vệ hệ thống trước khi gỡ"
                     }
                 );
                 println!(
-                    "\n  safety database  v{} ({}), {} rules",
+                    "\n  dữ liệu an toàn   v{} ({}), {} quy tắc",
                     db.version(),
                     db.updated(),
                     db.rules().len()
                 );
-                println!("    {safe} safe, {caution} caution, {critical} critical");
+                println!("    {safe} An toàn, {caution} Cẩn trọng, {critical} Trọng yếu");
                 println!(
-                    "\n  version gate     {} ({})\n",
+                    "\n  cổng phiên bản    {} ({})\n",
                     if gate.is_locked() {
-                        "LOCKED - update before removing anything"
+                        "ĐÃ KHOÁ - cập nhật trước khi gỡ"
                     } else {
-                        "open"
+                        "mở"
                     },
                     channel.as_str()
                 );
@@ -577,7 +616,7 @@ fn run() -> Result<ExitCode, String> {
             if args.json {
                 println!("{}", serde_json::to_string_pretty(&catalog).unwrap());
             } else {
-                println!("\n  {} tweaks\n", catalog.tweaks.len());
+                println!("\n  {} tinh chỉnh\n", catalog.tweaks.len());
                 for tweak in &catalog.tweaks {
                     println!(
                         "  {}  {:<34}  {}",
@@ -587,7 +626,7 @@ fn run() -> Result<ExitCode, String> {
                     );
                     println!("            {}", tweak.description.vi);
                     if !tweak.is_reversible() {
-                        println!("            [one-way: this tweak has no revert path]");
+                        println!("            [một chiều: tinh chỉnh này không hoàn tác được]");
                     }
                     println!();
                 }
@@ -612,7 +651,7 @@ fn run() -> Result<ExitCode, String> {
             let selections = build_selections(&report, &args);
 
             if selections.is_empty() {
-                eprintln!("nothing selected. Use --id, --name or --safe-only.");
+                eprintln!("chưa chọn mục nào. Dùng --id, --name hoặc --safe-only.");
                 return Ok(ExitCode::from(2));
             }
 
@@ -631,7 +670,7 @@ fn run() -> Result<ExitCode, String> {
 
             for rejection in &plan.rejected {
                 eprintln!(
-                    "  skipped {}: [{}] {}",
+                    "  bỏ qua {}: [{}] {}",
                     rejection.name, rejection.code, rejection.detail
                 );
             }
@@ -640,7 +679,7 @@ fn run() -> Result<ExitCode, String> {
             }
 
             if plan.is_empty() {
-                eprintln!("nothing left to do after safety checks.");
+                eprintln!("không còn gì để làm sau khi kiểm an toàn.");
                 return Ok(ExitCode::from(2));
             }
 
@@ -648,9 +687,9 @@ fn run() -> Result<ExitCode, String> {
             // never surprise the user with an item they did not mean to name.
             if command == "remove" {
                 eprintln!(
-                    "  {} item(s) selected{}:",
+                    "  đã chọn {} mục{}:",
                     plan.items.len(),
-                    if args.apply { "" } else { " (dry run)" }
+                    if args.apply { "" } else { " (chạy thử)" }
                 );
                 for item in &plan.items {
                     eprintln!("    {} {}", safety_tag(item.safety), item.name);
@@ -663,44 +702,44 @@ fn run() -> Result<ExitCode, String> {
                     println!("{}", serde_json::to_string_pretty(&plan).unwrap());
                 } else {
                     println!(
-                        "\n  {} item(s), {} step(s):\n",
+                        "\n  {} mục, {} bước:\n",
                         plan.items.len(),
                         plan.total_steps()
                     );
                     if !plan.preamble.is_empty() {
-                        println!("  RUN       before anything is removed");
+                        println!("  Chuẩn bị   trước khi gỡ");
                         for step in &plan.preamble {
-                            println!("      - {}", step.slug());
+                            println!("      - {}", step.label_vi());
                         }
                     }
                     for item in &plan.items {
                         println!("  {}  {}", safety_tag(item.safety), item.name);
                         for step in &item.steps {
-                            println!("      - {}", step.slug());
+                            println!("      - {}", step.label_vi());
                         }
                     }
-                    println!("\n  Add --apply to carry this out.\n");
+                    println!("\n  Dùng `cwico remove` với --apply để thực hiện.\n");
                 }
                 return Ok(ExitCode::SUCCESS);
             }
 
             if !args.apply {
-                eprintln!("  (dry run - add --apply to make changes)\n");
+                eprintln!("  (chạy thử - thêm --apply để thay đổi thật)\n");
             }
 
             let run_report = engine.execute(&plan, &sink).map_err(|e| e.to_string())?;
             if args.json {
                 println!("{}", serde_json::to_string_pretty(&run_report).unwrap());
             } else {
-                println!("\n  {} freed", human_bytes(run_report.bytes_freed));
+                println!("\n  đã giải phóng {}", human_bytes(run_report.bytes_freed));
                 if let Some(point) = &run_report.restore_point {
-                    println!("  restore point #{}", point.sequence_number);
+                    println!("  điểm khôi phục số {}", point.sequence_number);
                 }
                 if let Some(log) = &run_report.transaction_log {
-                    println!("  transaction log: {}", log.display());
+                    println!("  nhật ký thao tác: {}", log.display());
                 }
                 if run_report.reboot_required {
-                    println!("\n  A restart is required to finish.");
+                    println!("\n  Cần khởi động lại máy để hoàn tất.");
                 }
                 println!();
             }
@@ -713,7 +752,7 @@ fn run() -> Result<ExitCode, String> {
         }
 
         other => Err(format!(
-            "unknown command `{other}`. Run `cwico help` for usage."
+            "không có lệnh `{other}`. Chạy `cwico help` để xem cách dùng."
         )),
     }
 }
@@ -722,7 +761,7 @@ fn main() -> ExitCode {
     match run() {
         Ok(code) => code,
         Err(message) => {
-            eprintln!("error: {message}");
+            eprintln!("lỗi: {message}");
             ExitCode::FAILURE
         }
     }
@@ -783,6 +822,41 @@ mod tests {
         assert_eq!(parse_kind("nonsense"), None);
         assert_eq!(parse_safety("critical"), Some(SafetyClass::Critical));
         assert_eq!(parse_safety("nonsense"), None);
+    }
+
+    #[test]
+    fn help_and_labels_are_vietnamese_and_complete() {
+        for flag in [
+            "--id",
+            "--name",
+            "--safe-only",
+            "--confirm",
+            "--quick",
+            "--deep",
+            "--kind",
+            "--safety",
+            "--search",
+            "--json",
+            "--quiet",
+            "--apply",
+            "--deep-clean",
+            "--no-restore-point",
+            "--backup-dir",
+        ] {
+            assert!(HELP.contains(flag), "{flag}");
+        }
+        for pass in [
+            "registry",
+            "appx",
+            "appx_provisioned",
+            "services",
+            "scheduled_tasks",
+            "startup",
+        ] {
+            assert_ne!(pass_label(pass), pass);
+        }
+        assert_eq!(step_label("kill_processes"), "Tắt tiến trình");
+        assert_eq!(step_label("moi"), "moi");
     }
 
     #[test]

@@ -8,7 +8,7 @@
 
 import { useEffect, useRef } from "react";
 import type { ProgressEvent, RunReport } from "../types";
-import { formatBytes, translator } from "../i18n";
+import { formatBytes, levelLabel, passLabel, stepLabel, translator } from "../i18n";
 import { Button, Modal, Notice, ProgressBar } from "./primitives";
 import { openBackupDir } from "../api";
 
@@ -21,17 +21,17 @@ export interface LogLine {
 export function eventToLine(event: ProgressEvent, id: number): LogLine | null {
   switch (event.type) {
     case "scanPassStarted":
-      return { id, text: `[${event.index}/${event.total}] ${event.pass}…` };
+      return { id, text: `[${event.index}/${event.total}] ${passLabel(event.pass)}…` };
     case "scanPassFinished":
-      return { id, text: `${event.pass}: ${event.found}`, status: "succeeded" };
+      return { id, text: `${passLabel(event.pass)}: ${event.found}`, status: "succeeded" };
     case "stepStarted":
-      return { id, text: `[${event.index}/${event.total}] ${event.step}…` };
+      return { id, text: `[${event.index}/${event.total}] ${stepLabel(event.step)}…` };
     case "stepFinished":
-      return { id, text: `${event.step} - ${event.detail}`, status: event.status };
+      return { id, text: `${stepLabel(event.step)} - ${event.detail}`, status: event.status };
     case "itemFinished":
       return { id, text: `→ ${event.name}`, status: event.status };
     case "log":
-      return { id, text: `${event.level}: ${event.message}` };
+      return { id, text: `${levelLabel(event.level)}: ${event.message}` };
     default:
       return null;
   }

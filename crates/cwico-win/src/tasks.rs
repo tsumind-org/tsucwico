@@ -64,7 +64,7 @@ impl ComApartment {
         }
         Err(Error::ScheduledTask {
             task: "<com>".into(),
-            source_msg: format!("CoInitializeEx failed: {hr:?}"),
+            source_msg: format!("CoInitializeEx báo lỗi: {hr:?}"),
         })
     }
 }
@@ -93,7 +93,7 @@ fn connect() -> Result<ITaskService> {
     unsafe { service.Connect(&empty, &empty, &empty, &empty) }.map_err(|e| {
         Error::ScheduledTask {
             task: "<task service>".into(),
-            source_msg: format!("ITaskService::Connect failed: {e}"),
+            source_msg: format!("ITaskService::Connect báo lỗi: {e}"),
         }
     })?;
 
@@ -190,27 +190,25 @@ pub fn set_enabled(path: &str, enabled: bool) -> Result<StepResult> {
     // SAFETY: `service` is connected; the BSTR outlives the call.
     let Ok(folder) = (unsafe { service.GetFolder(&BSTR::from(folder_path.as_str())) }) else {
         return Ok(StepResult::skipped(format!(
-            "scheduled-task folder `{folder_path}` does not exist"
+            "không có thư mục tác vụ `{folder_path}`"
         )));
     };
 
     // SAFETY: `folder` is live; the BSTR outlives the call.
     let Ok(task) = (unsafe { folder.GetTask(&BSTR::from(leaf.as_str())) }) else {
-        return Ok(StepResult::skipped(format!(
-            "scheduled task `{path}` is not registered"
-        )));
+        return Ok(StepResult::skipped(format!("không có tác vụ `{path}`")));
     };
 
     // SAFETY: `task` is a live IRegisteredTask.
     unsafe { task.SetEnabled(if enabled { VARIANT_TRUE } else { VARIANT_FALSE }) }.map_err(
         |e| Error::ScheduledTask {
             task: path.to_string(),
-            source_msg: format!("SetEnabled failed: {e}"),
+            source_msg: format!("SetEnabled báo lỗi: {e}"),
         },
     )?;
 
     Ok(StepResult::ok(format!(
-        "scheduled task `{path}` {}",
-        if enabled { "enabled" } else { "disabled" }
+        "tác vụ `{path}`: đã {}",
+        if enabled { "bật" } else { "tắt" }
     )))
 }
