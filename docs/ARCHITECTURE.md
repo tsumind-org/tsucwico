@@ -79,4 +79,10 @@ Bố cục trang chủ (`website/src/pages/index.astro`), khác trang chủ sả
 - **Thứ tự khối**: Ba lớp bảo vệ (số liệu CSDL an toàn) → Sáu nơi Windows giấu phần mềm → Bốn bước gỡ → Video 90 giây (phụ đề) → Từng bước
   nhìn thấy được (ảnh theo tính năng) → Nền tảng + tải về → Mã nguồn mở, chạy ngoại tuyến.
 - **Điểm nhấn**: "đường lui" trước mỗi lần gỡ (điểm khôi phục + sao lưu `.reg`), chặn cứng thành phần hệ thống; trang riêng `/security/`,
-  `/database/`, `/cli/`, `/tuning/`, `/changelog/`, `/security/`.
+  `/database/`, `/cli/`, `/tuning/`, `/changelog/`.
+
+## 4. Nền tảng theo giai đoạn (`LANGUAGE_SELECTION.md` 5.3, ADR-0009 bộ quy ước)
+
+Loại sản phẩm: **chỉ Windows** (gỡ phần mềm qua registry, dịch vụ và AppX của Windows). Thứ tự: website, rồi Windows. Nền tảng khác chỉ mở khi chủ dự án ấn định ngày.
+
+Ngoại lệ ARM64: không có. Cách phát triển và chạy test: [`docs/vi/PHAT-TRIEN.md`](vi/PHAT-TRIEN.md).
