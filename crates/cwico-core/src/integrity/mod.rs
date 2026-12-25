@@ -17,8 +17,8 @@ pub use manifest::{verify, ChannelEntry, Manifest, ProductEntry, Rejected};
 use crate::version::{Release, PRODUCT};
 use std::cmp::Ordering;
 
-/// The manifest and its detached signature. One place, so moving to
-/// tsumind.com (TM7 B9) is one line - but only once that host serves them.
+/// The manifest and its detached signature. The path keeps
+/// its old name for good (NAMING_CONVENTION 21.4).
 pub const MANIFEST_URL: &str = "https://tsumind.com/.well-known/tsudev/versions.json";
 pub const SIGNATURE_URL: &str = "https://tsumind.com/.well-known/tsudev/versions.json.sig";
 

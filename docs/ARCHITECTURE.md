@@ -12,7 +12,7 @@
 | CLI | Rust - `crates/cwico-cli` (`cwico.exe`) | phát hành rời (`*_windows-x64-cli.exe`, gói Scoop `tsucwico`) |
 | App | Tauri 2 - `app/src-tauri` (`cwico.exe`) + giao diện `ui/` (TypeScript `strict`) | WebView2 |
 | Bộ cài | Tauri NSIS, theo máy (ADR-0004) | hook `app/src-tauri/installer/hooks.nsh` |
-| Website | Astro tĩnh - `website/`, Cloudflare Workers (tài sản tĩnh) | `cwico.tsudev.com` (sẽ là `cwico.tsumind.com`, TM7-B10) | <!-- TMNC-EXCEPTION: tên miền cũ còn phục vụ tới TM7-B10 -->
+| Website | Astro tĩnh - `website/`, Cloudflare Workers (tài sản tĩnh) | `cwico.tsumind.com` |
 
 Mức phân loại dữ liệu cao nhất: **D1** (danh sách phần mềm trên máy người dùng, chỉ nằm trên máy đó).
 
