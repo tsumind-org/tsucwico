@@ -224,6 +224,22 @@ pub struct RegistryBackup {
     pub bytes: u64,
 }
 
+/// What a registry backup pass wrote, and what it could not write.
+///
+/// A key that does not exist appears in neither list. A key in `failed` has no
+/// rollback, so the engine must not delete it.
+#[derive(Debug, Clone, Default)]
+pub struct RegistryBackupReport {
+    pub backups: Vec<RegistryBackup>,
+    pub failed: Vec<BackupFailure>,
+}
+
+#[derive(Debug, Clone)]
+pub struct BackupFailure {
+    pub key: String,
+    pub reason: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct KilledProcess {
@@ -313,8 +329,10 @@ pub trait PlatformBackend: Send + Sync {
 
     fn create_restore_point(&self, description: &str) -> Result<RestorePointInfo>;
 
-    /// Export the given keys to `.reg` files under `out_dir`.
-    fn backup_registry_keys(&self, keys: &[String], out_dir: &Path) -> Result<Vec<RegistryBackup>>;
+    /// Export the given keys to `.reg` files under `out_dir`. Every existing
+    /// key that could not be exported must be listed in `failed`.
+    fn backup_registry_keys(&self, keys: &[String], out_dir: &Path)
+        -> Result<RegistryBackupReport>;
 
     // -- Uninstall flow ------------------------------------------------------
 

@@ -167,6 +167,8 @@ impl<'a> Engine<'a> {
             transaction_log: None,
             warnings: Vec::new(),
         };
+        // Keys that exist but could not be exported; they are never deleted.
+        let mut unbacked: Vec<String> = Vec::new();
 
         let mut step_index = 0usize;
 
@@ -227,17 +229,41 @@ impl<'a> Engine<'a> {
                         .clone()
                         .unwrap_or_else(|| PathBuf::from("."));
                     match self.backend.backup_registry_keys(keys, &dir) {
-                        Ok(backups) => {
+                        Ok(done) if done.failed.is_empty() => {
                             sink.emit(Event::StepFinished {
                                 item_id: None,
                                 step: step.slug().into(),
                                 status: StepStatus::Succeeded,
-                                detail: format!("đã xuất {} khoá registry", backups.len()),
+                                detail: format!("đã xuất {} khoá registry", done.backups.len()),
                             });
-                            report.registry_backups = backups;
+                            report.registry_backups = done.backups;
+                        }
+                        Ok(done) => {
+                            let list: Vec<String> = done
+                                .failed
+                                .iter()
+                                .map(|f| format!("{} ({})", f.key, f.reason))
+                                .collect();
+                            let msg = format!(
+                                "chưa sao lưu được {} khoá registry nên sẽ giữ nguyên các khoá đó: {}",
+                                list.len(),
+                                list.join("; ")
+                            );
+                            sink.emit(Event::StepFinished {
+                                item_id: None,
+                                step: step.slug().into(),
+                                status: StepStatus::Failed,
+                                detail: msg.clone(),
+                            });
+                            report.warnings.push(msg);
+                            unbacked = done.failed.into_iter().map(|f| f.key).collect();
+                            report.registry_backups = done.backups;
                         }
                         Err(e) => {
-                            let msg = format!("sao lưu registry chưa trọn vẹn: {e}");
+                            unbacked.clone_from(keys);
+                            let msg = format!(
+                                "chưa sao lưu được registry nên sẽ giữ nguyên các khoá liên quan: {e}"
+                            );
                             sink.emit(Event::StepFinished {
                                 item_id: None,
                                 step: step.slug().into(),
@@ -277,7 +303,7 @@ impl<'a> Engine<'a> {
                 });
 
                 let step_start = Instant::now();
-                let result = self.run_step(step, plan.options.dry_run);
+                let result = self.run_step(step, plan.options.dry_run, &unbacked);
                 let duration_ms = step_start.elapsed().as_millis() as u64;
 
                 let (status, detail, artifacts, error_code, bytes) = match result {
@@ -397,7 +423,16 @@ impl<'a> Engine<'a> {
         Ok(report)
     }
 
-    fn run_step(&self, step: &Step, dry_run: bool) -> Result<StepResult> {
+    /// Split `targets` (keys, or `KEY::Value` pairs) into those that touch a
+    /// key without a backup and those that are safe to delete.
+    fn split_unbacked(targets: &[String], unbacked: &[String]) -> (Vec<String>, Vec<String>) {
+        targets.iter().cloned().partition(|target| {
+            let key = target.split_once("::").map_or(target.as_str(), |(k, _)| k);
+            unbacked.iter().any(|u| crate::guard::keys_overlap(key, u))
+        })
+    }
+
+    fn run_step(&self, step: &Step, dry_run: bool, unbacked: &[String]) -> Result<StepResult> {
         match step {
             Step::CreateRestorePoint { .. } | Step::BackupRegistry { .. } => {
                 Ok(StepResult::skipped("đã làm ở bước chuẩn bị"))
@@ -535,7 +570,16 @@ impl<'a> Engine<'a> {
             }
 
             Step::DeepCleanRegistry { keys, values } => {
-                let summary = self.backend.delete_registry(keys, values, dry_run)?;
+                // No backup, no delete: a key that could not be exported stays.
+                let (held_keys, keys) = Self::split_unbacked(keys, unbacked);
+                let (held_values, values) = Self::split_unbacked(values, unbacked);
+                let mut summary = self.backend.delete_registry(&keys, &values, dry_run)?;
+                summary.skipped.extend(
+                    held_keys
+                        .into_iter()
+                        .chain(held_values)
+                        .map(|k| format!("{k} - chưa sao lưu được nên giữ nguyên")),
+                );
                 Ok(Self::summarize_clean(summary, dry_run, "mục registry"))
             }
 

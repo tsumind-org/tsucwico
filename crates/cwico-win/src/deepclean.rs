@@ -53,6 +53,21 @@ fn remove_tree(path: &Path) -> std::io::Result<()> {
     last
 }
 
+/// The path as Windows resolves it, without the verbatim prefix. For a link
+/// itself, only its parent is resolved.
+fn real_path(path: &Path, is_link: bool) -> std::io::Result<String> {
+    let resolved = match (is_link, path.parent(), path.file_name()) {
+        (true, Some(parent), Some(name)) => parent.canonicalize()?.join(name),
+        _ => path.canonicalize()?,
+    };
+    let text = resolved.to_string_lossy().into_owned();
+    Ok(match text.strip_prefix(r"\\?\") {
+        // Network and volume paths keep the prefix: the guard refuses them.
+        Some(rest) if rest.as_bytes().get(1) == Some(&b':') => rest.to_string(),
+        _ => text,
+    })
+}
+
 /// Delete residual filesystem paths.
 ///
 /// `dry_run` reports what would happen and changes nothing.
@@ -78,19 +93,41 @@ pub fn delete_paths(paths: &[String], dry_run: bool) -> Result<CleanSummary> {
         // Do not follow a symlink or junction out of the validated path: a
         // reparse point under AppData could otherwise redirect the delete
         // anywhere on the system.
-        match std::fs::symlink_metadata(path) {
-            Ok(meta) if meta.file_type().is_symlink() => {
-                match std::fs::remove_file(path) {
-                    Ok(()) => summary.removed.push(expanded),
-                    Err(e) => summary.failed.push(format!("{expanded} - {e}")),
-                }
-                continue;
-            }
-            Ok(_) => {}
+        let is_link = match std::fs::symlink_metadata(path) {
+            Ok(meta) => meta.file_type().is_symlink(),
             Err(e) => {
                 summary.failed.push(format!("{expanded} - {e}"));
                 continue;
             }
+        };
+
+        // The guard has to see where the target really is, not only how the
+        // path is spelled.
+        let real = match real_path(path, is_link) {
+            Ok(real) => real,
+            Err(e) => {
+                summary.failed.push(format!("{expanded} - {e}"));
+                continue;
+            }
+        };
+        if let Err(e) = guard::validate_delete_path(&real) {
+            tracing::warn!(path = %expanded, real = %real, error = %e, "refused an unsafe delete target");
+            summary.skipped.push(format!("{expanded} - {e}"));
+            continue;
+        }
+        let path = Path::new(&real);
+
+        if is_link {
+            if dry_run {
+                summary.removed.push(expanded);
+                continue;
+            }
+            // Removes the link itself: a folder link first, then a file link.
+            match std::fs::remove_dir(path).or_else(|_| std::fs::remove_file(path)) {
+                Ok(()) => summary.removed.push(expanded),
+                Err(e) => summary.failed.push(format!("{expanded} - {e}")),
+            }
+            continue;
         }
 
         let size = if path.is_dir() {
@@ -272,6 +309,35 @@ mod tests {
         assert!(summary.failed.is_empty());
 
         std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn the_guard_sees_the_resolved_path() {
+        let base = std::path::PathBuf::from(std::env::var("USERPROFILE").unwrap())
+            .join(r"AppData\Local\CwicoLinkTest");
+        std::fs::create_dir_all(base.join("Product")).unwrap();
+        let link = base.join("Link");
+        let made = std::process::Command::new("cmd.exe")
+            .args(["/c", "mklink", "/J"])
+            .arg(&link)
+            .arg(std::env::var("SystemRoot").unwrap())
+            .output()
+            .unwrap();
+        assert!(made.status.success(), "{made:?}");
+
+        // Dry runs only: this test must never be able to delete anything real.
+        let run = |p: std::path::PathBuf| {
+            delete_paths(&[p.to_string_lossy().into_owned()], true).unwrap()
+        };
+        let through = run(link.join("Fonts"));
+        assert!(through.removed.is_empty(), "{:?}", through.removed);
+        assert_eq!(through.skipped.len(), 1);
+        assert_eq!(run(base.join("Product")).removed.len(), 1);
+
+        // Unlinks the junction only, then the now empty test folders.
+        std::fs::remove_dir(&link).unwrap();
+        std::fs::remove_dir(base.join("Product")).unwrap();
+        std::fs::remove_dir(&base).unwrap();
     }
 
     #[test]
