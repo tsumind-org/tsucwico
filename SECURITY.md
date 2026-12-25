@@ -68,7 +68,7 @@ a bug, not a trade-off:
 1. **Network use is limited to finding out about updates.** On startup, every
    6 hours and when the window comes back after 30 minutes, the installed app
    fetches `latest.json` from this repository's GitHub Releases and the signed
-   version manifest `https://tsumind.com/.well-known/tsudev/versions.json`
+   version manifest `https://tsumind.com/.well-known/tsudev/versions.json` <!-- TMNC-EXCEPTION: đường dẫn vĩnh viễn (NAMING_CONVENTION 21.4) -->
    (+ `.sig`) over HTTPS. Besides the HTTP client's generic headers, the manifest
    request adds only `User-Agent` and `X-Tsu-App: tsucwico/<version>/<channel>`
    - no cookie, no machine id, no
