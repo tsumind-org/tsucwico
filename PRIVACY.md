@@ -11,9 +11,9 @@ tin đăng nhập cũ còn trên máy.
 
 ## Ứng dụng đọc gì
 
-TsuCwico đọc danh sách phần mềm đã cài, gói ứng dụng, tính năng tùy chọn của Windows, dịch vụ, tác vụ lập lịch và mục khởi động cùng Windows.
-Khi tìm phần còn sót, ứng dụng xem tên và kích thước thư mục trong Program Files, ProgramData và AppData. Dữ liệu này chỉ dùng để hiện
-danh sách và lập kế hoạch gỡ.
+TsuCwico đọc danh sách phần mềm đã cài, gói ứng dụng, dịch vụ, tác vụ lập lịch, mục khởi động cùng Windows và tên các tiến trình đang chạy.
+Ứng dụng có thể đo kích thước thư mục cài của từng phần mềm. Khi gỡ, ứng dụng kiểm các thư mục và khóa Registry còn sót của mục bạn chọn.
+Dữ liệu này chỉ dùng để hiện danh sách, lập kế hoạch và thực hiện việc gỡ.
 
 ## Ứng dụng ghi gì xuống máy
 
