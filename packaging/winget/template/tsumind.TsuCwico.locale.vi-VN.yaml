@@ -5,7 +5,7 @@ PackageVersion: {{VERSION}}
 PackageLocale: vi-VN
 Publisher: TsuMIND
 PublisherUrl: https://tsumind.com
-PrivacyUrl: https://cwico.tsumind.com/bao-mat/
+PrivacyUrl: https://cwico.tsumind.com/security/
 PackageName: TsuCwico
 PackageUrl: https://cwico.tsumind.com
 License: MIT
@@ -39,9 +39,9 @@ Tags:
 - uwp
 - windows-10
 - windows-11
-ReleaseNotesUrl: https://cwico.tsumind.com/nhat-ky/
+ReleaseNotesUrl: https://cwico.tsumind.com/changelog/
 Documentations:
 - DocumentLabel: Mô hình an toàn
-  DocumentUrl: https://cwico.tsumind.com/an-toan/
+  DocumentUrl: https://cwico.tsumind.com/security/
 ManifestType: defaultLocale
 ManifestVersion: 1.12.0
