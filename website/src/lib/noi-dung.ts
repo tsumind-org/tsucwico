@@ -263,15 +263,13 @@ export const mb = (b: number) => `${(b / 1024 / 1024).toFixed(1).replace('.', ',
 // Cài bằng lệnh (phiếu 20261114-02): sinh lúc build từ catalog chính thức của các kho gói
 // ---------------------------------------------------------------------------
 
-export interface LenhCai { kenh: string; heDieuHanh: 'Windows' | 'macOS' | 'Linux'; lenh: string[] }
+export interface LenhCai { kenh: string; heDieuHanh: 'Windows'; lenh: string[] }
 
 /** Một nguồn: `packaging/package.json`. Mã winget giữ ở đó (manifest nằm ở microsoft/winget-pkgs). */
 export const GOI = JSON.parse(docTep('packaging/package.json')) as { name: string; winget?: string; homepage: string; channels: string[] };
 
 const KHO_GOI = {
-  pkg: 'https://pkg.tsudev.com/catalog.json',
   scoop: 'https://raw.githubusercontent.com/tsumind-org/scoop-bucket/main/catalog.json',
-  brew: 'https://raw.githubusercontent.com/tsumind-org/homebrew-tap/main/catalog.json',
 } as const;
 
 interface GoiKho { name: string; homepage: string; replacedBy?: string; install?: string }
@@ -291,19 +289,14 @@ async function taiKho(ten: keyof typeof KHO_GOI): Promise<GoiKho[]> {
 
 let boNhoLenh: Promise<LenhCai[]> | undefined;
 
-/** Mọi kênh đang có của app, đúng thứ tự Windows -> macOS -> Linux. Tên gói lấy từ kho, không gõ tay. */
+/** Mọi kênh đang có của app (chỉ Windows, ADR-0009). Tên gói lấy từ kho, không gõ tay. */
 export function lenhCai(): Promise<LenhCai[]> {
   boNhoLenh ??= (async () => {
-    const [pkg, scoop, brew] = await Promise.all([taiKho('pkg'), taiKho('scoop'), taiKho('brew')]);
+    const scoop = await taiKho('scoop');
     const ds: LenhCai[] = [];
     if (GOI.winget) ds.push({ kenh: 'winget', heDieuHanh: 'Windows', lenh: [`winget install --id ${GOI.winget} -e`] });
     for (const p of scoop)
       ds.push({ kenh: 'Scoop', heDieuHanh: 'Windows', lenh: ['scoop bucket add tsumind https://tsumind.com/git/scoop-bucket', `scoop install tsumind/${p.name}`] });
-    for (const p of brew) ds.push({ kenh: 'Homebrew', heDieuHanh: 'macOS', lenh: [`brew install tsumind-org/tap/${p.name}`] });
-    for (const p of pkg) {
-      ds.push({ kenh: 'APT', heDieuHanh: 'Linux', lenh: [`sudo apt install ${p.name}`] });
-      ds.push({ kenh: 'DNF', heDieuHanh: 'Linux', lenh: [`sudo dnf install ${p.name}`] });
-    }
     return ds;
   })();
   return boNhoLenh;

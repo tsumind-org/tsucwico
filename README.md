@@ -202,7 +202,7 @@ cd tsucwico
 # Test bộ máy - chạy được trên mọi hệ điều hành
 cargo test
 
-# Kiểm tra kiểu cho tầng Windows ngay từ Linux/macOS
+# Kiểm tra kiểu cho tầng Windows từ máy không chạy Windows
 rustup target add x86_64-pc-windows-gnu
 cargo check -p cwico-win --target x86_64-pc-windows-gnu
 
@@ -306,14 +306,6 @@ nhật sai chữ ký bị từ chối.
       chú cho người duyệt nằm ở [`packaging/msix/`](packaging/msix/).
 - [ ] **Đăng lên `winget`.** Cần một bản phát hành có tag, rồi gửi pull request
       sang `microsoft/winget-pkgs` kèm manifest đã sinh.
-
-Việc thực sự còn ở tương lai:
-
-- [ ] Port sang Linux (`cwico-linux`: liệt kê apt/dnf/flatpak/snap)
-- [ ] Port sang macOS
-
-Trait `PlatformBackend` chính là chỗ để các nền tảng khác cắm vào; bộ máy, mô
-hình an toàn và toàn bộ giao diện vốn đã sẵn sàng đa nền tảng.
 
 ---
 
