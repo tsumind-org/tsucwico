@@ -76,7 +76,7 @@ Microsoft Edge không phải rê chuột mới biết Windows dùng nó để xe
 
 <br>
 
-<img src="docs/screenshots/plan-light-en.png" alt="Kế hoạch gỡ bỏ với các bước sao lưu và từng bước cho mỗi mục" width="820">
+<img src="docs/screenshots/plan-light-vi.png" alt="Kế hoạch gỡ bỏ với các bước sao lưu và từng bước cho mỗi mục" width="820">
 
 *Không có gì xảy ra trước khi bạn xem kế hoạch: điểm khôi phục và bản xuất
 `.reg` chạy trước, rồi đến từng bước cụ thể cho mỗi mục - kèm những gì bộ máy
@@ -110,7 +110,7 @@ dùng cùng lúc.*
 
 <br>
 
-<img src="docs/screenshots/about-light-en.png" alt="Bảng giới thiệu hiển thị số quy tắc an toàn" width="820">
+<img src="docs/screenshots/about-light-vi.png" alt="Bảng giới thiệu hiển thị số quy tắc an toàn" width="820">
 
 *Mức bảo vệ thực sự đang được nạp, và nơi lưu các bản sao lưu để khôi phục.*
 
