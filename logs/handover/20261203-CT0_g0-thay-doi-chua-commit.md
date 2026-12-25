@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261203-CT0 (`HD` - chuyển bố cục `~/projects` theo ADR-0010)
 - **Từ**: tsumind-standards (phiên `tsudev-standards-87`, điều phối) - **Đến**: `tsucwico`
 - **Thời điểm**: 04:36 03/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: HOÀN THÀNH - 25/12/2026, đối chiếu với mã. Cây làm việc sạch, không còn worktree cũ.
 - **Ưu tiên / hạn**: vừa - trước lô CT5 của repo này (không trả lời sau 24 giờ ⇒ repo để lô sau, KHÔNG chuyển hộ)
 - **AKB**: không
 

@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261203-HD4R-tsucwico (`HD` - phiếu con của `20261203-HD4`, chủ dự án 03/12/2026)
 - **Từ**: `tsumind-org/tsumind-standards` (phiên `tsudev-standards`) - **Đến**: `tsumind-org/tsucwico` (`~/projects/tsucwico`)
 - **Thời điểm**: 03/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: HOÀN THÀNH - 25/12/2026, đối chiếu với mã. Mục Kế hoạch huy hiệu có trong `docs/PLAN.md`, C10 và C11 không áp dụng vì có phí.
 - **Ưu tiên / hạn**: vừa - gộp vào cùng đợt với phiếu `HH1-tsucwico` (hạn 10/12/2026)
 - **Chuẩn**: bộ quy ước `13.5.0` - `docs/CERTIFICATION.md` v1.1.0, ADR-0012 mục 2.8 (trước khi phát hành đọc trên nhánh `hd4-xd4-chi-phi-0-nhan-dien`)
 
