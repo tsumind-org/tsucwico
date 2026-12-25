@@ -336,7 +336,7 @@ mod tests {
         for program in ["cmd.exe", "powershell", "curl", r"C:\evil\payload.exe"] {
             let err = run_allowed(program, &[]).unwrap_err();
             assert!(
-                err.to_string().contains("allow-list"),
+                err.to_string().contains("danh sách cho phép"),
                 "`{program}` should have been refused, got: {err}"
             );
         }
