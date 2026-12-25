@@ -10,7 +10,11 @@
   ],
   "update_gate": {
     "test": "ui/test/gate.test.mjs",
-    "silent_test": "crates/cwico-core/tests/selfupdate.rs"
+    "silent_test": "crates/cwico-core/tests/selfupdate.rs",
+    "no_skip_test": {
+      "test": "ui/test/gate.test.mjs",
+      "case": "có bản mới, chưa dưới mức tối thiểu: khoá, không có nút bỏ qua"
+    }
   },
   "install_scope": "per-machine",
   "admin_required": {
