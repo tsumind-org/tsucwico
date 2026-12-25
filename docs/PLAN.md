@@ -319,9 +319,9 @@ Nghiệm thu: `check-logo-nen.py` đạt; ảnh vàng cập nhật; axe 0.
 
 Xem hàng đợi STATE. Cần Opus.
 
-- [ ] `cargo-fuzz` cho `cwico-core`: bản kê + chữ ký `integrity`, `latest.json`, `.tsubak`, phân tích registry/tệp
-- [ ] Job CI fuzz ngắn mỗi PR + dài theo lịch; corpus nhỏ trong repo
-- [ ] THREAT_MODEL mục 5 bỏ dòng `FuzzingID`
+- [x] `cargo-fuzz`, 5 đích (25/12/2026): bản kê + chữ ký, gói cập nhật, đích xoá, lệnh gỡ, tên đọc từ registry. `.tsubak` chỉ được ghi ra, app không đọc nên không có đích
+- [x] Job CI fuzz ngắn mỗi PR + dài theo lịch; corpus nhỏ trong repo
+- [x] THREAT_MODEL mục 5 bỏ dòng `FuzzingID`
 
 Nghiệm thu: Scorecard `FuzzingID` đóng.
 

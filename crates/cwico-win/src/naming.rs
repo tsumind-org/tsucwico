@@ -57,7 +57,9 @@ pub fn safe_file_stem(key: &str) -> String {
     // NTFS caps a path component at 255 characters; leave room for `.reg`
     // and the registry-view suffix.
     if out.len() > 200 {
-        out.truncate(200);
+        // 200 bytes, but never through the middle of a character.
+        let end = (0..=200).rev().find(|&i| out.is_char_boundary(i));
+        out.truncate(end.unwrap_or(0));
     }
     out
 }
@@ -92,6 +94,18 @@ pub fn correct_product_name(product: &str, build: Option<u32>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_long_vietnamese_key_makes_a_valid_file_stem() {
+        for pad in 0..4 {
+            let stem = safe_file_stem(&format!(
+                "{}{}",
+                "x".repeat(pad),
+                "Gỡ bỏ ứng dụng ".repeat(30)
+            ));
+            assert!(stem.len() <= 200 && stem.len() > 190, "{}", stem.len());
+        }
+    }
 
     #[test]
     fn a_full_name_reduces_to_its_family_name() {

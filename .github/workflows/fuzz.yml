@@ -1,0 +1,74 @@
+# Fuzz các bộ đọc dữ liệu không tin cậy (TESTING_QUALITY.md mục 5.1; docs/PLAN.md Phase FUZZ1).
+# - Hằng tuần: mỗi đích 10 phút, kho ngữ liệu tích lũy qua cache.
+# - Trước phát hành: chạy tay, tăng `seconds`.
+# - PR đụng `fuzz/` hoặc workflow này: 20 giây mỗi đích, để đích không hỏng âm thầm.
+name: Fuzz
+on:
+  schedule:
+    - cron: '17 19 * * 6' # 02:17 Chủ nhật giờ Việt Nam
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: Số giây mỗi đích (trước phát hành nên >= 1200)
+        default: '1200'
+  pull_request:
+    paths:
+      - 'fuzz/**'
+      - 'scripts/fuzz.sh'
+      - 'crates/cwico-core/src/guard.rs'
+      - 'crates/cwico-core/src/integrity/**'
+      - 'crates/cwico-win/src/cmdline.rs'
+      - '.github/workflows/fuzz.yml'
+permissions: { contents: read }
+concurrency:
+  group: fuzz-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fuzz:
+    name: Fuzz bộ đọc (cargo-fuzz)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: '0'
+      # Ghim ngày: nightly mới có thể làm hỏng bản dựng không liên quan tới mã của repo.
+      FUZZ_TOOLCHAIN: nightly-2026-12-02
+      # Binary cargo-fuzz dựng cho musl nên mặc định chọn đích musl, không dùng được sanitizer.
+      FUZZ_TARGET: x86_64-unknown-linux-gnu
+      CARGO_FUZZ_VERSION: '0.13.2'
+      CARGO_FUZZ_SHA256: 'b5b704018b63e0f151c17a057ac53b5111e1db545d1b9f72fee79f08a545931c'
+      FUZZ_SECONDS: ${{ inputs.seconds || (github.event_name == 'pull_request' && '20') || '600' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Toolchain + cargo-fuzz (binary ghim checksum)
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$FUZZ_TOOLCHAIN" --profile minimal
+          bin="$HOME/.local/bin"; mkdir -p "$bin"
+          f="cargo-fuzz-${CARGO_FUZZ_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$f" "https://github.com/rust-fuzz/cargo-fuzz/releases/download/${CARGO_FUZZ_VERSION}/$f"
+          echo "${CARGO_FUZZ_SHA256}  $RUNNER_TEMP/$f" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$f" -C "$bin" cargo-fuzz
+          echo "$bin" >> "$GITHUB_PATH"
+      # Cache bất biến theo khóa: mỗi lần chạy ghi khóa mới, đọc lại bản gần nhất ⇒ ngữ liệu tích lũy.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: fuzz/corpus
+          key: fuzz-corpus-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: fuzz-corpus-
+      - name: Dựng mọi đích (đúng phiên bản trong fuzz/Cargo.lock)
+        run: |
+          cargo "+$FUZZ_TOOLCHAIN" metadata --manifest-path fuzz/Cargo.toml --locked --format-version 1 > /dev/null
+          cargo "+$FUZZ_TOOLCHAIN" fuzz build --target "$FUZZ_TARGET"
+      - name: Chạy từng đích
+        run: ./scripts/fuzz.sh "$FUZZ_SECONDS"
+      - name: Đầu vào gây lỗi
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-artifacts
+          path: fuzz/artifacts
+          if-no-files-found: ignore
+          retention-days: 14
