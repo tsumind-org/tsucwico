@@ -25,8 +25,8 @@ default-members = [
 [workspace.package]
 version      = "26.11.1901"
 edition      = "2021"
-# 1.95: the highest `rust-version` among locked dependencies (windows 0.100
-# family; sha2 0.11 needs 1.88).
+# 1.95 is a floor we keep: the highest `rust-version` among locked dependencies
+# is 1.94 (tauri-plugin-fs, tauri-plugin-dialog) since the windows 0.101 bump.
 # Re-check after dependency bumps: `cargo metadata` rust_version maximum.
 rust-version = "1.95"
 authors      = ["TsuMIND <contact@tsumind.com>"]
