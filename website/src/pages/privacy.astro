@@ -1,0 +1,9 @@
+---
+import Trang from '../layouts/Trang.astro';
+import TaiLieu from '../components/TaiLieu.astro';
+import { docTep, renderMd } from '../lib/noi-dung';
+const html = renderMd(docTep('PRIVACY.md').replace(/^# .*\n/, ''), 'PRIVACY.md');
+---
+<Trang tieuDe="Quyền riêng tư" moTa="Quyền riêng tư của TsuCwico: ứng dụng đọc gì, ghi gì xuống máy, kết nối mạng nào để kiểm và tải bản cập nhật, và không gửi gì đi." duongDan="/privacy/">
+  <TaiLieu tieuDe="Quyền riêng tư" html={html} />
+</Trang>

@@ -1,0 +1,9 @@
+---
+import Trang from '../layouts/Trang.astro';
+import TaiLieu from '../components/TaiLieu.astro';
+import { docTep, renderMd } from '../lib/noi-dung';
+const html = renderMd(docTep('TERMS.md').replace(/^# .*\n/, ''), 'TERMS.md');
+---
+<Trang tieuDe="Điều khoản sử dụng" moTa="Điều khoản sử dụng TsuCwico: giấy phép MIT, lưu ý khi dùng công cụ thay đổi hệ thống, cập nhật, trách nhiệm và cách liên hệ TsuMIND." duongDan="/terms/">
+  <TaiLieu tieuDe="Điều khoản sử dụng" html={html} />
+</Trang>
