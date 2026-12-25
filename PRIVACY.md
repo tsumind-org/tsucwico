@@ -11,20 +11,21 @@ tin đăng nhập cũ còn trên máy.
 
 ## Ứng dụng đọc gì
 
-TsuCwico đọc danh sách phần mềm đã cài, gói ứng dụng, dịch vụ, tác vụ lập lịch và mục khởi động cùng Windows. Dữ liệu này chỉ dùng để
-hiện danh sách và lập kế hoạch gỡ.
+TsuCwico đọc danh sách phần mềm đã cài, gói ứng dụng, tính năng tùy chọn của Windows, dịch vụ, tác vụ lập lịch và mục khởi động cùng Windows.
+Khi tìm phần còn sót, ứng dụng xem tên và kích thước thư mục trong Program Files, ProgramData và AppData. Dữ liệu này chỉ dùng để hiện
+danh sách và lập kế hoạch gỡ.
 
 ## Ứng dụng ghi gì xuống máy
 
-| Dữ liệu | Dùng để làm gì |
-| --- | --- |
-| Bản sao lưu Registry (`.reg`) và nhật ký từng lần gỡ | Khôi phục khi cần |
-| Điểm khôi phục hệ thống | Do Windows tạo và quản lý |
-| Cài đặt giao diện | Nhớ lựa chọn của bạn |
-| Danh sách phiên bản đã tải | Kiểm bản mới khi mất mạng |
+| Dữ liệu | Dùng để làm gì | Ở đâu |
+| --- | --- | --- |
+| Bản sao lưu Registry (`.reg`) và nhật ký từng lần gỡ | Khôi phục khi cần | `%LOCALAPPDATA%` |
+| Cài đặt giao diện | Nhớ lựa chọn của bạn | `%LOCALAPPDATA%` |
+| Danh sách phiên bản đã tải | Kiểm bản mới khi mất mạng | `%LOCALAPPDATA%` |
+| Bộ cài của bản cập nhật | Cài bản mới khi bạn bấm cập nhật | Thư mục `updates` trong nơi cài ứng dụng |
+| Điểm khôi phục hệ thống | Quay lại trạng thái trước khi gỡ | Do Windows tạo và quản lý |
 
-Các tệp này nằm trong `%LOCALAPPDATA%`; bảng Giới thiệu trong ứng dụng cho biết thư mục sao lưu. Gỡ cài đặt không xóa bản sao lưu, bạn tự
-xóa khi không cần nữa. Tệp bạn tự xuất nằm ở nơi bạn chọn.
+Bảng Giới thiệu trong ứng dụng cho biết thư mục sao lưu. Gỡ cài đặt xóa thư mục `updates` nhưng giữ bản sao lưu, bạn tự xóa khi không cần nữa. Tệp bạn tự xuất nằm ở nơi bạn chọn.
 
 ## Kết nối mạng
 

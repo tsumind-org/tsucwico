@@ -4,14 +4,14 @@ Cập nhật: 25/12/2026.
 
 ## Giấy phép
 
-TsuCwico miễn phí và là phần mềm mã nguồn mở theo giấy phép MIT. Bạn được dùng cho mục đích cá nhân và công việc, không giới hạn số máy. Toàn văn ở
-tệp `LICENSE` đi kèm bản phát hành. Nếu trang này khác với giấy phép về quyền đối với mã nguồn, giấy phép được áp dụng.
+TsuCwico miễn phí và là phần mềm mã nguồn mở theo giấy phép MIT. Bạn được dùng cho mục đích cá nhân và công việc, không giới hạn số máy. Cần toàn
+văn giấy phép, hãy viết tới contact@tsumind.com. Nếu trang này khác với giấy phép về quyền đối với mã nguồn, giấy phép được áp dụng.
 
 Giấy phép không cấp quyền dùng tên hay logo TsuMIND, TsuCwico cho sản phẩm khác.
 
 ## Đây là công cụ thay đổi hệ thống
 
-TsuCwico chạy với quyền quản trị, gỡ phần mềm, xóa tệp và sửa Registry theo lựa chọn của bạn. Trước khi chạy, bạn nên:
+TsuCwico gỡ phần mềm, xóa tệp và sửa Registry theo lựa chọn của bạn. Các thao tác này cần quyền quản trị. Trước khi chạy, bạn nên:
 
 - sao lưu dữ liệu quan trọng;
 - đọc kế hoạch gỡ và lý do ở từng mục;
