@@ -13,6 +13,7 @@ import type { ExportSettings, ExportSummary } from "../types";
 import { formatBytes, translator } from "../i18n";
 import * as api from "../api";
 import type { GateText } from "../gate";
+import type { BadgeLevel } from "../gate";
 import { Brand } from "./Brand";
 import { Button, Notice } from "./primitives";
 
@@ -25,6 +26,7 @@ export function GateScreen({
   primaryBusy,
   exportSettings,
   children,
+  badge = null,
 }: {
   text: GateText;
   onPrimary: () => void;
@@ -32,6 +34,8 @@ export function GateScreen({
   exportSettings: () => ExportSettings;
   /** Status under the body: progress, the Scoop command, an error. */
   children?: ReactNode;
+  /** "Out of date" badge on the logo (APP_INTEGRITY 2.6). */
+  badge?: BadgeLevel | null;
 }) {
   const t = translator();
   const titleId = useId();
@@ -116,7 +120,7 @@ export function GateScreen({
         className="w-full max-w-lg"
       >
         <div className="mb-7 flex items-center">
-          <Brand size="md" linked={false} />
+          <Brand size="md" linked={false} badge={badge} />
         </div>
 
         <div

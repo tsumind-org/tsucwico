@@ -31,7 +31,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ExportSettings, UpdateAction, UpdateProgress, UpdateStatus } from "../types";
 import { formatBytes, translator } from "../i18n";
 import * as api from "../api";
-import { lockText, newerVersion, updateFailureText } from "../gate";
+import { badgeLevel, lockText, newerVersion, updateFailureText } from "../gate";
 import { GateScreen } from "./GateScreen";
 import { Button, Notice, ProgressBar } from "./primitives";
 
@@ -160,6 +160,7 @@ export function UpdateGate({
   return (
     <GateScreen
       text={text}
+      badge={badgeLevel(status)}
       onPrimary={onPrimary}
       primaryBusy={busy}
       exportSettings={exportSettings}

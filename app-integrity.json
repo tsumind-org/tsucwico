@@ -14,6 +14,10 @@
     "no_skip_test": {
       "test": "ui/test/gate.test.mjs",
       "case": "có bản mới, chưa dưới mức tối thiểu: khoá, không có nút bỏ qua"
+    },
+    "badge": {
+      "icons": "ui/public/update-badge",
+      "test": "crates/cwico-core/src/integrity/mod.rs"
     }
   },
   "install_scope": "per-machine",

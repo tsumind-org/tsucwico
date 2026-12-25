@@ -110,6 +110,7 @@ impl Store {
             source: LockSource::Server,
             latest: lock.latest.clone(),
             url: lock.url.clone(),
+            behind: 1,
         })
     }
 
@@ -281,6 +282,7 @@ mod tests {
                 source: LockSource::Server,
                 latest: Some("26.12.0101".into()),
                 url: Some("https://github.com/tsumind-org/tsucwico/releases/latest".into()),
+                behind: 1,
             })
         );
         // Updated since: the mark is about another version.

@@ -50,6 +50,15 @@ pub struct ChannelEntry {
     pub latest: Option<String>,
     #[serde(default)]
     pub url: Option<String>,
+    /// Published versions, newest first (APP_INTEGRITY 2.6). Anything but a
+    /// list of strings reads as empty: the badge then says "one behind".
+    #[serde(default, deserialize_with = "lenient_strings")]
+    pub recent: Vec<String>,
+}
+
+fn lenient_strings<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<String>, D::Error> {
+    let value = serde_json::Value::deserialize(d)?;
+    Ok(serde_json::from_value(value).unwrap_or_default())
 }
 
 impl Manifest {

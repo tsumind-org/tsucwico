@@ -213,6 +213,8 @@ pub struct UpdateStatus {
     /// shows it; "Update now" goes through `open_update`, never this string.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
+    /// Published versions newer than this build; 0 when current (APP_INTEGRITY 2.6).
+    pub behind: u32,
     /// `github` or `scoop`.
     pub channel: String,
     /// The server refused this build (`403 untrusted_client`).

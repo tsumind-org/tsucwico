@@ -573,12 +573,14 @@ export async function checkForUpdate(): Promise<UpdateStatus> {
     currentVersion: current,
     channel: "github" as const,
     unofficial: false,
+    behind: 0,
   };
 
   if (modes.includes("lock")) {
     return {
       ...base,
       available: true,
+      behind: 1,
       checked: true,
       lockSource: "manifest",
       latest: "26.12.0101",
@@ -592,6 +594,7 @@ export async function checkForUpdate(): Promise<UpdateStatus> {
     return {
       ...base,
       available: true,
+      behind: 1,
       checked: true,
       lockSource: "github",
       latest: pkg.version,
@@ -605,6 +608,7 @@ export async function checkForUpdate(): Promise<UpdateStatus> {
     return {
       ...base,
       available: true,
+      behind: 1,
       checked: true,
       lockSource: "github",
       latest: "26.8.2501",
