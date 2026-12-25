@@ -42,6 +42,8 @@ xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
 - **Stack**: Rust
 - **Mức phân loại dữ liệu cao nhất**: D1
 - **Người liên hệ khi có sự cố**: chủ project tsumind
+- **Nền tảng theo giai đoạn**: Windows x64; chi tiết ở `docs/ARCHITECTURE.md`
+- **Website sản phẩm**: `cwico.tsumind.com`; bố cục ở `docs/ARCHITECTURE.md`
 
 ### B.2. Nợ chuẩn đang mở
 

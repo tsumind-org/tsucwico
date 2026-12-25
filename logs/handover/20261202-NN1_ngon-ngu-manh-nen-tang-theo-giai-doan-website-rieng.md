@@ -1,7 +1,7 @@
 # PHIẾU - NN1: ngôn ngữ mạnh, nền tảng theo giai đoạn, website sản phẩm riêng (bộ quy ước v11.0.0 + v11.1.0)
 
 - **Mã phiếu**: 20261202-NN1 - **Từ**: phiên điều phối (tsumind-standards) - **Đến**: phiên repo `tsucwico`
-- **Trạng thái**: MỞ - **Gốc**: chủ dự án yêu cầu 02/12/2026; bộ quy ước phiếu `20261202-NN1`, `20261202-PH1`
+- **Trạng thái**: HOÀN THÀNH (25/12/2026) - **Gốc**: chủ dự án yêu cầu 02/12/2026; bộ quy ước phiếu `20261202-NN1`, `20261202-PH1`
 - **Ưu tiên**: thường - làm sau việc đang dở; khai báo (mục 2) là PR nhỏ, phần thiếu thành Phase riêng trong `docs/PLAN.md`
 
 ## 1. Đồng bộ
@@ -38,7 +38,7 @@
 
 ## 7. Kết quả (phiên repo điền)
 
-- GĐ hiện tại / GĐ1-2-3: 
-- Website (host, kiểu hero, thứ tự khối): 
-- Khoảng trống 5.2 → Phase: 
-- PR: 
+- GĐ hiện tại / GĐ1-2-3: Windows x64; nền tảng khác chờ chủ dự án ấn định ngày.
+- Website: `cwico.tsumind.com`, bố cục ở `docs/ARCHITECTURE.md`.
+- Khoảng trống: Phase NN1 ở `docs/PLAN.md`.
+- PR: PR thêm `docs/vi/PHAT-TRIEN.md`.
