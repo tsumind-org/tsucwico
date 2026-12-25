@@ -78,5 +78,5 @@ Bố cục trang chủ (`website/src/pages/index.astro`), khác trang chủ sả
   nghiêng, không video nền.
 - **Thứ tự khối**: Ba lớp bảo vệ (số liệu CSDL an toàn) → Sáu nơi Windows giấu phần mềm → Bốn bước gỡ → Video 90 giây (phụ đề) → Từng bước
   nhìn thấy được (ảnh theo tính năng) → Nền tảng + tải về → Mã nguồn mở, chạy ngoại tuyến.
-- **Điểm nhấn**: "đường lui" trước mỗi lần gỡ (điểm khôi phục + sao lưu `.reg`), chặn cứng thành phần hệ thống; trang riêng `/an-toan/`,
-  `/co-so-du-lieu/`, `/dong-lenh/`, `/tinh-chinh/`, `/nhat-ky/`, `/bao-mat/`.
+- **Điểm nhấn**: "đường lui" trước mỗi lần gỡ (điểm khôi phục + sao lưu `.reg`), chặn cứng thành phần hệ thống; trang riêng `/security/`,
+  `/database/`, `/cli/`, `/tuning/`, `/changelog/`, `/security/`.

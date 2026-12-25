@@ -112,11 +112,11 @@ export function chuanHoa(s: string): string {
 
 /** Tệp của repo có trang riêng trên website. Tệp khác không có trang: chỉ hiện chữ, không liên kết. */
 const TRANG_MD: Record<string, string> = {
-  'CHANGELOG.md': '/nhat-ky/',
-  'SECURITY.md': '/bao-mat/',
+  'CHANGELOG.md': '/changelog/',
+  'SECURITY.md': '/security/#chinh-sach',
   'README.md': '/',
-  'data/safety-db.json': '/co-so-du-lieu/',
-  'data/tweaks.json': '/tinh-chinh/',
+  'data/safety-db.json': '/database/',
+  'data/tweaks.json': '/tuning/',
 };
 
 /** Slug kiểu GitHub: chữ thường, bỏ dấu câu, khoảng trắng -> "-" (giữ chữ có dấu tiếng Việt). */

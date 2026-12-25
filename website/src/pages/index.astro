@@ -77,7 +77,7 @@ const lop = [
         <p class="mo-dau__phu">TsuCwico đọc cả sáu nơi Windows giấu phần mềm đã cài, phân loại từng mục kèm lý do, rồi chỉ gỡ những gì bạn đã xem và đồng ý - sau khi đã tạo điểm khôi phục.</p>
         <div class="mo-dau__nut">
           {exe && <a class="nut nut--chinh" href={exe.url}>Tải bộ cài cho Windows (x64)</a>}
-          <a class="nut nut--phu" href="/tai-ve/">winget, MSI và kiểm tra tệp</a>
+          <a class="nut nut--phu" href="/download/">winget, MSI và kiểm tra tệp</a>
         </div>
         <p class="mo-dau__ghi-chu">Windows 10 và 11 · miễn phí, mã nguồn mở MIT · không tài khoản, không thu thập dữ liệu</p>
       </div>
@@ -104,17 +104,17 @@ const lop = [
         <li class="the">
           <h3>1. Phân loại</h3>
           <p>Mọi mục được đối chiếu với cơ sở dữ liệu an toàn. Mục không khớp quy tắc nào là <strong>Chưa rõ</strong>, không bao giờ là An toàn; khớp cả An toàn lẫn Trọng yếu thì Trọng yếu thắng.</p>
-          <a href="/co-so-du-lieu/">Tra cứu {tongQuyTac} quy tắc</a>
+          <a href="/database/">Tra cứu {tongQuyTac} quy tắc</a>
         </li>
         <li class="the">
           <h3>2. Cổng lập kế hoạch</h3>
           <p>Mục Trọng yếu <strong>không thể</strong> đưa vào kế hoạch - không bằng cờ, không bằng xác nhận, không từ dòng lệnh. Mục Cẩn trọng phải xác nhận riêng từng mục.</p>
-          <a href="/an-toan/#2-cổng-lập-kế-hoạch---removalplanbuild">Cách cổng hoạt động</a>
+          <a href="/security/#2-cổng-lập-kế-hoạch---removalplanbuild">Cách cổng hoạt động</a>
         </li>
         <li class="the">
           <h3>3. Bộ chặn xóa</h3>
           <p>Mọi đường dẫn và khóa Registry được kiểm ngay trước khi xóa: gốc ổ đĩa, System32, hồ sơ người dùng, Documents, OneDrive, gốc hive đều bị từ chối thẳng.</p>
-          <a href="/an-toan/#3-bộ-chặn-xóa---cwico_coreguard">Danh sách bị chặn</a>
+          <a href="/security/#3-bộ-chặn-xóa---cwico_coreguard">Danh sách bị chặn</a>
         </li>
       </ol>
       <ul class="lop-an-toan" aria-label="Phân bố quy tắc theo mức">
@@ -193,13 +193,13 @@ const lop = [
           <svg class="nen-tang__icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 5.5 10.5 4.5v7H3zm8.5-1.1L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zm8.5 0H21V21l-9.5-1.4z"/></svg>
           <h3>Windows 10 và 11 (x64)</h3>
           <p>Ứng dụng có giao diện (bộ cài .exe hoặc .msi) và công cụ dòng lệnh <code>cwico.exe</code> dùng chung một bộ máy quét và bộ lọc an toàn. Cài bằng winget, Scoop hoặc tải trực tiếp.</p>
-          <a href="/tai-ve/">Tải về và kiểm tra tệp</a>
+          <a href="/download/">Tải về và kiểm tra tệp</a>
         </li>
         <li class="the" data-hien>
           <svg class="nen-tang__icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M4 6h16v11H4zM2 19h20M9 9l-2 2.5L9 14m6-5 2 2.5-2 2.5"/></svg>
           <h3>Dòng lệnh, tự động hóa</h3>
           <p><code>cwico scan --json</code> xuất danh sách để kiểm toán, <code>cwico plan --safe-only</code> xem trước kế hoạch; mọi lệnh chỉ chạy thử cho tới khi có <code>--apply</code>, qua cùng các cổng an toàn như bản có giao diện.</p>
-          <a href="/dong-lenh/">Hướng dẫn dòng lệnh</a>
+          <a href="/cli/">Hướng dẫn dòng lệnh</a>
         </li>
       </ul>
     </div>
@@ -210,8 +210,8 @@ const lop = [
       <h2 id="nguon-goc">Mã nguồn mở, chạy ngoại tuyến</h2>
       <p class="muc__dan">Phần mềm mã nguồn mở theo giấy phép MIT, viết bằng Rust. Hạng sản phẩm C theo quy ước TsuMIND: không tài khoản, không đăng nhập; yêu cầu mạng duy nhất là kiểm tra bản cập nhật có chữ ký, mất mạng vẫn chạy bình thường.</p>
       <div class="mo-dau__nut">
-        <a class="nut nut--phu" href="/an-toan/">Đọc cơ chế an toàn</a>
-        <a class="nut nut--phu" href="/dong-lenh/">Dùng từ dòng lệnh</a>
+        <a class="nut nut--phu" href="/security/#co-che-an-toan">Đọc cơ chế an toàn</a>
+        <a class="nut nut--phu" href="/cli/">Dùng từ dòng lệnh</a>
       </div>
     </div>
   </section>

@@ -601,7 +601,7 @@ mod tests {
             "https://github.com/tsumind-org/tsucwico/releases/tag/v26.12.0101",
             "https://github.com/tsudev-org/tsucwico/releases/latest",
             "https://tsudev.com/tai-ve",
-            "https://cwico.tsumind.com/tai-ve/",
+            "https://cwico.tsumind.com/download/",
             "https://GITHUB.com/tsumind-org/tsucwico/releases",
         ] {
             assert!(allowed_update_url(ok).is_some(), "{ok}");
