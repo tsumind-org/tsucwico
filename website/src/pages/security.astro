@@ -1,10 +1,16 @@
 ---
 // Trang /security/: bằng chứng tin cậy tự kiểm chứng được (phiếu 20261125-SEC2, mẫu thống nhất mục 2 phiếu gốc).
 // Mỗi mục có liên kết tới trang kết quả của bên thứ ba + ngày đo; dữ liệu: docs/security/trust.json (src/lib/tin-cay.ts).
-// Chính sách đầy đủ (phiên bản được hỗ trợ, phạm vi, cam kết thiết kế) vẫn ở /bao-mat/ (SECURITY.md).
+// Cơ chế an toàn lấy từ README.md, chính sách lấy từ SECURITY.md: hai trang cũ gộp vào đây (HD-0245).
 import Trang from '../layouts/Trang.astro';
-import { banMoiNhat } from '../lib/noi-dung';
+import { banMoiNhat, docTep, mucMd, renderMd } from '../lib/noi-dung';
 import { BANG_CHUNG, CAP_NHAT, CHUA_CO, ngayVn } from '../lib/tin-cay';
+const coChe = renderMd(mucMd('README.md', 'Cơ chế an toàn'), 'README.md');
+// Phần chỉ dành cho người đọc repo (kênh báo lỗi của GitHub, lệnh kiểm chứng ghi địa chỉ repo) không đưa lên website (PRODUCT_POLICY 3.10).
+const goc = docTep('SECURITY.md');
+const md = goc.replace(/^\* GitHub: .*\n/m, '').replace(/\n## Verifying a release\n[\s\S]*$/, '\n');
+if (md === goc || md.includes('/security/advisories')) throw new Error('SECURITY.md đổi cấu trúc: xem lại phần lược ở security.astro');
+const chinhSach = renderMd(md, 'SECURITY.md');
 const ban = await banMoiNhat();
 const tenExe = ban.goi.find((g) => g.loai === 'exe')?.ten ?? `tsucwico_${ban.phienBan}_windows-x64-setup.exe`;
 const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
@@ -14,17 +20,21 @@ const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
     <nav class="tai-lieu__menu" aria-label="Mục lục: Bảo mật và tin cậy">
       <p>Mục lục</p>
       <ul>
+        <li><a href="#co-che-an-toan">Cơ chế an toàn</a></li>
         <li><a href="#bao-lo-hong">Báo lỗ hổng</a></li>
         <li><a href="#bang-chung">Bằng chứng</a></li>
         <li><a href="#tu-kiem">Tự kiểm bản tải về</a></li>
         <li><a href="#chua-co">Chưa có, không áp dụng</a></li>
+        <li><a href="#chinh-sach">Chính sách bảo mật</a></li>
       </ul>
     </nav>
     <article class="van-ban">
       <h1>Bảo mật và tin cậy</h1>
-      <p>Trang này chỉ liệt kê những gì bạn tự kiểm được: mỗi mục có liên kết tới trang kết quả do bên thứ ba lưu trữ
-        và ngày đo. Điểm chưa cao vẫn ghi đúng số. Số liệu cập nhật ngày {ngayVn(CAP_NHAT)}; chính sách đầy đủ ở
-        <a href="/bao-mat/">Chính sách bảo mật</a>, các lớp bảo vệ khi dọn dẹp ở <a href="/an-toan/">Cơ chế an toàn</a>.</p>
+      <p>TsuCwico không thu thập và không gửi dữ liệu của bạn; mạng chỉ dùng để kiểm phiên bản và tải bản cập nhật đã ký.</p>
+
+      <h2 id="co-che-an-toan">Cơ chế an toàn</h2>
+      <Fragment set:html={coChe} />
+      <p>Xem từng quy tắc phân loại, kèm lý do và những gì được dọn, ở trang <a href="/database/">Quy tắc</a>. Danh mục tinh chỉnh hệ thống và cách hoàn tác ở trang <a href="/tuning/">Tinh chỉnh</a>.</p>
 
       <h2 id="bao-lo-hong">Báo lỗ hổng</h2>
       <ul>
@@ -34,6 +44,8 @@ const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
       </ul>
 
       <h2 id="bang-chung">Bằng chứng</h2>
+      <p>Phần này chỉ liệt kê những gì bạn tự kiểm được: mỗi mục có liên kết tới trang kết quả do bên thứ ba lưu trữ
+        và ngày đo. Điểm chưa cao vẫn ghi đúng số. Số liệu cập nhật ngày {ngayVn(CAP_NHAT)}.</p>
       <div class="bang">
         <table>
           <thead><tr><th scope="col">Bằng chứng</th><th scope="col">Kết quả</th><th scope="col">Ngày đo</th><th scope="col">Kiểm chứng</th></tr></thead>
@@ -53,7 +65,7 @@ const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
       <h2 id="tu-kiem">Tự kiểm bản tải về</h2>
       <p>Mỗi bản phát hành kèm tệp
         <code>SHA256SUMS.txt</code>. So mã băm của tệp đã tải với dòng tương ứng; lệch thì đừng chạy. Mã của bản mới
-        nhất cũng in sẵn ở <a href="/tai-ve/#kiem-tra">Tải về</a>.</p>
+        nhất cũng in sẵn ở <a href="/download/#kiem-tra">Tải về</a>.</p>
       <pre tabindex="0"><code>{`# Windows (PowerShell), trong thư mục chứa tệp đã tải
 Get-FileHash .\\${tenExe} -Algorithm SHA256`}</code></pre>
       <p>Trình cập nhật trong ứng dụng chỉ cài gói có chữ ký minisign khớp khóa công khai gắn sẵn trong ứng dụng; gói bị sửa hoặc tải
@@ -65,6 +77,10 @@ Get-FileHash .\\${tenExe} -Algorithm SHA256`}</code></pre>
           <li><strong>{c.ten}</strong>: {c.ly_do}{c.lien_ket && <> (<a href={c.lien_ket} {...ngoai}>xem trạng thái ↗</a>)</>}</li>
         ))}
       </ul>
+
+      <h2 id="chinh-sach">Chính sách bảo mật</h2>
+      <p class="ghi-chu-nguon">Chính sách viết bằng tiếng Anh.</p>
+      <Fragment set:html={chinhSach} />
     </article>
   </div>
 </Trang>

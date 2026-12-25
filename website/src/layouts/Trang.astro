@@ -10,7 +10,7 @@ import { SAN_PHAM, SITE } from '../lib/noi-dung';
 interface Props {
   tieuDe?: string;      // Tên trang; bỏ trống ở trang chủ
   moTa: string;         // 120-160 ký tự (check-dist.mjs canh)
-  duongDan: string;     // ví dụ "/tai-ve/"
+  duongDan: string;     // ví dụ "/download/"
   coLoc?: boolean;      // trang có bộ lọc -> nạp /js/loc.js
 }
 const { tieuDe, moTa, duongDan, coLoc = false } = Astro.props;
@@ -19,11 +19,11 @@ const ogTitle = tieuDe ? `${tieuDe} - ${SAN_PHAM}` : SAN_PHAM;
 const url = `${SITE}${duongDan}`;
 const nam = new Date().getFullYear();
 const menu = [
-  { href: '/an-toan/', ten: 'Cơ chế an toàn' },
-  { href: '/co-so-du-lieu/', ten: 'Quy tắc' },
-  { href: '/tinh-chinh/', ten: 'Tinh chỉnh' },
-  { href: '/dong-lenh/', ten: 'Dòng lệnh' },
-  { href: '/nhat-ky/', ten: 'Nhật ký' },
+  { href: '/security/', ten: 'Bảo mật' },
+  { href: '/database/', ten: 'Quy tắc' },
+  { href: '/tuning/', ten: 'Tinh chỉnh' },
+  { href: '/cli/', ten: 'Dòng lệnh' },
+  { href: '/changelog/', ten: 'Nhật ký' },
 ];
 const dangO = (href: string) => duongDan.startsWith(href);
 // Ba lựa chọn như tsumind.com (phiếu 20261110-05 mục 3); /js/theme.js đọc data-chon-giao-dien.
@@ -43,7 +43,7 @@ const ld = {
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
   license: 'https://opensource.org/licenses/MIT',
   url: SITE,
-  downloadUrl: `${SITE}/tai-ve/`,
+  downloadUrl: `${SITE}/download/`,
   publisher: { '@type': 'Organization', name: 'TsuMIND', url: 'https://tsumind.com' },
 };
 ---
@@ -98,7 +98,7 @@ const ld = {
           </ul>
         </nav>
         <div class="dau-trang__nut">
-          <a class="nut nut--chinh nut--nho" href="/tai-ve/" aria-current={dangO('/tai-ve/') ? 'page' : undefined}>Tải về</a>
+          <a class="nut nut--chinh nut--nho" href="/download/" aria-current={dangO('/download/') ? 'page' : undefined}>Tải về</a>
         </div>
       </div>
     </header>
@@ -125,9 +125,8 @@ const ld = {
           </nav>
           <nav aria-label="Dự án">
             <ul class="chan-trang__lien-ket">
-              <li><a href="/nhat-ky/">Nhật ký thay đổi</a></li>
+              <li><a href="/changelog/">Nhật ký thay đổi</a></li>
               <li><a href="/security/">Bảo mật và tin cậy</a></li>
-              <li><a href="/bao-mat/">Chính sách bảo mật</a></li>
               <li><a href="mailto:contact@tsumind.com">Báo lỗi, góp ý</a></li>
             </ul>
           </nav>
