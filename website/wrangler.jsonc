@@ -6,7 +6,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "tsucwico-website",
-  // Ghim tài khoản: token của tài khoản khác ⇒ wrangler báo lỗi thay vì deploy nhầm (scripts/deploy-website.sh kiểm).
+  // Ghim tài khoản: token của tài khoản khác ⇒ wrangler báo lỗi thay vì deploy nhầm (workflow deploy-website.yml kiểm).
   "account_id": "9541f44e84433a32b013ec31bae14848",
   "compatibility_date": "2026-11-01",
   "assets": {
