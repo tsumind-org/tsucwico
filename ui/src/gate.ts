@@ -48,6 +48,20 @@ export function gateToShow(
   return null;
 }
 
+/** The "out of date" badge (APP_INTEGRITY 2.6): one version behind, or more. */
+export type BadgeLevel = "warning" | "critical";
+
+export function badgeLevel(status: UpdateStatus | null): BadgeLevel | null {
+  if (!status?.available) return null;
+  return status.behind >= 2 ? "critical" : "warning";
+}
+
+/** Accessible labels, verbatim from APP_INTEGRITY 2.6. */
+export const BADGE_LABEL: Record<BadgeLevel, string> = {
+  warning: "Có phiên bản mới - cần cập nhật",
+  critical: "Đã cũ nhiều phiên bản - cần cập nhật ngay",
+};
+
 /** `true` when returning to the window should trigger a check. */
 export function dueOnResume(hiddenAtMs: number | null, nowMs: number): boolean {
   return hiddenAtMs !== null && nowMs - hiddenAtMs >= RESUME_AFTER_MS;

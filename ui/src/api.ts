@@ -179,10 +179,18 @@ export async function checkForUpdate(): Promise<UpdateStatus> {
       checkError: String(error),
       currentRelease: "",
       currentVersion: "",
+      behind: 0,
       channel: "github",
       unofficial: false,
     };
   }
+}
+
+/** Taskbar badge and window title; the preview in a browser has neither. */
+export function showUpdateBadge(behind: number): void {
+  if (!isDesktop()) return;
+  const highContrast = window.matchMedia("(forced-colors: active)").matches;
+  void invoke("update_badge", { behind, highContrast }).catch(() => undefined);
 }
 
 /**

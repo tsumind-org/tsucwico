@@ -319,6 +319,35 @@ async fn check_for_update(
     Ok(integrity.merge(status, &gate))
 }
 
+/// The "out of date" badge on the taskbar button (APP_INTEGRITY 2.6). Tauri's
+/// overlay takes no description, so the label goes into the window title.
+#[tauri::command]
+fn update_badge(window: tauri::WebviewWindow, behind: u32, high_contrast: bool) {
+    use cwico_core::integrity::BadgeLevel;
+    const TITLE: &str = "TsuCwico - Windows Debloater";
+    let level = BadgeLevel::for_behind(behind);
+    let title = level.map_or_else(
+        || TITLE.to_string(),
+        |l| format!("TsuCwico - {}", l.label_vi()),
+    );
+    if let Err(error) = window.set_title(&title) {
+        tracing::warn!(%error, "could not set the window title");
+    }
+    // Built on every platform so a Linux check catches a missing file.
+    let icon = level.map(|l| match (l, high_contrast) {
+        (BadgeLevel::Warning, false) => tauri::include_image!("badges/warning.png"),
+        (BadgeLevel::Warning, true) => tauri::include_image!("badges/warning-hc.png"),
+        (BadgeLevel::Critical, false) => tauri::include_image!("badges/critical.png"),
+        (BadgeLevel::Critical, true) => tauri::include_image!("badges/critical-hc.png"),
+    });
+    #[cfg(windows)]
+    if let Err(error) = window.set_overlay_icon(icon) {
+        tracing::warn!(%error, "could not set the taskbar badge");
+    }
+    #[cfg(not(windows))]
+    drop(icon);
+}
+
 /// "Update now" when the updater has no package to install (the manifest or
 /// a `426` got there first, or Scoop manages the install). Opens nothing: it
 /// returns the Scoop command to show and copy, or the allow-listed page for
@@ -516,6 +545,7 @@ pub fn run() {
             tweak_catalog,
             apply_tweaks,
             check_for_update,
+            update_badge,
             install_update,
             cancel_update,
             update_launch,

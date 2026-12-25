@@ -153,6 +153,8 @@ pub enum Gate {
         source: LockSource,
         latest: Option<String>,
         url: Option<String>,
+        /// How many published versions are newer than this build, at least 1.
+        behind: u32,
     },
     /// This build's version is not in the scheme (a self-built copy).
     NotApplicable,
@@ -179,8 +181,58 @@ pub fn decide(manifest: &Manifest, product: &str, channel: Channel, current: &st
             source: LockSource::Manifest,
             latest: Some(latest.display()),
             url: entry.url.clone(),
+            behind: count_behind(&entry.recent, latest, current),
         },
         _ => Gate::Open,
+    }
+}
+
+const MAX_RECENT: usize = 10;
+
+/// Versions of `recent` newer than `current`. A list that is missing, too
+/// long, out of order or does not start with `latest` is not trusted: 1.
+fn count_behind(recent: &[String], latest: AppVersion, current: AppVersion) -> u32 {
+    let parsed: Option<Vec<AppVersion>> = recent
+        .iter()
+        .map(|v| AppVersion::from_manifest(v))
+        .collect();
+    match parsed {
+        Some(list)
+            if list.len() <= MAX_RECENT
+                && list.first() == Some(&latest)
+                && list.windows(2).all(|w| w[0] > w[1]) =>
+        {
+            let newer = list.iter().filter(|v| **v > current).count();
+            u32::try_from(newer).unwrap_or(1).max(1)
+        }
+        _ => 1,
+    }
+}
+
+/// The "out of date" badge (APP_INTEGRITY 2.6).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BadgeLevel {
+    /// Exactly one version behind.
+    Warning,
+    /// Two or more versions behind.
+    Critical,
+}
+
+impl BadgeLevel {
+    pub fn for_behind(behind: u32) -> Option<Self> {
+        match behind {
+            0 => None,
+            1 => Some(Self::Warning),
+            _ => Some(Self::Critical),
+        }
+    }
+
+    /// Accessible label (APP_INTEGRITY 2.6, verbatim).
+    pub fn label_vi(self) -> &'static str {
+        match self {
+            Self::Warning => "Có phiên bản mới - cần cập nhật",
+            Self::Critical => "Đã cũ nhiều phiên bản - cần cập nhật ngay",
+        }
     }
 }
 
@@ -327,8 +379,36 @@ mod tests {
                 url: Some(
                     "https://github.com/tsumind-org/tsucwico/releases/tag/v26.12.0101".into()
                 ),
+                behind: 1,
             }
         );
+    }
+
+    #[test]
+    fn badge_counts_only_a_well_formed_recent_list() {
+        let level = |recent: &str, current: &str| {
+            let m = cwico(&format!(
+                r#"{{"github":{{"latest":"26.12.0101"{recent}}}}}"#
+            ));
+            match decide(&m, PRODUCT, Channel::Github, current) {
+                Gate::Locked { behind, .. } => BadgeLevel::for_behind(behind),
+                _ => BadgeLevel::for_behind(0),
+            }
+        };
+        let two = r#","recent":["26.12.0101","26.11.2501","26.11.1901"]"#;
+        assert_eq!(level(two, "26.12.101"), None);
+        assert_eq!(level(two, "26.11.2501"), Some(BadgeLevel::Warning));
+        assert_eq!(level(two, "26.11.1901"), Some(BadgeLevel::Critical));
+        for odd in [
+            "",
+            r#","recent":[]"#,
+            r#","recent":"26.12.0101""#,
+            r#","recent":["26.12.0101",7]"#,
+            r#","recent":["26.11.2501","26.12.0101"]"#,
+            r#","recent":["26.12.0101","26.11.2501","26.11.2501"]"#,
+        ] {
+            assert_eq!(level(odd, "26.11.1901"), Some(BadgeLevel::Warning), "{odd}");
+        }
     }
 
     #[test]
@@ -607,7 +687,8 @@ mod tests {
             Gate::Locked {
                 source: LockSource::Server,
                 latest: Some("26.12.0101".into()),
-                url: None
+                url: None,
+                behind: 1,
             }
         );
         // Updated since, or the 24 hours are over: the mark no longer counts.
@@ -653,6 +734,7 @@ mod tests {
             source: LockSource::Manifest,
             latest: None,
             url: Some(url.into()),
+            behind: 1,
         };
         let good = "https://tsumind.com/apps";
         assert_eq!(

@@ -49,6 +49,7 @@ import {
   RECHECK_INTERVAL_MS,
   dueOnResume,
   gateKind,
+  badgeLevel,
   gateToShow,
   shouldApplyRecheck,
 } from "./gate";
@@ -172,6 +173,7 @@ export default function App() {
             CHECK_TIMEOUT_MS / 1000
           }s`,
           currentRelease: "",
+          behind: 0,
           channel: "github",
           unofficial: false,
           currentVersion: "",
@@ -224,6 +226,11 @@ export default function App() {
       window.removeEventListener(api.GATE_SIGNAL_EVENT, recheck);
     };
   }, []);
+
+  // Shown even while a running plan holds the gate back (APP_INTEGRITY 2.6).
+  const outdated = pendingGate?.available ? pendingGate : update;
+  const behind = outdated?.available ? outdated.behind : 0;
+  useEffect(() => api.showUpdateBadge(behind), [behind]);
 
   // Keys that older builds left behind are cleared here.
   useEffect(() => {
@@ -493,7 +500,7 @@ export default function App() {
           borderColor: "var(--border-subtle)",
         }}
       >
-        <Brand size="md" tagline={t("app.subtitle")} />
+        <Brand size="md" tagline={t("app.subtitle")} badge={badgeLevel(outdated)} />
 
         <nav className="ml-4 flex items-center gap-1">
           {(

@@ -359,6 +359,10 @@ pub fn merge(
         status.lock_source = Some((*source).into());
         status.latest = latest.clone();
     }
+    status.behind = match gate {
+        Gate::Locked { behind, .. } => *behind,
+        _ => u32::from(status.available),
+    };
     status.url = match gate {
         Gate::Locked { url: Some(url), .. } => allowed_update_url(url),
         _ => None,
@@ -408,6 +412,7 @@ mod tests {
             source,
             latest: Some("26.12.0101".into()),
             url: url.map(str::to_string),
+            behind: 2,
         }
     }
 
@@ -514,6 +519,7 @@ mod tests {
         assert!(m.available);
         assert_eq!(m.lock_source, Some(GateSource::Manifest));
         assert_eq!(m.url.as_deref(), Some(ok));
+        assert_eq!(m.behind, 2);
 
         let m = merge(
             UpdateStatus::default(),
@@ -532,6 +538,7 @@ mod tests {
         for gate in [Gate::Open, Gate::NotApplicable] {
             let m = merge(UpdateStatus::up_to_date(), &gate, Channel::Github, false);
             assert!(!m.available);
+            assert_eq!(m.behind, 0);
             assert_eq!(m.lock_source, None);
             assert_eq!(m.url, None);
         }

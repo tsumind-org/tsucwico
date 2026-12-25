@@ -3,9 +3,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  BADGE_LABEL,
   GATE_ERROR_CODES,
   RECHECK_INTERVAL_MS,
   RESUME_AFTER_MS,
+  badgeLevel,
   dueOnResume,
   gateKind,
   gateToShow,
@@ -87,6 +89,17 @@ test("đang chạy kế hoạch gỡ (RunPanel) ⇒ chờ chạy xong mới hi�
   assert.equal(gateToShow(current, null, false), null);
   // Cổng lúc mở app (trước khi hiện app) không phải chờ.
   assert.equal(gateToShow(locked, null, true), locked);
+});
+
+test("huy hiệu bản cũ: chậm 1 bản vàng, từ 2 bản đỏ, hiện cả khi cổng đang chờ chạy xong", () => {
+  assert.equal(badgeLevel(null), null);
+  assert.equal(badgeLevel({ ...current, behind: 0 }), null);
+  assert.equal(badgeLevel({ ...locked, behind: 1 }), "warning");
+  assert.equal(badgeLevel({ ...locked, behind: 2 }), "critical");
+  assert.equal(badgeLevel({ ...unofficial, behind: 0 }), null);
+  assert.equal(gateToShow(null, { ...locked, behind: 1 }, true), null);
+  assert.equal(BADGE_LABEL.warning, "Có phiên bản mới - cần cập nhật");
+  assert.equal(BADGE_LABEL.critical, "Đã cũ nhiều phiên bản - cần cập nhật ngay");
 });
 
 test("lịch kiểm: mỗi 6 giờ, quay lại sau ≥ 30 phút", () => {

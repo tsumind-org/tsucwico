@@ -274,7 +274,7 @@ Phiếu: HH1, HD4R, HD9R.
 - [ ] `## Kế hoạch huy hiệu` trong PLAN theo `CERTIFICATION.md` mục 3 (C1-C11; BP 16838; C4 "chưa - chỉ đường miễn phí"; C10/C11)
 - [ ] Hồ sơ BP 16838: `homepage_url`/`repo_url` sang tên mới (`bp-url.cjs`), câu trả lời còn đúng
 - [ ] Website đạt `CERTIFICATION.md` 2.2 điểm 2 (`sitemap.xml`, `robots.txt` có `Sitemap:` tuyệt đối, title/description)
-- [ ] Huy hiệu bản cũ (`APP_INTEGRITY.md` 2.6): ghép icon bằng `ghep-huy-hieu.mjs`, hiện ở khay + overlay thanh tác vụ + trong app;
+- [x] Huy hiệu bản cũ (`APP_INTEGRITY.md` 2.6), 25/12/2026: overlay thanh tác vụ, nhãn ở tiêu đề cửa sổ (ngoại lệ Tauri 2.6), logo trong app; app không có khay. Xem bằng mắt trên Windows cùng lượt phát hành kế;
   đếm `k` từ `recent` bản kê đã kiểm chữ ký; test k=0/1/≥2/thiếu `recent`; `app-integrity.json` `update_gate.badge`
 
 Nghiệm thu: cổng 5e đạt, hết lưu ý "thiếu Kế hoạch huy hiệu".

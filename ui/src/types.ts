@@ -345,6 +345,8 @@ export interface UpdateStatus {
   latest?: string;
   /** Verified, allow-listed download page (display only; use `openUpdate`). */
   url?: string;
+  /** Published versions newer than this build (APP_INTEGRITY 2.6). */
+  behind: number;
   channel: "github" | "scoop";
   /** The server refused this build (`403 untrusted_client`). */
   unofficial: boolean;
