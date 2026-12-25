@@ -337,3 +337,9 @@ picture { display: block; }
     border-right: 0; border-radius: var(--radius-lg) 0 0 var(--radius-lg);
   }
 }
+
+/* Câu hỏi thường gặp ở trang chủ (Phase NN1): details gốc của trình duyệt, không cần JS. */
+.hoi-dap { max-width: 48rem; margin-top: 1.25rem; border-top: 1px solid var(--border); }
+.hoi-dap__muc { border-bottom: 1px solid var(--border); }
+.hoi-dap__muc summary { padding: 0.9rem 0; font-weight: 600; cursor: pointer; }
+.hoi-dap__muc p { margin: 0; padding: 0 0 1.1rem; color: var(--text-secondary); }

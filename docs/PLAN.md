@@ -355,5 +355,5 @@ Phiếu không cần mã sản phẩm, chỉ đo + điền Kết quả: AM1, HD3
 
 **Nghiệm thu**: các trang trả 200 trên bản thật; `check-standards.sh` đạt.
 
-- [ ] Trang chủ có khối câu hỏi thường gặp.
+- [x] Trang chủ có khối câu hỏi thường gặp.
 - [ ] Trang `/privacy/` và `/terms/` riêng của sản phẩm; chân trang đang trỏ `tsumind.com`.
