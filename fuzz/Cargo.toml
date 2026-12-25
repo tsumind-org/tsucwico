@@ -1,0 +1,55 @@
+# Đích fuzz cho mã đọc dữ liệu không tin cậy. Ngoài workspace (cần nightly + cargo-fuzz).
+# Chạy: ./scripts/fuzz.sh 60
+[package]
+name = "tsucwico-fuzz"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+cwico-core = { path = "../crates/cwico-core" }
+cwico-win = { path = "../crates/cwico-win" }
+base64 = "0.23"
+ring = "0.17"
+
+[[bin]]
+name = "version_manifest"
+path = "fuzz_targets/version_manifest.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "update_package"
+path = "fuzz_targets/update_package.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "delete_target"
+path = "fuzz_targets/delete_target.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "uninstall_command"
+path = "fuzz_targets/uninstall_command.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "registry_names"
+path = "fuzz_targets/registry_names.rs"
+test = false
+doc = false
+bench = false

@@ -251,19 +251,19 @@ Kết quả 17/12: xong. Phát hiện ngoài phạm vi: CLI (`cwico-cli`) và m�
 
 ## Phase VI1 - Dịch chữ cứng tiếng Anh còn lại (CLI, thông báo engine)
 
-- [ ] `cwico-cli`: trợ giúp, tiêu đề bảng, thông báo sang tiếng Việt; mã máy đọc (`--json`, mã thoát) giữ nguyên
-- [ ] Cảnh báo/nhật ký của `cwico-core`/`cwico-win` hiện lên giao diện: tiếng Việt
+- [x] `cwico-cli`: trợ giúp, tiêu đề bảng, thông báo sang tiếng Việt; mã máy đọc (`--json`, mã thoát) giữ nguyên
+- [x] Cảnh báo/nhật ký của `cwico-core`/`cwico-win` hiện lên giao diện: tiếng Việt
 
 ## Phase UT1 - Nền tảng: Website → Windows x64; ẩn nền tảng đã dừng
 
 Phiếu: UT1, HD-0179, KN5R, NN1.
 
-- [ ] Đo: không job macOS/iOS/Linux đóng gói, không ARM64 (14/12: không thấy) ⇒ ghi Kết quả; `bundle.targets` chỉ Windows x64
-- [ ] Danh sách nền tảng là MỘT mảng trong mã website/app; README, `/tai-ve/`, trang chủ bỏ nhắc Linux/macOS (đo 14/12: README,
+- [x] Đo: không job macOS/iOS/Linux đóng gói, không ARM64 (14/12: không thấy) ⇒ ghi Kết quả; `bundle.targets` chỉ Windows x64
+- [x] Danh sách nền tảng là MỘT mảng trong mã website/app; README, `/tai-ve/`, trang chủ bỏ nhắc Linux/macOS (đo 14/12: README,
   `noi-dung.ts`, `index.astro`, `tai-ve.astro`)
-- [ ] CI: `check-nen-tang-dung.py website/src ui/src/i18n.ts README.md`; `ci.yml` thêm `workflow_dispatch:`
+- [x] CI: `check-nen-tang-dung.py website/src ui/src/i18n.ts README.md`; `ci.yml` thêm `workflow_dispatch:`
 - [ ] `docs/ARCHITECTURE.md` mục "Nền tảng" (ADR-0009 2.3); `docs/vi/PHAT-TRIEN.md` theo mẫu (vòng Debug x64)
-- [ ] Đổi danh sách nền tảng ⇒ phiếu `WEB` cho `tsumind-org/tsumind`
+- [x] Đổi danh sách nền tảng ⇒ phiếu `WEB`: không cần, sản phẩm vốn chỉ có Windows trên website
 
 Nghiệm thu: `check-standards.sh` mục 5g/5j đạt, cổng nền tảng dừng đạt.
 
@@ -271,9 +271,9 @@ Nghiệm thu: `check-standards.sh` mục 5g/5j đạt, cổng nền tảng dừn
 
 Phiếu: HH1, HD4R, HD9R.
 
-- [ ] `## Kế hoạch huy hiệu` trong PLAN theo `CERTIFICATION.md` mục 3 (C1-C11; BP 16838; C4 "chưa - chỉ đường miễn phí"; C10/C11)
+- [x] `## Kế hoạch huy hiệu` trong PLAN theo `CERTIFICATION.md` mục 3 (C1-C11; BP 16838; C4 "chưa - chỉ đường miễn phí"; C10/C11)
 - [ ] Hồ sơ BP 16838: `homepage_url`/`repo_url` sang tên mới (`bp-url.cjs`), câu trả lời còn đúng
-- [ ] Website đạt `CERTIFICATION.md` 2.2 điểm 2 (`sitemap.xml`, `robots.txt` có `Sitemap:` tuyệt đối, title/description)
+- [x] Website đạt `CERTIFICATION.md` 2.2 điểm 2 (`sitemap.xml`, `robots.txt` có `Sitemap:` tuyệt đối, title/description)
 - [x] Huy hiệu bản cũ (`APP_INTEGRITY.md` 2.6), 25/12/2026: overlay thanh tác vụ, nhãn ở tiêu đề cửa sổ (ngoại lệ Tauri 2.6), logo trong app; app không có khay. Xem bằng mắt trên Windows cùng lượt phát hành kế;
   đếm `k` từ `recent` bản kê đã kiểm chữ ký; test k=0/1/≥2/thiếu `recent`; `app-integrity.json` `update_gate.badge`
 
@@ -296,7 +296,7 @@ Nghiệm thu: `check-logo-nen.py` đạt; ảnh vàng cập nhật; axe 0.
 
 Đo 14/12: cổng `NAMING_LEGACY=full NAMING_STRICT=1` ĐÃ chạy trong CI (TM7-A), `allowlist-legacy.txt` có; còn rà miền cũ ở website.
 
-- [ ] Website: các URL miền cũ còn lại (`security.txt`, `wrangler.jsonc`, `noi-dung.ts`, `tin-cay.ts`, `security.astro`) - đổi sang
+- [x] Website: các URL miền cũ còn lại (`security.txt`, `wrangler.jsonc`, `noi-dung.ts`, `tin-cay.ts`, `security.astro`) - đổi sang
   `tsumind.com` khi địa chỉ mới trả 200; chỗ phải giữ (route 301, URL lịch sử) khai trong `allowlist-legacy.txt`
 - [ ] Điền Kết quả HD-0007, đóng phiếu
 
@@ -319,9 +319,9 @@ Nghiệm thu: `check-logo-nen.py` đạt; ảnh vàng cập nhật; axe 0.
 
 Xem hàng đợi STATE. Cần Opus.
 
-- [ ] `cargo-fuzz` cho `cwico-core`: bản kê + chữ ký `integrity`, `latest.json`, `.tsubak`, phân tích registry/tệp
-- [ ] Job CI fuzz ngắn mỗi PR + dài theo lịch; corpus nhỏ trong repo
-- [ ] THREAT_MODEL mục 5 bỏ dòng `FuzzingID`
+- [x] `cargo-fuzz`, 5 đích (25/12/2026): bản kê + chữ ký, gói cập nhật, đích xoá, lệnh gỡ, tên đọc từ registry. `.tsubak` chỉ được ghi ra, app không đọc nên không có đích
+- [x] Job CI fuzz ngắn mỗi PR + dài theo lịch; corpus nhỏ trong repo
+- [x] THREAT_MODEL mục 5 bỏ dòng `FuzzingID`
 
 Nghiệm thu: Scorecard `FuzzingID` đóng.
 
@@ -336,3 +336,18 @@ Phiếu không cần mã sản phẩm, chỉ đo + điền Kết quả: AM1, HD3
 - [ ] Ruleset đổi tên `main-protection`/`release-tags` (chỉ trường `name`, phiên điều phối nếu thiếu quyền ⇒ phiếu `XD`)
 - [ ] `tsu-phieu kiem` đạt; `tsu-phieu don --kiem` rồi dọn phiếu đóng; dọn nhánh remote đã gộp (đo 14/12: nhiều nhánh `chore/*` cũ)
 - [ ] Điền Kết quả + đổi trạng thái từng phiếu, nhắn phiên điều phối
+
+## Kế hoạch huy hiệu
+
+| Mã | Huy hiệu | Trạng thái | Hồ sơ | Hạn | Người làm |
+| --- | --- | --- | --- | --- | --- |
+| C1 | OpenSSF Best Practices | đạt passing (id 16838) | https://www.bestpractices.dev/projects/16838 | sửa `homepage_url` còn miền cũ | agent, 👤 đăng nhập |
+| C2 | OpenSSF Scorecard | đang chạy, fuzz thêm 25/12/2026 | `.github/workflows/scorecard.yml` | theo lịch | agent |
+| C3 | Chữ ký, chứng thực, SBOM của bản phát hành | theo `release.yml` | `.github/workflows/release.yml` | mỗi bản | agent |
+| C4 | Microsoft Store | chưa (chỉ đường miễn phí) | - | sau bản có khoá cập nhật mới | 👤 + agent |
+| C5 | winget / Scoop | chưa (DP-0006) | `packaging/` | cùng bản phát hành kế | agent |
+| C6 | Ký mã SignPath | chưa | - | khi đủ điều kiện | 👤 |
+| C7 | WDSI báo nhầm | chưa có báo nhầm | - | khi bị gắn cờ | agent, 👤 đăng nhập |
+| C9 | Search Console + Bing (Domain `tsumind.com`) | website đạt mục 2.2 | `website/public/robots.txt` | - | phiên điều phối |
+| C10 | Nhãn hiệu | không áp dụng: có phí (nguyên tắc chi phí 0) | - | - | - |
+| C11 | Quyền tác giả | không áp dụng: có phí (nguyên tắc chi phí 0) | - | - | - |

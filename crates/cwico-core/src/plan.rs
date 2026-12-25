@@ -150,6 +150,27 @@ pub enum Step {
     RemoveStartupEntry { location: String, name: String },
 }
 
+/// Vietnamese name of a step slug, as events carry it. Empty when unknown;
+/// a test keeps it complete.
+pub fn step_label_vi(slug: &str) -> &'static str {
+    match slug {
+        "create_restore_point" => "Tạo điểm khôi phục",
+        "backup_registry" => "Sao lưu registry",
+        "kill_processes" => "Tắt tiến trình",
+        "stop_services" => "Dừng dịch vụ",
+        "disable_tasks" => "Tắt tác vụ lập lịch",
+        "run_official_uninstaller" => "Chạy trình gỡ của nhà phát hành",
+        "remove_appx_package" => "Gỡ ứng dụng UWP",
+        "remove_appx_provisioned" => "Bỏ gói nạp sẵn",
+        "deep_clean_files" => "Dọn thư mục sót lại",
+        "deep_clean_registry" => "Dọn registry sót lại",
+        "set_service_startup" => "Đặt kiểu khởi động dịch vụ",
+        "set_task_enabled" => "Bật hoặc tắt tác vụ lập lịch",
+        "remove_startup_entry" => "Xoá mục khởi động cùng máy",
+        _ => "",
+    }
+}
+
 impl Step {
     /// Stable identifier used by the UI to label the step and by the log.
     pub fn slug(&self) -> &'static str {
@@ -168,6 +189,12 @@ impl Step {
             Step::SetTaskEnabled { .. } => "set_task_enabled",
             Step::RemoveStartupEntry { .. } => "remove_startup_entry",
         }
+    }
+
+    /// Name shown to people (command line, messages); the UI has the same
+    /// names under `step.*` in `ui/src/i18n.ts`.
+    pub fn label_vi(&self) -> &'static str {
+        step_label_vi(self.slug())
     }
 
     /// `true` when the step changes the system in a way a restore point is
@@ -236,7 +263,7 @@ impl RemovalPlan {
                     item_id: sel.item_id.clone(),
                     name: sel.item_id.clone(),
                     code: "unknown_item".into(),
-                    detail: "not present in the current scan; rescan and try again".into(),
+                    detail: "không có trong lượt quét hiện tại; hãy quét lại rồi thử lại".into(),
                 });
                 continue;
             };
@@ -264,7 +291,7 @@ impl RemovalPlan {
                     item_id: item.id.clone(),
                     name: item.name.clone(),
                     code: "needs_confirmation".into(),
-                    detail: "this item is Caution or Unknown and needs an explicit confirmation"
+                    detail: "mục này thuộc loại Cẩn trọng hoặc Chưa rõ nên cần xác nhận riêng"
                         .into(),
                 });
                 continue;
@@ -281,11 +308,11 @@ impl RemovalPlan {
                     name: item.name.clone(),
                     code: "not_removable".into(),
                     detail: format!(
-                        "no {} path is available for this item",
+                        "không có cách {} mục này",
                         if matches!(sel.action, Action::Disable | Action::Enable) {
-                            "disable"
+                            "tắt"
                         } else {
-                            "uninstall"
+                            "gỡ"
                         }
                     ),
                 });
@@ -308,11 +335,7 @@ impl RemovalPlan {
 
         if options.create_restore_point && has_destructive && !options.dry_run {
             preamble.push(Step::CreateRestorePoint {
-                description: format!(
-                    "TsuCwico: before removing {} item{}",
-                    items.len(),
-                    if items.len() == 1 { "" } else { "s" }
-                ),
+                description: format!("TsuCwico: trước khi gỡ {} mục", items.len()),
             });
         }
         if options.backup_registry && !all_registry_keys.is_empty() && !options.dry_run {
@@ -595,7 +618,7 @@ impl RemovalPlan {
         if let Some(bad) = self.items.iter().find(|p| p.safety.is_blocked()) {
             return Err(Error::ProtectedComponent {
                 name: bad.name.clone(),
-                reason: "a Critical item reached execution; this is a bug in plan construction"
+                reason: "một mục Trọng yếu lọt tới bước thực hiện; đây là lỗi khi lập kế hoạch"
                     .into(),
             });
         }

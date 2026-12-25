@@ -33,7 +33,7 @@ pub fn program_files() -> io::Result<PathBuf> {
         let text = raw.to_string();
         CoTaskMemFree(Some(raw.0 as *const core::ffi::c_void));
         text.map(PathBuf::from)
-            .map_err(|_| io::Error::other("Program Files path is not valid UTF-16"))
+            .map_err(|_| io::Error::other("đường dẫn Program Files không phải UTF-16 hợp lệ"))
     }
 }
 
@@ -45,13 +45,13 @@ pub fn program_files() -> io::Result<PathBuf> {
 pub fn package_dir(exe: &Path) -> io::Result<PathBuf> {
     let install = exe
         .parent()
-        .ok_or_else(|| io::Error::other("the executable has no parent folder"))?;
+        .ok_or_else(|| io::Error::other("tệp chương trình không có thư mục cha"))?;
     let install = std::fs::canonicalize(install)?;
     let root = std::fs::canonicalize(program_files()?)?;
     if install == root || !install.starts_with(&root) {
         return Err(io::Error::new(
             io::ErrorKind::PermissionDenied,
-            format!("{} is not inside Program Files", install.display()),
+            format!("{} không nằm trong Program Files", install.display()),
         ));
     }
     Ok(install.join(cwico_core::selfupdate::PACKAGE_DIR))
@@ -85,7 +85,7 @@ pub fn create_staging_dir(dir: &Path) -> io::Result<()> {
             &mut sd,
             None,
         )
-        .map_err(|e| io::Error::other(format!("security descriptor: {e}")))?;
+        .map_err(|e| io::Error::other(format!("bộ mô tả bảo mật: {e}")))?;
         let attrs = SECURITY_ATTRIBUTES {
             nLength: std::mem::size_of::<SECURITY_ATTRIBUTES>() as u32,
             lpSecurityDescriptor: sd.0,

@@ -143,7 +143,7 @@ impl<'a> Engine<'a> {
 
         if !plan.options.dry_run && !self.backend.is_elevated() {
             return Err(Error::NeedsElevation(
-                "removing software requires running TsuCwico as Administrator".into(),
+                "gỡ phần mềm cần chạy TsuCwico bằng quyền Administrator".into(),
             ));
         }
 
@@ -188,7 +188,10 @@ impl<'a> Engine<'a> {
                                 item_id: None,
                                 step: step.slug().into(),
                                 status: StepStatus::Succeeded,
-                                detail: format!("restore point #{} created", info.sequence_number),
+                                detail: format!(
+                                    "đã tạo điểm khôi phục số {}",
+                                    info.sequence_number
+                                ),
                             });
                             report.restore_point = Some(info);
                         }
@@ -201,13 +204,11 @@ impl<'a> Engine<'a> {
                             });
                             // A rollback you cannot perform is not a rollback.
                             return Err(Error::SafetyPrecondition(format!(
-                                "the run was cancelled because no restore point could be \
-                                 created: {e}. Enable System Protection on the system drive, \
-                                 or turn off 'require a restore point' to proceed without one."
+                                "đã huỷ lượt chạy vì không tạo được điểm khôi phục: {e}. Hãy bật Bảo vệ hệ thống (System Protection) cho ổ hệ thống, hoặc tắt yêu cầu điểm khôi phục để chạy mà không có nó."
                             )));
                         }
                         Err(e) => {
-                            let msg = format!("continuing without a restore point: {e}");
+                            let msg = format!("chạy tiếp mà không có điểm khôi phục: {e}");
                             sink.emit(Event::StepFinished {
                                 item_id: None,
                                 step: step.slug().into(),
@@ -231,12 +232,12 @@ impl<'a> Engine<'a> {
                                 item_id: None,
                                 step: step.slug().into(),
                                 status: StepStatus::Succeeded,
-                                detail: format!("{} registry key(s) exported", backups.len()),
+                                detail: format!("đã xuất {} khoá registry", backups.len()),
                             });
                             report.registry_backups = backups;
                         }
                         Err(e) => {
-                            let msg = format!("registry backup incomplete: {e}");
+                            let msg = format!("sao lưu registry chưa trọn vẹn: {e}");
                             sink.emit(Event::StepFinished {
                                 item_id: None,
                                 step: step.slug().into(),
@@ -251,7 +252,7 @@ impl<'a> Engine<'a> {
                 other => {
                     report
                         .warnings
-                        .push(format!("unexpected preamble step {}", other.slug()));
+                        .push(format!("bước chuẩn bị không hợp lệ: {}", other.label_vi()));
                 }
             }
         }
@@ -322,9 +323,9 @@ impl<'a> Engine<'a> {
                     sink.log(
                         LogLevel::Warn,
                         format!(
-                            "`{}` failed at step `{}`; remaining steps for this item skipped",
+                            "`{}` hỏng ở bước `{}`; bỏ qua các bước còn lại của mục này",
                             planned.name,
-                            step.slug()
+                            step.label_vi()
                         ),
                     );
                     break;
@@ -366,7 +367,7 @@ impl<'a> Engine<'a> {
             if stop_now {
                 sink.log(
                     LogLevel::Error,
-                    "stopping the run after a failure (continue-on-error is off)".into(),
+                    "dừng lượt chạy sau khi có lỗi (đang tắt chế độ chạy tiếp khi lỗi)".into(),
                 );
                 break 'items;
             }
@@ -388,7 +389,7 @@ impl<'a> Engine<'a> {
                     Ok(path) => report.transaction_log = Some(path),
                     Err(e) => report
                         .warnings
-                        .push(format!("could not write the transaction log: {e}")),
+                        .push(format!("không ghi được nhật ký thao tác: {e}")),
                 }
             }
         }
@@ -399,26 +400,28 @@ impl<'a> Engine<'a> {
     fn run_step(&self, step: &Step, dry_run: bool) -> Result<StepResult> {
         match step {
             Step::CreateRestorePoint { .. } | Step::BackupRegistry { .. } => {
-                Ok(StepResult::skipped("handled in the run preamble"))
+                Ok(StepResult::skipped("đã làm ở bước chuẩn bị"))
             }
 
             Step::KillProcesses { executables } => {
                 if dry_run {
                     return Ok(StepResult::simulated(format!(
-                        "would terminate processes matching: {}",
+                        "sẽ tắt các tiến trình khớp: {}",
                         executables.join(", ")
                     )));
                 }
                 let killed = self.backend.kill_processes(executables)?;
                 if killed.is_empty() {
-                    Ok(StepResult::skipped("no matching process was running"))
+                    Ok(StepResult::skipped(
+                        "không có tiến trình nào khớp đang chạy",
+                    ))
                 } else {
                     let names: Vec<String> = killed
                         .iter()
                         .map(|p| format!("{} (pid {})", p.name, p.pid))
                         .collect();
                     Ok(
-                        StepResult::ok(format!("terminated {} process(es)", killed.len()))
+                        StepResult::ok(format!("đã tắt {} tiến trình", killed.len()))
                             .with_artifacts(names),
                     )
                 }
@@ -427,7 +430,7 @@ impl<'a> Engine<'a> {
             Step::StopServices { services } => {
                 if dry_run {
                     return Ok(StepResult::simulated(format!(
-                        "would stop: {}",
+                        "sẽ dừng: {}",
                         services.join(", ")
                     )));
                 }
@@ -437,7 +440,7 @@ impl<'a> Engine<'a> {
             Step::DisableTasks { tasks } => {
                 if dry_run {
                     return Ok(StepResult::simulated(format!(
-                        "would disable {} scheduled task(s)",
+                        "sẽ tắt {} tác vụ lập lịch",
                         tasks.len()
                     )));
                 }
@@ -454,39 +457,41 @@ impl<'a> Engine<'a> {
                     }
                 }
                 if disabled == 0 {
-                    Ok(StepResult::skipped("no matching scheduled task"))
+                    Ok(StepResult::skipped("không có tác vụ lập lịch nào khớp"))
                 } else {
-                    Ok(
-                        StepResult::ok(format!("disabled {disabled} scheduled task(s)"))
-                            .with_artifacts(artifacts),
-                    )
+                    Ok(StepResult::ok(format!("đã tắt {disabled} tác vụ lập lịch"))
+                        .with_artifacts(artifacts))
                 }
             }
 
             Step::RunOfficialUninstaller { command, silent } => {
                 if dry_run {
-                    return Ok(StepResult::simulated(format!("would run: {command}")));
+                    return Ok(StepResult::simulated(format!("sẽ chạy: {command}")));
                 }
                 let outcome = self.backend.run_uninstaller(command, *silent)?;
                 if outcome.is_success() {
                     let mut detail = format!(
-                        "uninstaller exited with {}",
+                        "trình gỡ cài đặt kết thúc, mã thoát: {}",
                         outcome
                             .exit_code
                             .map(|c| c.to_string())
-                            .unwrap_or_else(|| "no exit code".into())
+                            .unwrap_or_else(|| "không có".into())
                     );
                     if outcome.needs_reboot() {
-                        detail.push_str(" (3010: a restart is required to finish)");
+                        detail.push_str(" (3010: cần khởi động lại máy để hoàn tất)");
                     }
                     Ok(StepResult::ok(detail))
                 } else {
                     Err(Error::UninstallerProcess {
                         command: command.clone(),
                         source_msg: format!(
-                            "exit code {:?}{}{}",
+                            "mã thoát {:?}{}{}",
                             outcome.exit_code,
-                            if outcome.timed_out { ", timed out" } else { "" },
+                            if outcome.timed_out {
+                                ", quá thời gian chờ"
+                            } else {
+                                ""
+                            },
                             if outcome.stderr_tail.is_empty() {
                                 String::new()
                             } else {
@@ -503,8 +508,12 @@ impl<'a> Engine<'a> {
             } => {
                 if dry_run {
                     return Ok(StepResult::simulated(format!(
-                        "would remove AppX package {package_full_name}{}",
-                        if *all_users { " for all users" } else { "" }
+                        "sẽ gỡ gói AppX {package_full_name}{}",
+                        if *all_users {
+                            " cho mọi người dùng"
+                        } else {
+                            ""
+                        }
                     )));
                 }
                 self.backend
@@ -514,7 +523,7 @@ impl<'a> Engine<'a> {
             Step::RemoveAppxProvisioned { package_name } => {
                 if dry_run {
                     return Ok(StepResult::simulated(format!(
-                        "would deprovision {package_name}"
+                        "sẽ bỏ nạp sẵn {package_name}"
                     )));
                 }
                 self.backend.remove_appx_provisioned(package_name)
@@ -522,19 +531,19 @@ impl<'a> Engine<'a> {
 
             Step::DeepCleanFiles { paths } => {
                 let summary = self.backend.delete_paths(paths, dry_run)?;
-                Ok(Self::summarize_clean(summary, dry_run, "folder"))
+                Ok(Self::summarize_clean(summary, dry_run, "thư mục"))
             }
 
             Step::DeepCleanRegistry { keys, values } => {
                 let summary = self.backend.delete_registry(keys, values, dry_run)?;
-                Ok(Self::summarize_clean(summary, dry_run, "registry entry"))
+                Ok(Self::summarize_clean(summary, dry_run, "mục registry"))
             }
 
             Step::SetServiceStartup { service, enabled } => {
                 if dry_run {
                     return Ok(StepResult::simulated(format!(
-                        "would set `{service}` start type to {}",
-                        if *enabled { "automatic" } else { "disabled" }
+                        "sẽ đặt kiểu khởi động của `{service}` thành {}",
+                        if *enabled { "tự động" } else { "tắt" }
                     )));
                 }
                 self.backend.set_service_startup(service, *enabled)
@@ -543,8 +552,8 @@ impl<'a> Engine<'a> {
             Step::SetTaskEnabled { task, enabled } => {
                 if dry_run {
                     return Ok(StepResult::simulated(format!(
-                        "would {} task `{task}`",
-                        if *enabled { "enable" } else { "disable" }
+                        "sẽ {} tác vụ `{task}`",
+                        if *enabled { "bật" } else { "tắt" }
                     )));
                 }
                 self.backend.set_task_enabled(task, *enabled)
@@ -553,7 +562,7 @@ impl<'a> Engine<'a> {
             Step::RemoveStartupEntry { location, name } => {
                 if dry_run {
                     return Ok(StepResult::simulated(format!(
-                        "would remove startup entry `{name}` from {location}"
+                        "sẽ xoá mục khởi động `{name}` khỏi {location}"
                     )));
                 }
                 self.backend.remove_startup_entry(location, name)
@@ -572,12 +581,12 @@ impl<'a> Engine<'a> {
             StepStatus::Succeeded
         };
         let detail = if summary.removed.is_empty() && summary.failed.is_empty() {
-            format!("no {noun} residue found")
+            format!("không còn {noun} nào sót lại")
         } else {
             summary.describe()
         };
         let mut artifacts = summary.removed.clone();
-        artifacts.extend(summary.failed.iter().map(|f| format!("FAILED: {f}")));
+        artifacts.extend(summary.failed.iter().map(|f| format!("LỖI: {f}")));
         StepResult {
             status,
             detail,

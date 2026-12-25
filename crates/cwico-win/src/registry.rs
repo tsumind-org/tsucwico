@@ -153,7 +153,7 @@ impl RegKey {
         if status != ERROR_SUCCESS {
             return Err(Error::Registry {
                 key: subkey.to_string(),
-                source_msg: format!("RegOpenKeyExW failed with {}", status.0),
+                source_msg: format!("RegOpenKeyExW báo lỗi {}", status.0),
             });
         }
         Ok(Self {
@@ -166,7 +166,7 @@ impl RegKey {
     pub fn open_path(full_path: &str, view: RegView, access: REG_SAM_FLAGS) -> Result<Self> {
         let (root, rest) = split_hive(full_path).ok_or_else(|| Error::Registry {
             key: full_path.to_string(),
-            source_msg: "unrecognised registry hive".into(),
+            source_msg: "không nhận ra nhánh registry".into(),
         })?;
         Self::open(root, rest, view, access)
     }
@@ -175,7 +175,7 @@ impl RegKey {
     pub fn create_path(full_path: &str, view: RegView) -> Result<Self> {
         let (root, rest) = split_hive(full_path).ok_or_else(|| Error::Registry {
             key: full_path.to_string(),
-            source_msg: "unrecognised registry hive".into(),
+            source_msg: "không nhận ra nhánh registry".into(),
         })?;
         let wide = WideString::new(rest);
         let mut handle = HKEY::default();
@@ -196,7 +196,7 @@ impl RegKey {
         if status != ERROR_SUCCESS {
             return Err(Error::Registry {
                 key: full_path.to_string(),
-                source_msg: format!("RegCreateKeyExW failed with {}", status.0),
+                source_msg: format!("RegCreateKeyExW báo lỗi {}", status.0),
             });
         }
         Ok(Self {
@@ -366,7 +366,7 @@ impl RegKey {
         if status != ERROR_SUCCESS {
             return Err(Error::Registry {
                 key: format!("{}::{name}", self.path),
-                source_msg: format!("RegSetValueExW failed with {}", status.0),
+                source_msg: format!("RegSetValueExW báo lỗi {}", status.0),
             });
         }
         Ok(())
@@ -384,7 +384,7 @@ impl RegKey {
             s if s.0 == 2 => Ok(false),
             s => Err(Error::Registry {
                 key: format!("{}::{name}", self.path),
-                source_msg: format!("RegDeleteValueW failed with {}", s.0),
+                source_msg: format!("RegDeleteValueW báo lỗi {}", s.0),
             }),
         }
     }
@@ -398,7 +398,7 @@ impl RegKey {
 pub fn delete_tree(full_path: &str, view: RegView) -> Result<bool> {
     let (root, rest) = split_hive(full_path).ok_or_else(|| Error::Registry {
         key: full_path.to_string(),
-        source_msg: "unrecognised registry hive".into(),
+        source_msg: "không nhận ra nhánh registry".into(),
     })?;
 
     // Open the parent so `RegDeleteTreeW` removes the key itself, not just
@@ -408,7 +408,7 @@ pub fn delete_tree(full_path: &str, view: RegView) -> Result<bool> {
         None => {
             return Err(Error::Registry {
                 key: full_path.to_string(),
-                source_msg: "refusing to delete a key directly under a hive root".into(),
+                source_msg: "không xoá khoá nằm ngay dưới gốc nhánh registry".into(),
             })
         }
     };
@@ -428,7 +428,7 @@ pub fn delete_tree(full_path: &str, view: RegView) -> Result<bool> {
         s if s.0 == 2 => Ok(false),
         s => Err(Error::Registry {
             key: full_path.to_string(),
-            source_msg: format!("RegDeleteTreeW failed with {}", s.0),
+            source_msg: format!("RegDeleteTreeW báo lỗi {}", s.0),
         }),
     }
 }

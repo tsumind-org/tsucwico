@@ -77,6 +77,18 @@ impl StartType {
             StartType::Unknown => "unknown",
         }
     }
+
+    /// Name shown in messages; `label` is the machine-readable one.
+    pub fn label_vi(self) -> &'static str {
+        match self {
+            StartType::Boot => "khởi động máy",
+            StartType::System => "hệ thống",
+            StartType::Automatic => "tự động",
+            StartType::Manual => "thủ công",
+            StartType::Disabled => "tắt",
+            StartType::Unknown => "chưa rõ",
+        }
+    }
 }
 
 /// One service as the scanner sees it.
@@ -112,7 +124,7 @@ fn open_manager(access: u32) -> Result<ScHandle> {
     // SAFETY: null machine/database names select the local, active database.
     let handle = unsafe { OpenSCManagerW(None, None, access) }.map_err(|e| Error::Service {
         service: "<service control manager>".into(),
-        source_msg: format!("OpenSCManagerW failed: {e}"),
+        source_msg: format!("OpenSCManagerW báo lỗi: {e}"),
     })?;
     Ok(ScHandle(handle))
 }
@@ -123,7 +135,7 @@ fn open_service(manager: &ScHandle, name: &str, access: u32) -> Result<ScHandle>
     let handle = unsafe { OpenServiceW(manager.0, wide.as_pcwstr(), access) }.map_err(|e| {
         Error::Service {
             service: name.to_string(),
-            source_msg: format!("OpenServiceW failed: {e}"),
+            source_msg: format!("OpenServiceW báo lỗi: {e}"),
         }
     })?;
     Ok(ScHandle(handle))
@@ -182,7 +194,7 @@ pub fn enumerate(include_drivers: bool) -> Result<Vec<ServiceInfo>> {
     }
     .map_err(|e| Error::Service {
         service: "<enumerate>".into(),
-        source_msg: format!("EnumServicesStatusExW failed: {e}"),
+        source_msg: format!("EnumServicesStatusExW báo lỗi: {e}"),
     })?;
 
     let mut out = Vec::with_capacity(returned as usize);
@@ -247,7 +259,7 @@ fn query_config(manager: &ScHandle, name: &str) -> Result<(StartType, Option<Str
     unsafe { QueryServiceConfigW(service.0, Some(config), needed, &mut needed) }.map_err(|e| {
         Error::Service {
             service: name.to_string(),
-            source_msg: format!("QueryServiceConfigW failed: {e}"),
+            source_msg: format!("QueryServiceConfigW báo lỗi: {e}"),
         }
     })?;
 
@@ -274,11 +286,7 @@ pub fn stop(name: &str) -> Result<StepResult> {
     let manager = open_manager(SC_MANAGER_CONNECT)?;
     let service = match open_service(&manager, name, SERVICE_STOP | SERVICE_QUERY_STATUS) {
         Ok(s) => s,
-        Err(_) => {
-            return Ok(StepResult::skipped(format!(
-                "service `{name}` is not installed"
-            )))
-        }
+        Err(_) => return Ok(StepResult::skipped(format!("không có dịch vụ `{name}`"))),
     };
 
     let mut status = SERVICE_STATUS::default();
@@ -289,17 +297,17 @@ pub fn stop(name: &str) -> Result<StepResult> {
             // ERROR_SERVICE_NOT_ACTIVE (1062): already what we wanted.
             if e.code().0 as u32 & 0xFFFF == 1062 {
                 return Ok(StepResult::skipped(format!(
-                    "service `{name}` was already stopped"
+                    "dịch vụ `{name}` đã dừng từ trước"
                 )));
             }
             return Err(Error::Service {
                 service: name.to_string(),
-                source_msg: format!("ControlService(STOP) failed: {e}"),
+                source_msg: format!("ControlService(STOP) báo lỗi: {e}"),
             });
         }
     }
 
-    Ok(StepResult::ok(format!("stopped service `{name}`")))
+    Ok(StepResult::ok(format!("đã dừng dịch vụ `{name}`")))
 }
 
 /// Set a service's start type.
@@ -308,9 +316,8 @@ pub fn set_start_type(name: &str, start: StartType) -> Result<StepResult> {
         return Err(Error::Service {
             service: name.to_string(),
             source_msg: format!(
-                "refusing to set start type `{}`: boot and system drivers are not reconfigured \
-                 by this tool",
-                start.label()
+                "không đặt kiểu khởi động `{}`: công cụ này không đổi trình điều khiển khởi động và hệ thống",
+                start.label_vi()
             ),
         });
     };
@@ -318,11 +325,7 @@ pub fn set_start_type(name: &str, start: StartType) -> Result<StepResult> {
     let manager = open_manager(SC_MANAGER_CONNECT)?;
     let service = match open_service(&manager, name, SERVICE_CHANGE_CONFIG) {
         Ok(s) => s,
-        Err(_) => {
-            return Ok(StepResult::skipped(format!(
-                "service `{name}` is not installed"
-            )))
-        }
+        Err(_) => return Ok(StepResult::skipped(format!("không có dịch vụ `{name}`"))),
     };
 
     // SAFETY: SERVICE_NO_CHANGE leaves every field we pass `None` for intact.
@@ -343,12 +346,12 @@ pub fn set_start_type(name: &str, start: StartType) -> Result<StepResult> {
     }
     .map_err(|e| Error::Service {
         service: name.to_string(),
-        source_msg: format!("ChangeServiceConfigW failed: {e}"),
+        source_msg: format!("ChangeServiceConfigW báo lỗi: {e}"),
     })?;
 
     Ok(StepResult::ok(format!(
-        "service `{name}` start type set to {}",
-        start.label()
+        "đã đặt kiểu khởi động của dịch vụ `{name}` thành {}",
+        start.label_vi()
     )))
 }
 

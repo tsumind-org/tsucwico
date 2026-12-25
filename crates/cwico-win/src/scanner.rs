@@ -31,8 +31,7 @@ pub fn scan(
     if !elevated {
         report.warn(
             "elevation",
-            "running without Administrator rights: machine-wide programs, service \
-             configuration and provisioned packages are incomplete or read-only",
+            "đang chạy không có quyền Administrator: chương trình cài cho cả máy, cấu hình dịch vụ và gói nạp sẵn có thể thiếu hoặc chỉ xem được",
         );
     }
 
@@ -141,10 +140,7 @@ fn scan_registry_programs(
 
     for (label, hive, view, scope) in roots {
         let Ok(root) = RegKey::open(*hive, UNINSTALL_PATH, *view, KEY_READ) else {
-            report.warn(
-                "registry",
-                format!("could not open the {label} uninstall key"),
-            );
+            report.warn("registry", format!("không mở được khoá gỡ cài đặt {label}"));
             continue;
         };
 

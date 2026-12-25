@@ -70,8 +70,7 @@ pub fn creation_frequency_minutes() -> u32 {
 pub fn create(description: &str) -> Result<RestorePointInfo> {
     if !is_available() {
         return Err(Error::RestorePoint(
-            "System Protection is turned off for the system drive. Enable it in \
-             Settings > System > About > System protection, then try again."
+            "Bảo vệ hệ thống (System Protection) đang tắt cho ổ hệ thống. Hãy bật ở Cài đặt > Hệ thống > Giới thiệu > Bảo vệ hệ thống rồi thử lại."
                 .into(),
         ));
     }
@@ -104,9 +103,7 @@ pub fn create(description: &str) -> Result<RestorePointInfo> {
     if status.llSequenceNumber == 0 {
         let minutes = creation_frequency_minutes();
         return Err(Error::RestorePoint(format!(
-            "Windows accepted the request but created no restore point. It throttles \
-             creation to one every {minutes} minutes; the most recent point is still \
-             recent enough that this run would not be covered by a new one."
+            "Windows nhận yêu cầu nhưng không tạo điểm khôi phục. Windows chỉ cho tạo một điểm mỗi {minutes} phút; điểm gần nhất còn quá mới nên lượt chạy này không có điểm riêng."
         )));
     }
 
@@ -145,15 +142,15 @@ fn describe_failure(status: STATEMGRSTATUS) -> String {
     let code = status.nStatus;
     let hint = match code.0 {
         // ERROR_ACCESS_DENIED
-        5 => " (the process needs to run as Administrator)",
+        5 => " (cần chạy bằng quyền Administrator)",
         // ERROR_SERVICE_DISABLED
-        1058 => " (the Volume Shadow Copy or System Restore service is disabled)",
+        1058 => " (dịch vụ Volume Shadow Copy hoặc System Restore đang bị tắt)",
         // ERROR_INVALID_FUNCTION - typical on systems with protection off
-        1 => " (System Protection is not enabled for the system drive)",
-        _ if code == ERROR_SUCCESS => " (the call reported failure with no error code)",
+        1 => " (chưa bật Bảo vệ hệ thống cho ổ hệ thống)",
+        _ if code == ERROR_SUCCESS => " (Windows báo lỗi nhưng không kèm mã)",
         _ => "",
     };
-    format!("SRSetRestorePointW failed with error {}{hint}", code.0)
+    format!("SRSetRestorePointW báo lỗi {}{hint}", code.0)
 }
 
 #[cfg(test)]
@@ -192,6 +189,6 @@ mod tests {
             nStatus: windows::Win32::Foundation::WIN32_ERROR(1058),
             llSequenceNumber: 0,
         };
-        assert!(describe_failure(disabled).contains("disabled"));
+        assert!(describe_failure(disabled).contains("đang bị tắt"));
     }
 }

@@ -270,7 +270,7 @@ pub struct CleanSummary {
 impl CleanSummary {
     pub fn describe(&self) -> String {
         format!(
-            "{} removed, {} skipped, {} failed",
+            "đã xoá {}, bỏ qua {}, lỗi {}",
             self.removed.len(),
             self.skipped.len(),
             self.failed.len()

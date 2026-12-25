@@ -501,7 +501,11 @@ impl PlatformBackend for MockBackend {
             .push(package_full_name.to_string());
         Ok(StepResult::ok(format!(
             "removed `{package_full_name}`{}",
-            if all_users { " for all users" } else { "" }
+            if all_users {
+                " cho mọi người dùng"
+            } else {
+                ""
+            }
         )))
     }
 

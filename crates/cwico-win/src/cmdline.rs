@@ -116,7 +116,7 @@ pub fn parse(command: &str) -> Result<ParsedCommand> {
     if trimmed.is_empty() {
         return Err(Error::UninstallerProcess {
             command: command.to_string(),
-            source_msg: "the uninstall command is empty".into(),
+            source_msg: "lệnh gỡ cài đặt trống".into(),
         });
     }
 
@@ -133,7 +133,7 @@ pub fn parse(command: &str) -> Result<ParsedCommand> {
     let mut iter = tokens.into_iter();
     let program = iter.next().ok_or_else(|| Error::UninstallerProcess {
         command: command.to_string(),
-        source_msg: "the uninstall command is empty".into(),
+        source_msg: "lệnh gỡ cài đặt trống".into(),
     })?;
     Ok(ParsedCommand {
         program,

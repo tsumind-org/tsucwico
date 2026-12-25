@@ -31,6 +31,10 @@ jobs:
       - name: Cổng kiểm tên (strict)
         run: NAMING_LEGACY=full NAMING_STRICT=1 .standards/scripts/check-naming.sh
 
+      # PRODUCT_POLICY.md mục 5.1 điểm 4a: chỉ hiện nền tảng đang phát triển.
+      - name: Không hiện nền tảng đã dừng
+        run: python3 .standards/scripts/check-nen-tang-dung.py website/src ui/src/i18n.ts README.md
+
       # AUTH_AND_ACCOUNT.md mục 2.1: không ô mật khẩu, SDK nhà cung cấp hay trang đăng nhập riêng.
       - name: Một cổng đăng nhập
         run: bash .standards/scripts/check-central-login.sh --strict

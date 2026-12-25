@@ -134,6 +134,35 @@ const PROTECTED_KEYS: &[&str] = &[
     r"hkcu\environment",
 ];
 
+/// Shared containers just below keys that are otherwise fair game: one
+/// product's entry in them may go, the container may not. Checked in the
+/// canonical form of [`normalize_key`], so HKLM also covers WOW6432Node.
+const PROTECTED_KEY_CONTAINERS: &[&str] = &[
+    r"hklm\software\microsoft\windows\currentversion\uninstall",
+    r"hklm\software\microsoft\windows\currentversion\run",
+    r"hklm\software\microsoft\windows\currentversion\runonce",
+    r"hklm\software\microsoft\windows\currentversion\explorer",
+    r"hklm\software\microsoft\windows\currentversion\policies",
+    r"hklm\software\microsoft\windows\currentversion\app paths",
+    r"hklm\software\policies",
+    r"hklm\software\policies\microsoft",
+    r"hklm\software\classes\clsid",
+    r"hklm\software\classes\interface",
+    r"hklm\software\classes\typelib",
+    r"hklm\software\classes\appid",
+    r"hkcu\software\microsoft\windows\currentversion\uninstall",
+    r"hkcu\software\microsoft\windows\currentversion\run",
+    r"hkcu\software\microsoft\windows\currentversion\runonce",
+    r"hkcu\software\microsoft\windows\currentversion\explorer",
+    r"hkcu\software\microsoft\windows\currentversion\policies",
+    r"hkcu\software\policies",
+    r"hkcu\software\policies\microsoft",
+    r"hkcu\software\classes\clsid",
+    r"hkcu\software\classes\interface",
+    r"hkcu\software\classes\typelib",
+    r"hkcu\software\classes\appid",
+];
+
 /// Minimum number of path segments below the drive root. `C:\Foo` (1) is
 /// rejected; `C:\Program Files\Vendor` (2) is accepted.
 const MIN_PATH_DEPTH: usize = 2;
@@ -171,26 +200,80 @@ fn normalize_path(raw: &str) -> String {
     out
 }
 
+/// Canonical form of a registry key: lowercase, short hive name, single
+/// separators, and one spelling for the several names Windows gives the same
+/// key (`WOW6432Node`, `ControlSet001`, `HKEY_USERS\<SID>`, `HKCR`).
 fn normalize_key(raw: &str) -> String {
     let lowered = raw.trim().replace('/', "\\").to_lowercase();
-    let trimmed = lowered.trim_end_matches('\\').to_string();
-    // Accept both `HKEY_LOCAL_MACHINE\...` and `HKLM\...` spellings.
-    let (hive, rest) = match trimmed.split_once('\\') {
-        Some((h, r)) => (h, Some(r)),
-        None => (trimmed.as_str(), None),
+    let mut segs: Vec<&str> = lowered.split('\\').filter(|s| !s.is_empty()).collect();
+    if segs.first() == Some(&"computer") {
+        segs.remove(0);
+    }
+    let Some(hive) = segs.first_mut() else {
+        return String::new();
     };
-    let canonical_hive = match hive {
-        "hkey_local_machine" | "hklm" => "hklm",
-        "hkey_current_user" | "hkcu" => "hkcu",
-        "hkey_classes_root" | "hkcr" => "hkcr",
-        "hkey_users" | "hku" => "hku",
-        "hkey_current_config" | "hkcc" => "hkcc",
+    *hive = match *hive {
+        "hkey_local_machine" => "hklm",
+        "hkey_current_user" => "hkcu",
+        "hkey_classes_root" => "hkcr",
+        "hkey_users" => "hku",
+        "hkey_current_config" => "hkcc",
         other => other,
     };
-    match rest {
-        Some(r) => format!("{canonical_hive}\\{r}"),
-        None => canonical_hive.to_string(),
+    // Two segments stay as they are: too close to the hive root either way.
+    if segs.len() > 2 && segs[0] == "hku" {
+        // A user's hive by SID; `<SID>_Classes` is its Software\Classes.
+        let classes = segs[1].ends_with("_classes");
+        segs.splice(0..2, ["hkcu"]);
+        if classes {
+            segs.splice(1..1, ["software", "classes"]);
+        }
     }
+    if segs.len() > 2 && segs[0] == "hkcr" {
+        segs.splice(0..1, ["hklm", "software", "classes"]);
+    }
+    if segs.len() > 2
+        && segs[0] == "hklm"
+        && segs[1] == "system"
+        && segs[2].starts_with("controlset")
+    {
+        segs[2] = "currentcontrolset";
+    }
+    // Keep a trailing `WOW6432Node`: the node itself is a protected key.
+    if segs.last() != Some(&"wow6432node") {
+        segs.retain(|s| *s != "wow6432node");
+    }
+    segs.join("\\")
+}
+
+/// Why `raw` is not a plain spelling of a path. Win32 drops trailing dots and
+/// spaces from every segment, resolves `.`, expands 8.3 short names and reads
+/// `name:stream`, so comparing such a path with the protected list proves
+/// nothing. Genuine residue never needs these; refuse instead of guessing.
+fn odd_spelling(raw: &str) -> Option<&'static str> {
+    if raw.chars().any(char::is_control) {
+        return Some("có ký tự điều khiển");
+    }
+    // Past the drive (`C:`); a path without one is refused by the caller.
+    let mut chars = raw.trim().chars();
+    chars.by_ref().take(2).for_each(drop);
+    let rest = chars.as_str();
+    if rest.contains([':', '"', '<', '>', '|']) {
+        return Some("có ký tự không hợp lệ trong đường dẫn");
+    }
+    for seg in rest.split(['\\', '/']).filter(|s| !s.is_empty()) {
+        if seg.ends_with('.') || seg.ends_with(char::is_whitespace) {
+            return Some("có tên thư mục kết thúc bằng dấu chấm hoặc khoảng trắng");
+        }
+        if seg
+            .split('~')
+            .skip(1)
+            .any(|t| t.starts_with(|c: char| c.is_ascii_digit()))
+        {
+            return Some("dùng tên rút gọn 8.3 nên không xác định được thư mục thật");
+        }
+    }
+    None
 }
 
 fn segments(normalized: &str) -> Vec<&str> {
@@ -213,46 +296,55 @@ pub fn validate_delete_path(raw: &str) -> Result<()> {
     };
 
     if raw.trim().is_empty() {
-        return reject("empty path");
+        return reject("đường dẫn trống");
     }
     if raw.contains('%') {
-        return reject("contains an unexpanded environment variable");
+        return reject("còn biến môi trường chưa được thay");
     }
     if raw.contains("..") {
-        return reject("contains a parent-directory traversal");
+        return reject("có phần đi ngược lên thư mục cha");
     }
     if raw.contains('*') || raw.contains('?') {
-        return reject("contains a wildcard; deep clean deletes exact paths only");
+        return reject("có ký tự đại diện; dọn sâu chỉ xoá đúng đường dẫn cụ thể");
+    }
+
+    if let Some(reason) = odd_spelling(raw) {
+        return reject(reason);
     }
 
     let norm = normalize_path(raw);
 
     // UNC and device paths are out of scope and too easy to get wrong.
     if norm.starts_with("\\\\") {
-        return reject("UNC and device paths are not deletable targets");
+        return reject("không xoá đường dẫn mạng (UNC) hay đường dẫn thiết bị");
     }
     if !(norm.len() >= 3 && norm.starts_with("?:\\")) {
-        return reject("not an absolute path on a local drive");
+        return reject("không phải đường dẫn đầy đủ trên ổ của máy");
     }
 
     for protected in PROTECTED_DIRS {
         if norm == *protected {
-            return reject("protected system directory");
+            return reject("thư mục hệ thống được bảo vệ");
         }
         // Deleting a parent of a protected directory takes it with it.
         if protected.starts_with(&format!("{norm}\\")) {
-            return reject("is a parent of a protected system directory");
+            return reject("là thư mục cha của thư mục hệ thống được bảo vệ");
         }
+    }
+
+    // Nothing below the Windows folder is application residue.
+    if norm.starts_with(r"?:\windows\") {
+        return reject("nằm trong thư mục Windows");
     }
 
     let segs = segments(&norm);
     if segs.len() < MIN_PATH_DEPTH {
-        return reject("too close to the drive root");
+        return reject("quá gần gốc ổ đĩa");
     }
 
     if let Some(leaf) = segs.last() {
         if PROTECTED_LEAF_NAMES.contains(leaf) {
-            return reject("targets a user-data or shared system folder");
+            return reject("trỏ tới thư mục dữ liệu người dùng hoặc thư mục hệ thống dùng chung");
         }
     }
 
@@ -260,14 +352,14 @@ pub fn validate_delete_path(raw: &str) -> Result<()> {
     // containers, not residue; only things below them may be removed.
     if segs.first() == Some(&"users") {
         if segs.len() < 4 {
-            return reject("targets a user profile root or a known folder");
+            return reject("trỏ tới gốc hồ sơ người dùng hoặc thư mục cá nhân");
         }
         if segs.len() == 4 && segs[2] == "appdata" {
-            return reject("targets an AppData root");
+            return reject("trỏ tới gốc AppData");
         }
         // Anything under Documents, Desktop, OneDrive… is the user's data.
         if USER_DATA_FOLDERS.contains(&segs[2]) {
-            return reject("targets the user's own data folders");
+            return reject("trỏ tới thư mục dữ liệu riêng của người dùng");
         }
     }
 
@@ -284,26 +376,30 @@ pub fn validate_delete_key(raw: &str) -> Result<()> {
     };
 
     if raw.trim().is_empty() {
-        return reject("empty registry key");
+        return reject("khoá registry trống");
     }
     if raw.contains('*') || raw.contains('?') {
-        return reject("contains a wildcard; deep clean deletes exact keys only");
+        return reject("có ký tự đại diện; dọn sâu chỉ xoá đúng khoá cụ thể");
+    }
+
+    if raw.chars().any(char::is_control) {
+        return reject("có ký tự điều khiển");
     }
 
     let norm = normalize_key(raw);
 
-    for protected in PROTECTED_KEYS {
+    for protected in PROTECTED_KEYS.iter().chain(PROTECTED_KEY_CONTAINERS) {
         if norm == *protected {
-            return reject("protected registry key");
+            return reject("khoá registry được bảo vệ");
         }
         if protected.starts_with(&format!("{norm}\\")) {
-            return reject("is a parent of a protected registry key");
+            return reject("là khoá cha của khoá registry được bảo vệ");
         }
     }
 
     let segs: Vec<&str> = norm.split('\\').filter(|s| !s.is_empty()).collect();
     if segs.len() < MIN_KEY_DEPTH + 1 {
-        return reject("too close to a hive root");
+        return reject("quá gần gốc nhánh registry");
     }
 
     // The service control database is off limits at every depth. A service
@@ -311,16 +407,14 @@ pub fn validate_delete_key(raw: &str) -> Result<()> {
     // service needs to start. Services are turned off through the service
     // control manager, which is reversible - deep clean has no business here.
     if norm.starts_with(r"hklm\system\currentcontrolset\services") {
-        return reject(
-            "targets the service control database; disable the service instead of deleting it",
-        );
+        return reject("trỏ tới cơ sở dữ liệu dịch vụ; hãy tắt dịch vụ thay vì xoá");
     }
 
     // Likewise the driver and class registration trees.
     if norm.starts_with(r"hklm\system\currentcontrolset\control\class")
         || norm.starts_with(r"hklm\system\currentcontrolset\enum")
     {
-        return reject("targets the device and driver registration database");
+        return reject("trỏ tới cơ sở dữ liệu đăng ký thiết bị và trình điều khiển");
     }
 
     Ok(())
@@ -331,13 +425,13 @@ pub fn validate_delete_value(raw: &str) -> Result<(String, String)> {
     let Some((key, value)) = raw.split_once("::") else {
         return Err(Error::UnsafeDeleteTarget {
             path: raw.into(),
-            reason: "expected `KEY::ValueName`".into(),
+            reason: "phải có dạng `KEY::ValueName`".into(),
         });
     };
     if value.trim().is_empty() {
         return Err(Error::UnsafeDeleteTarget {
             path: raw.into(),
-            reason: "empty value name".into(),
+            reason: "tên giá trị trống".into(),
         });
     }
     // Deleting a *value* is far less destructive than deleting a key, so the
@@ -347,7 +441,7 @@ pub fn validate_delete_value(raw: &str) -> Result<(String, String)> {
     if segs.len() < 2 {
         return Err(Error::UnsafeDeleteTarget {
             path: raw.into(),
-            reason: "value lives directly under a hive root".into(),
+            reason: "giá trị nằm ngay dưới gốc nhánh registry".into(),
         });
     }
     Ok((key.to_string(), value.to_string()))
@@ -404,6 +498,28 @@ mod tests {
         ] {
             assert_rejected(p);
         }
+    }
+
+    #[test]
+    fn spellings_windows_resolves_elsewhere_are_rejected() {
+        for p in [
+            r"C:\Windows.\System32",
+            r"C:\Windows \System32.",
+            r"C:\Windows\.\System32",
+            r"C:\Windows\System32\.",
+            r"C:\Program Files.\Common Files.",
+            r"C:\Users\me\Documents \x",
+            r"C:\PROGRA~1\COMMON~1",
+            r"C:\Windows\System32:x",
+            r"C:\Windows\System32\drivers",
+            "C:\\Program Files\\App\0",
+            r"\\?\C:\Vendor\App",
+            r"\\.\C:\Vendor\App",
+        ] {
+            assert_rejected(p);
+        }
+        assert_allowed(r" C:\Program Files\Vendor\App 2.0\ ");
+        assert_allowed(r"C:\Program Files\Vendor\.cache~old");
     }
 
     #[test]
@@ -528,6 +644,29 @@ mod tests {
             r"HKLM\SYSTEM\CurrentControlSet\Services\WinDefend",
             r"HKLM\SYSTEM\CurrentControlSet\Services\Foo\Parameters",
             r"hklm\system\currentcontrolset\services\bar\deep\nested",
+        ] {
+            assert_key_rejected(k);
+        }
+    }
+
+    #[test]
+    fn other_names_of_a_protected_key_are_rejected() {
+        for k in [
+            r"HKLM\SOFTWARE\\Microsoft\Windows",
+            r"HKLM\\SOFTWARE\Microsoft",
+            r"Computer\HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft",
+            r"HKLM\SOFTWARE\WOW6432Node",
+            r"HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows",
+            r"HKLM\SYSTEM\ControlSet001\Services\Foo\Parameters",
+            r"HKLM\SYSTEM\\CurrentControlSet\Services\Foo",
+            r"HKU\S-1-5-21-1\Software\Microsoft\Windows",
+            r"HKEY_USERS\S-1-5-21-1_Classes\CLSID",
+            r"HKCR\CLSID",
+            r"HKCR\.exe",
+            r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
+            r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\",
+            r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
+            "HKLM\\SOFTWARE\\Vendor\0",
         ] {
             assert_key_rejected(k);
         }
