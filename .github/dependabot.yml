@@ -50,3 +50,9 @@ updates:
     directory: /
     schedule:
       interval: monthly
+
+  # Pillow của bước CI "Cổng logo"
+  - package-ecosystem: pip
+    directory: /tools/brand
+    schedule:
+      interval: weekly

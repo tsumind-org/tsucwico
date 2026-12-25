@@ -35,6 +35,13 @@ jobs:
       - name: Không hiện nền tảng đã dừng
         run: python3 .standards/scripts/check-nen-tang-dung.py website/src ui/src/i18n.ts README.md
 
+      # BRAND_ASSETS.md mục 15.1-15.2 (HD-0157): logo giao diện không nền, không chạm mép, CSS không bo hay cắt.
+      - name: Cổng logo (check-logo-nen)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/logo-venv"
+          "$RUNNER_TEMP/logo-venv/bin/pip" install --quiet --require-hashes --only-binary=:all: -r tools/brand/requirements-ci.txt
+          "$RUNNER_TEMP/logo-venv/bin/python" -I .standards/scripts/check-logo-nen.py --min-px 48 ui/public/brand website/public/brand --css ui/src --css website/src
+
       # AUTH_AND_ACCOUNT.md mục 2.1: không ô mật khẩu, SDK nhà cung cấp hay trang đăng nhập riêng.
       - name: Một cổng đăng nhập
         run: bash .standards/scripts/check-central-login.sh --strict

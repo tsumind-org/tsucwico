@@ -230,7 +230,12 @@ async function main() {
   // Biểu tượng TsuMIND cho khối "nhà làm" (chân trang website, app): sinh từ MỘT nguồn chép
   // từ bộ quy ước (`assets/brand/tsumind/dist/symbol`, BRAND_ASSETS mục 16), không cắt tay.
   const mind = fs.readFileSync(path.join(ROOT, 'assets/brand/tsumind/tsumind-symbol-256.png'));
-  const mindAt = (s) => sharp(mind).resize(s, s, { fit: 'contain', background: CLEAR, kernel: 'lanczos3' });
+  // Lề trong suốt tối thiểu 3 px ở mọi cỡ (BRAND_ASSETS mục 15.2): thu nhỏ thẳng thì cỡ 48 chạm mép.
+  const LE = 3;
+  const mindAt = (s) =>
+    sharp(mind)
+      .resize(s - 2 * LE, s - 2 * LE, { fit: 'contain', background: CLEAR, kernel: 'lanczos3' })
+      .extend({ top: LE, bottom: LE, left: LE, right: LE, background: CLEAR });
   for (const s of [48, 96, 144]) {
     emit(pub(`brand/logo-tsumind-${s}.webp`), await mindAt(s).webp({ quality: 90, effort: 6 }).toBuffer());
     emit(pub(`brand/logo-tsumind-${s}.avif`), await mindAt(s).avif({ quality: 70, effort: 6 }).toBuffer());

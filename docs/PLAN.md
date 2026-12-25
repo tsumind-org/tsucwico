@@ -283,9 +283,9 @@ Nghiệm thu: cổng 5e đạt, hết lưu ý "thiếu Kế hoạch huy hiệu".
 
 Phiếu: HD-0157, HD-0121, HD-0144.
 
-- [ ] Logo nguồn SVG/PNG nền trong suốt, không chữ thừa; rà `brand-assets.mjs` không cắt hình ở mọi cỡ; đủ lớp `.ico` 16-256, favicon,
+- [x] Logo nguồn SVG/PNG nền trong suốt, không chữ thừa; rà `brand-assets.mjs` không cắt hình ở mọi cỡ; đủ lớp `.ico` 16-256, favicon,
   apple-touch, khay 16-64
-- [ ] CSS bỏ `border-radius`/`clip-path`/`mask` trên logo; CI `check-logo-nen.py ... --css`
+- [x] CSS bỏ `border-radius`/`clip-path`/`mask` trên logo; CI `check-logo-nen.py ... --css`
 - [ ] App theo `DESIGN_SYSTEM.md` 5.1 (`data-platform="desktop"`, nút gradient, kính mờ chỉ thanh đầu/menu/hộp thoại); làm cùng lần phát hành
   có sửa giao diện
 - [ ] Ảnh chụp thật 390/1280 px Sáng/Tối + icon trên Windows (👤 phần Windows) ⇒ phiếu `WEB` cho `tsumind-org/tsumind`
