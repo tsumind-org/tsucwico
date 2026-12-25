@@ -1,7 +1,7 @@
 //! App integrity: the version gate of APP_INTEGRITY 2 (docs/adr/0003).
 //!
 //! Pure decisions, no network: the app (INT1-2) downloads the manifest and
-//! talks to tsudev.com, the CLI (INT1-4) only reads what the app cached. Both
+//! talks to tsumind.com, the CLI (INT1-4) only reads what the app cached. Both
 //! come here to decide whether this build is locked.
 //!
 //! The rule that shapes everything: a network failure, a broken manifest or a
@@ -17,12 +17,12 @@ pub use manifest::{verify, ChannelEntry, Manifest, ProductEntry, Rejected};
 use crate::version::{Release, PRODUCT};
 use std::cmp::Ordering;
 
-/// The manifest and its detached signature. One place, so moving to
-/// tsumind.com (TM7 B9) is one line - but only once that host serves them.
-pub const MANIFEST_URL: &str = "https://tsudev.com/.well-known/tsudev/versions.json";
-pub const SIGNATURE_URL: &str = "https://tsudev.com/.well-known/tsudev/versions.json.sig";
+/// The manifest and its detached signature. The path keeps
+/// its old name for good (NAMING_CONVENTION 21.4).
+pub const MANIFEST_URL: &str = "https://tsumind.com/.well-known/tsudev/versions.json";
+pub const SIGNATURE_URL: &str = "https://tsumind.com/.well-known/tsudev/versions.json.sig";
 
-/// Name of the header every call to tsudev.com carries (APP_INTEGRITY 2.1).
+/// Name of the header every call to tsumind.com carries (APP_INTEGRITY 2.1).
 pub const APP_HEADER: &str = "X-Tsu-App";
 
 /// Where this copy gets its updates from (ADR-0003 mục 6).
@@ -139,7 +139,7 @@ impl PartialOrd for AppVersion {
 pub enum LockSource {
     /// The signed manifest lists a newer version on our channel.
     Manifest,
-    /// tsudev.com answered `426 update_required`.
+    /// tsumind.com answered `426 update_required`.
     Server,
 }
 
@@ -251,8 +251,6 @@ pub const ALLOWED_UPDATE_URLS: &[&str] = &[
     "https://github.com/tsumind-org/tsucwico/",
     // TMNC-EXCEPTION: org renamed 30/11/2026; links signed before that still redirect.
     "https://github.com/tsudev-org/tsucwico/",
-    "https://tsudev.com/",
-    "https://cwico.tsudev.com/",
     "https://tsumind.com/",
     "https://cwico.tsumind.com/",
 ];
@@ -600,7 +598,6 @@ mod tests {
         for ok in [
             "https://github.com/tsumind-org/tsucwico/releases/tag/v26.12.0101",
             "https://github.com/tsudev-org/tsucwico/releases/latest",
-            "https://tsudev.com/tai-ve",
             "https://cwico.tsumind.com/download/",
             "https://GITHUB.com/tsumind-org/tsucwico/releases",
         ] {
@@ -611,10 +608,11 @@ mod tests {
             "https://github.com/tsumind-org/tsucwico-evil/",
             "https://github.com/evil/tsucwico/",
             "https://github.com.evil.com/tsumind-org/tsucwico/",
-            "https://tsudev.com.evil.com/",
-            "https://evil.com/?https://tsudev.com/",
-            "https://user@tsudev.com/",
-            "https://tsudev.com:8443/",
+            "https://tsudev.com/tai-ve",
+            "https://tsumind.com.evil.com/",
+            "https://evil.com/?https://tsumind.com/",
+            "https://user@tsumind.com/",
+            "https://tsumind.com:8443/",
             "file:///C:/Windows/System32/cmd.exe",
             "javascript:alert(1)",
             "ms-windows-store://pdp/?productid=x",
@@ -762,8 +760,8 @@ mod tests {
     }
 
     #[test]
-    fn urls_are_fixed_https_on_tsudev() {
-        assert!(MANIFEST_URL.starts_with("https://tsudev.com/"));
+    fn urls_are_fixed_https_on_tsumind() {
+        assert!(MANIFEST_URL.starts_with("https://tsumind.com/"));
         assert_eq!(SIGNATURE_URL, format!("{MANIFEST_URL}.sig"));
     }
 }
