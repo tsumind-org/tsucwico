@@ -32,6 +32,7 @@ pub struct MockJournal {
     pub appx_removed: Vec<String>,
     pub paths_deleted: Vec<String>,
     pub keys_deleted: Vec<String>,
+    pub startup_removed: Vec<String>,
     pub services_changed: Vec<(String, bool)>,
     pub tasks_changed: Vec<(String, bool)>,
 }
@@ -542,6 +543,11 @@ impl PlatformBackend for MockBackend {
     }
 
     fn remove_startup_entry(&self, location: &str, name: &str) -> Result<StepResult> {
+        self.journal
+            .lock()
+            .expect("journal mutex")
+            .startup_removed
+            .push(format!("{location}::{name}"));
         Ok(StepResult::ok(format!(
             "removed startup entry `{name}` from {location}"
         )))

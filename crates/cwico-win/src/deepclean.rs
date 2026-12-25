@@ -315,8 +315,10 @@ mod tests {
     fn the_guard_sees_the_resolved_path() {
         let base = std::path::PathBuf::from(std::env::var("USERPROFILE").unwrap())
             .join(r"AppData\Local\CwicoLinkTest");
-        std::fs::create_dir_all(base.join("Product")).unwrap();
         let link = base.join("Link");
+        // Left behind by an earlier run that failed half-way.
+        std::fs::remove_dir(&link).ok();
+        std::fs::create_dir_all(base.join("Product")).unwrap();
         let made = std::process::Command::new("cmd.exe")
             .args(["/c", "mklink", "/J"])
             .arg(&link)

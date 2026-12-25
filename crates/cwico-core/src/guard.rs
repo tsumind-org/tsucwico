@@ -105,6 +105,7 @@ const SYSTEM_TREES: &[&str] = &[
     r"?:\$recycle.bin\",
     r"?:\program files\windowsapps\",
     r"?:\program files\windows defender",
+    r"?:\program files (x86)\windows defender",
     r"?:\programdata\microsoft\windows defender",
 ];
 
@@ -170,6 +171,8 @@ const PROTECTED_KEY_CONTAINERS: &[&str] = &[
     r"hkcu\software\policies",
     r"hkcu\software\policies\microsoft",
     r"hklm\software\classes\installer",
+    r"hklm\software\classes\directory",
+    r"hklm\software\microsoft\windows\currentversion\installer",
     r"hklm\software\clients",
     r"hklm\software\registeredapplications",
     r"hklm\software\microsoft\windows nt\currentversion\winlogon",
@@ -259,8 +262,9 @@ fn normalize_key(raw: &str) -> String {
         segs[2] = "currentcontrolset";
     }
     // Keep a trailing `WOW6432Node`: the node itself is a protected key.
-    if segs.last() != Some(&"wow6432node") {
-        segs.retain(|s| *s != "wow6432node");
+    let views = ["wow6432node", "wowaa32node"];
+    if segs.last().is_some_and(|s| !views.contains(s)) {
+        segs.retain(|s| !views.contains(s));
     }
     segs.join("\\")
 }
@@ -385,7 +389,12 @@ pub fn validate_delete_path(raw: &str) -> Result<()> {
         if segs.len() == 4 && segs[2] == "appdata" {
             return reject("trỏ tới gốc AppData");
         }
-        if segs.len() == 5 && segs[2] == "appdata" && segs[4] == "microsoft" {
+        let shared = match segs.len() {
+            5 => segs[4] == "microsoft",
+            6 => segs[4] == "microsoft" && segs[5] == "windows",
+            _ => false,
+        };
+        if segs[2] == "appdata" && shared {
             return reject("trỏ tới thư mục dữ liệu dùng chung của Windows");
         }
         // Anything under Documents, Desktop, OneDrive… is the user's data.
@@ -768,6 +777,8 @@ mod tests {
             r"C:\System Volume Information\x",
             r"C:\Program Files\Windows Defender",
             r"C:\Users\me\AppData\Local\Microsoft",
+            r"C:\Users\me\AppData\Roaming\Microsoft\Windows",
+            r"C:\Program Files (x86)\Windows Defender",
             r"C:\Users\me\OneDrive - Contoso\App",
         ] {
             assert_rejected(p);
@@ -777,6 +788,8 @@ mod tests {
             r"HKCU\Software\WOW6432Node",
             r"HKLM\SOFTWARE\Classes\WOW6432Node",
             r"HKLM\SYSTEM\MountedDevices",
+            r"HKLM\SOFTWARE\WowAA32Node\Classes\CLSID",
+            r"HKLM\SOFTWARE\Classes\Directory",
             r"HKLM\SYSTEM\CurrentControlSet\Control\Lsa",
             r"HKLM\SOFTWARE\Classes\Installer",
             r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon",

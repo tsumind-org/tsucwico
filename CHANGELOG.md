@@ -24,6 +24,7 @@ Older releases were tagged `tsudev-cwico-v26.8.19` (= `26.8.1901`) and
 ### An toàn khi dọn sâu
 
 - Khoá registry nào không sao lưu được thì giữ nguyên, không xoá. Trước đây app chỉ cảnh báo rồi vẫn xoá.
+- Mỗi lần gỡ có thư mục sao lưu registry riêng, lần sau không ghi đè bản sao của lần trước.
 - Đường dẫn được kiểm ở đúng nơi Windows sẽ xoá, và danh sách vùng được bảo vệ rộng hơn.
 - Dòng lệnh `cwico` và mọi thông báo của bộ máy nay bằng tiếng Việt; dữ liệu `--json` giữ nguyên tên trường.
 - Sửa lỗi app dừng đột ngột khi sao lưu khoá registry có tên dài chứa chữ tiếng Việt.

@@ -17,11 +17,17 @@ use cwico_core::{Error, Result};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// Export one key to `<out_dir>/<sanitised key>.reg`.
+/// Export one key to `<out_dir>/<index>-<sanitised key>.reg`. The index keeps
+/// two keys apart when their sanitised names are the same.
 ///
 /// A key that does not exist is **not** an error: the planner collects keys
 /// optimistically, and a missing key simply has nothing to back up.
-pub fn export_key(key: &str, out_dir: &Path, view: RegView) -> Result<Option<RegistryBackup>> {
+pub fn export_key(
+    index: usize,
+    key: &str,
+    out_dir: &Path,
+    view: RegView,
+) -> Result<Option<RegistryBackup>> {
     // Ask the registry, not `reg.exe`: it exits with 1 for every failure, a
     // full disk included, and its message follows the display language.
     if !registry::key_exists(key, view)? {
@@ -31,7 +37,11 @@ pub fn export_key(key: &str, out_dir: &Path, view: RegView) -> Result<Option<Reg
 
     std::fs::create_dir_all(out_dir).map_err(|e| Error::io(out_dir, e))?;
 
-    let file: PathBuf = out_dir.join(format!("{}-{}.reg", safe_file_stem(key), view.label()));
+    let file: PathBuf = out_dir.join(format!(
+        "{index:03}-{}-{}.reg",
+        safe_file_stem(key),
+        view.label()
+    ));
 
     let output = Command::new("reg.exe")
         .arg("export")
@@ -86,9 +96,9 @@ pub fn export_key(key: &str, out_dir: &Path, view: RegView) -> Result<Option<Reg
 pub fn export_all(keys: &[String], out_dir: &Path) -> RegistryBackupReport {
     let mut report = RegistryBackupReport::default();
 
-    for key in keys {
+    for (index, key) in keys.iter().enumerate() {
         for view in [RegView::Bits64, RegView::Bits32] {
-            match export_key(key, out_dir, view) {
+            match export_key(index + 1, key, out_dir, view) {
                 Ok(Some(backup)) => report.backups.push(backup),
                 Ok(None) => {}
                 Err(e) => {

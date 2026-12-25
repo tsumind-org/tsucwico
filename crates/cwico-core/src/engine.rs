@@ -223,11 +223,14 @@ impl<'a> Engine<'a> {
                 }
 
                 Step::BackupRegistry { keys } => {
+                    // One folder per run: exporting into a shared folder would
+                    // overwrite the earlier copy of a key this run touches again.
                     let dir = plan
                         .options
                         .backup_dir
                         .clone()
-                        .unwrap_or_else(|| PathBuf::from("."));
+                        .unwrap_or_else(|| PathBuf::from("."))
+                        .join(format!("registry-{}", file_stamp(&report.started_at)));
                     match self.backend.backup_registry_keys(keys, &dir) {
                         Ok(done) if done.failed.is_empty() => {
                             sink.emit(Event::StepFinished {
@@ -609,6 +612,14 @@ impl<'a> Engine<'a> {
                         "sẽ xoá mục khởi động `{name}` khỏi {location}"
                     )));
                 }
+                if !Self::split_unbacked(std::slice::from_ref(location), unbacked)
+                    .0
+                    .is_empty()
+                {
+                    return Ok(StepResult::skipped(format!(
+                        "giữ nguyên mục khởi động `{name}` vì chưa sao lưu được {location}"
+                    )));
+                }
                 self.backend.remove_startup_entry(location, name)
             }
         }
@@ -624,12 +635,16 @@ impl<'a> Engine<'a> {
         } else {
             StepStatus::Succeeded
         };
-        let detail = if summary.removed.is_empty() && summary.failed.is_empty() {
+        let detail = if summary.removed.is_empty()
+            && summary.failed.is_empty()
+            && summary.skipped.is_empty()
+        {
             format!("không còn {noun} nào sót lại")
         } else {
             summary.describe()
         };
         let mut artifacts = summary.removed.clone();
+        artifacts.extend(summary.skipped.iter().map(|k| format!("BỎ QUA: {k}")));
         artifacts.extend(summary.failed.iter().map(|f| format!("LỖI: {f}")));
         StepResult {
             status,
@@ -641,14 +656,16 @@ impl<'a> Engine<'a> {
 
     fn write_transaction_log(&self, dir: &std::path::Path, report: &RunReport) -> Result<PathBuf> {
         std::fs::create_dir_all(dir).map_err(|e| Error::io(dir, e))?;
-        let path = dir.join(format!(
-            "cwico-run-{}.json",
-            report.started_at.replace([':', '.'], "-")
-        ));
+        let path = dir.join(format!("cwico-run-{}.json", file_stamp(&report.started_at)));
         let json = serde_json::to_string_pretty(report)?;
         std::fs::write(&path, json).map_err(|e| Error::io(&path, e))?;
         Ok(path)
     }
+}
+
+/// A timestamp Windows accepts in a file name.
+fn file_stamp(rfc3339: &str) -> String {
+    rfc3339.replace([':', '.'], "-")
 }
 
 /// RFC 3339 timestamp for logs and file names.
