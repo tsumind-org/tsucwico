@@ -2,7 +2,6 @@
   "v": 1,
   "product": "tsucwico",
   "update_hosts": [
-    "tsudev.com",
     "tsumind.com",
     "github.com",
     "objects.githubusercontent.com",

@@ -98,5 +98,5 @@ where a change to any of them is treated as a security-relevant change.
 If you believe a binary signed with this project's identity is not what this
 repository built, please report it privately:
 [security advisory](https://github.com/tsumind-org/tsucwico/security/advisories/new)
-or security@tsudev.com. That is the highest-priority class of report this
+or security@tsumind.com. That is the highest-priority class of report this
 project accepts.
