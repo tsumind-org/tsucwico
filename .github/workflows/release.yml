@@ -135,7 +135,17 @@ jobs:
       - name: Install and update gate (blocks the release)
         if: startsWith(github.ref, 'refs/tags/') || inputs.publish
         shell: bash
-        run: bash .standards/scripts/check-install-update.sh --root .
+        run: bash .standards/scripts/check-install-update.sh --root . --phat-hanh
+
+      # A release whose product is missing from the version manifest can never
+      # be locked later (APP_INTEGRITY.md 8.1), so it is stopped here.
+      - name: Version manifest gate (blocks the release)
+        if: startsWith(github.ref, 'refs/tags/') || inputs.publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.ver.outputs.display }}
+        run: python -X utf8 -I .standards/scripts/nang-ban-ke.py --kiem-da-noi --version "$VERSION"
 
       # A tag push drafts a release; a manual run only produces artefacts, so
       # the packaging pipeline can be exercised without leaving a half-finished
