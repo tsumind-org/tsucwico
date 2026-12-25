@@ -104,7 +104,7 @@
 ^website/src/lib/noi-dung\.ts:[0-9]*:.*//pkg\.tsudev\.com
 ^website/src/lib/noi-dung\.ts:[0-9]*:.*tsudev-cwico
 ^website/src/lib/noi-dung\.ts:[0-9]*:.*tsudev-cwico-v26\.11\.10\.2
-^website/src/pages/dong-lenh\.astro:[0-9]*:.*%LOCALAPPDATA%\\\\tsudev-cwico
+^website/src/pages/cli\.astro:[0-9]*:.*%LOCALAPPDATA%\\\\tsudev-cwico
 ^website/src/pages/security\.astro:[0-9]*:.*\.\\\\tsudev-cwico_
 ^website/src/pages/security\.astro:[0-9]*:.*security@tsudev\.com
 ^website/src/pages/tai-ve\.astro:[0-9]*:.*//github\.com/microsoft/winget-pkgs/tree/master/manifests/t/tsudev

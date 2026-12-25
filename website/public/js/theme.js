@@ -84,7 +84,7 @@
   else ganNut();
 })();
 
-// Nút "Chép" của khối Cài bằng lệnh (/tai-ve/). Ở đây vì CSP chỉ cho script cùng gốc đã khai báo,
+// Nút "Chép" của khối Cài bằng lệnh (/download/). Ở đây vì CSP chỉ cho script cùng gốc đã khai báo,
 // không script nội tuyến. Ủy quyền sự kiện: không cần chờ DOM.
 document.addEventListener('click', function (e) {
   var nut = e.target && e.target.closest ? e.target.closest('[data-chep]') : null;

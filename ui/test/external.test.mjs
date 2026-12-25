@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createExternalGate, confirmText, withoutUrls } from "../src/external.ts";
 
-const req = { url: "https://cwico.tsumind.com/tai-ve/", destination: "download" };
+const req = { url: "https://cwico.tsumind.com/download/", destination: "download" };
 const make = () => {
   const opened = [];
   return { opened, gate: createExternalGate(async (url) => void opened.push(url)) };

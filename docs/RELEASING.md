@@ -162,7 +162,7 @@ the submission (G8), `scripts/submit-winget.sh <semver>` forks (if needed),
 pushes the manifest files and opens the pull request against
 [`microsoft/winget-pkgs`](https://github.com/microsoft/winget-pkgs) without
 cloning it. Deploy the website first: the manifest's `PrivacyUrl` points at
-`cwico.tsumind.com/bao-mat/`, which must carry the privacy statement. After the
+`cwico.tsumind.com/security/`, which must carry the privacy statement. After the
 pull request is merged, change the install command in `README.md`, `winget` in
 `packaging/package.json` and the winget-pkgs link in
 `website/src/pages/tai-ve.astro` to the new id.

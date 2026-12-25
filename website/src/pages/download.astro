@@ -13,7 +13,7 @@ const TEN_LOAI = {
 const exe = ban.goi.find((g) => g.loai === 'exe');
 const tenExe = exe?.ten ?? `tsucwico_${ban.phienBan}_windows-x64-setup.exe`;
 ---
-<Trang tieuDe="Tải về" moTa="Tải TsuCwico cho Windows 10 và 11: bộ cài .exe, gói .msi hoặc winget; kèm mã SHA-256 để kiểm tra tệp và hướng dẫn chạy lần đầu an toàn." duongDan="/tai-ve/">
+<Trang tieuDe="Tải về" moTa="Tải TsuCwico cho Windows 10 và 11: bộ cài .exe, gói .msi hoặc winget; kèm mã SHA-256 để kiểm tra tệp và hướng dẫn chạy lần đầu an toàn." duongDan="/download/">
   <div class="khung tai-lieu">
     <nav class="tai-lieu__menu" aria-label="Tải về">
       <p>Tải về</p>
@@ -78,11 +78,11 @@ const tenExe = exe?.ten ?? `tsucwico_${ban.phienBan}_windows-x64-setup.exe`;
         <li>Chọn các mục muốn gỡ, mở <strong>Kế hoạch</strong> để xem chính xác từng bước sẽ chạy. Mục Trọng yếu không chọn được; mục Cẩn trọng cần xác nhận riêng.</li>
         <li>Khi chạy, TsuCwico tạo điểm khôi phục hệ thống và tệp <code>.reg</code> trước. Nếu không tạo được điểm khôi phục, lượt chạy dừng lại trước khi đụng vào bất cứ thứ gì.</li>
       </ol>
-      <p>Muốn xem trước mà chắc chắn không thay đổi gì: dùng <a href="/dong-lenh/">dòng lệnh</a> <code>cwico plan</code> - mọi lệnh chỉ chạy thử cho tới khi có <code>--apply</code>.</p>
+      <p>Muốn xem trước mà chắc chắn không thay đổi gì: dùng <a href="/cli/">dòng lệnh</a> <code>cwico plan</code> - mọi lệnh chỉ chạy thử cho tới khi có <code>--apply</code>.</p>
 
       <h2 id="cap-nhat">Cập nhật</h2>
       <p>Mỗi lần khởi động, TsuCwico hỏi máy chủ phát hành xem có bản mới không. Nếu <strong>xác nhận</strong> có bản mới, ứng dụng yêu cầu cập nhật trước khi dùng tiếp - vì cơ sở dữ liệu an toàn quyết định thứ gì được phép gỡ, và một bản cũ đang dùng đánh giá an toàn đã lỗi thời. Gói cập nhật được ký; bản đã cài chỉ chấp nhận gói ký bằng đúng khóa của dự án.</p>
-      <p>Mất mạng hay máy chủ phát hành gặp sự cố thì ứng dụng vẫn chạy bình thường: sự cố máy chủ không được khóa mọi người dùng cùng lúc. Lịch sử thay đổi ở trang <a href="/nhat-ky/">Nhật ký</a>.</p>
+      <p>Mất mạng hay máy chủ phát hành gặp sự cố thì ứng dụng vẫn chạy bình thường: sự cố máy chủ không được khóa mọi người dùng cùng lúc. Lịch sử thay đổi ở trang <a href="/changelog/">Nhật ký</a>.</p>
     </article>
   </div>
   <style>
