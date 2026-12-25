@@ -15,7 +15,7 @@ use crate::{
 };
 use cwico_core::backend::{
     CleanSummary, EventSink, ExecOutcome, KilledProcess, PlatformBackend, PlatformInfo,
-    RegistryBackup, RestorePointInfo, StepResult,
+    RegistryBackupReport, RestorePointInfo, StepResult,
 };
 use cwico_core::safety::SafetyDatabase;
 use cwico_core::scan::{ScanOptions, ScanReport};
@@ -118,16 +118,21 @@ impl PlatformBackend for WindowsBackend {
         restore::create(description)
     }
 
-    fn backup_registry_keys(&self, keys: &[String], out_dir: &Path) -> Result<Vec<RegistryBackup>> {
-        let backups = regbackup::export_all(keys, out_dir)?;
+    fn backup_registry_keys(
+        &self,
+        keys: &[String],
+        out_dir: &Path,
+    ) -> Result<RegistryBackupReport> {
+        let done = regbackup::export_all(keys, out_dir);
+        let backups = &done.backups;
         // A rollback the user can perform without this tool installed.
         if !backups.is_empty() {
-            match regbackup::write_restore_script(out_dir, &backups) {
+            match regbackup::write_restore_script(out_dir, backups) {
                 Ok(path) => tracing::info!(script = %path.display(), "wrote the rollback script"),
                 Err(e) => tracing::warn!(error = %e, "could not write the rollback script"),
             }
         }
-        Ok(backups)
+        Ok(done)
     }
 
     // -- Uninstall flow ------------------------------------------------------

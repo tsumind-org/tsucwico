@@ -390,6 +390,42 @@ impl RegKey {
     }
 }
 
+/// Whether a key exists in one view. Anything but a clear "not found" is
+/// reported as an error, so "cannot tell" is never mistaken for "absent".
+pub fn key_exists(full_path: &str, view: RegView) -> Result<bool> {
+    let (root, rest) = split_hive(full_path).ok_or_else(|| Error::Registry {
+        key: full_path.to_string(),
+        source_msg: "không nhận ra nhánh registry".into(),
+    })?;
+    let wide = WideString::new(rest);
+    let mut handle = HKEY::default();
+    // SAFETY: `wide` outlives the call; `handle` is a valid out-pointer.
+    let status = unsafe {
+        RegOpenKeyExW(
+            root,
+            wide.as_pcwstr(),
+            None,
+            KEY_READ | view.sam(),
+            &mut handle,
+        )
+    };
+    match status.0 {
+        0 => {
+            // SAFETY: `handle` was just opened and is closed exactly once.
+            unsafe {
+                let _ = RegCloseKey(handle);
+            }
+            Ok(true)
+        }
+        // ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND
+        2 | 3 => Ok(false),
+        code => Err(Error::Registry {
+            key: full_path.to_string(),
+            source_msg: format!("RegOpenKeyExW báo lỗi {code}"),
+        }),
+    }
+}
+
 /// Delete a key and everything under it.
 ///
 /// The caller **must** have run [`cwico_core::guard::validate_delete_key`]

@@ -96,6 +96,19 @@ const USER_DATA_FOLDERS: &[&str] = &[
     "onedrive",
 ];
 
+/// Trees Windows itself owns outside its own folder; off limits at every depth.
+const SYSTEM_TREES: &[&str] = &[
+    r"?:\efi\",
+    r"?:\boot\",
+    r"?:\recovery\",
+    r"?:\system volume information\",
+    r"?:\$recycle.bin\",
+    r"?:\program files\windowsapps\",
+    r"?:\program files\windows defender",
+    r"?:\program files (x86)\windows defender",
+    r"?:\programdata\microsoft\windows defender",
+];
+
 /// Registry hives and keys that must never be deleted.
 const PROTECTED_KEYS: &[&str] = &[
     r"hkey_local_machine",
@@ -157,6 +170,15 @@ const PROTECTED_KEY_CONTAINERS: &[&str] = &[
     r"hkcu\software\microsoft\windows\currentversion\policies",
     r"hkcu\software\policies",
     r"hkcu\software\policies\microsoft",
+    r"hklm\software\classes\installer",
+    r"hklm\software\classes\directory",
+    r"hklm\software\microsoft\windows\currentversion\installer",
+    r"hklm\software\clients",
+    r"hklm\software\registeredapplications",
+    r"hklm\software\microsoft\windows nt\currentversion\winlogon",
+    r"hklm\software\microsoft\windows nt\currentversion\profilelist",
+    r"hklm\software\microsoft\windows nt\currentversion\image file execution options",
+    r"hkcu\software\classes\local settings",
     r"hkcu\software\classes\clsid",
     r"hkcu\software\classes\interface",
     r"hkcu\software\classes\typelib",
@@ -240,10 +262,17 @@ fn normalize_key(raw: &str) -> String {
         segs[2] = "currentcontrolset";
     }
     // Keep a trailing `WOW6432Node`: the node itself is a protected key.
-    if segs.last() != Some(&"wow6432node") {
-        segs.retain(|s| *s != "wow6432node");
+    let views = ["wow6432node", "wowaa32node"];
+    if segs.last().is_some_and(|s| !views.contains(s)) {
+        segs.retain(|s| !views.contains(s));
     }
     segs.join("\\")
+}
+
+/// Whether deleting `a` could touch `b`: the same key, or one inside the other.
+pub fn keys_overlap(a: &str, b: &str) -> bool {
+    let (a, b) = (normalize_key(a), normalize_key(b));
+    a == b || a.starts_with(&format!("{b}\\")) || b.starts_with(&format!("{a}\\"))
 }
 
 /// Why `raw` is not a plain spelling of a path. Win32 drops trailing dots and
@@ -336,6 +365,9 @@ pub fn validate_delete_path(raw: &str) -> Result<()> {
     if norm.starts_with(r"?:\windows\") {
         return reject("nằm trong thư mục Windows");
     }
+    if SYSTEM_TREES.iter().any(|t| norm.starts_with(t)) {
+        return reject("nằm trong vùng khởi động, khôi phục hoặc bảo mật của Windows");
+    }
 
     let segs = segments(&norm);
     if segs.len() < MIN_PATH_DEPTH {
@@ -357,8 +389,17 @@ pub fn validate_delete_path(raw: &str) -> Result<()> {
         if segs.len() == 4 && segs[2] == "appdata" {
             return reject("trỏ tới gốc AppData");
         }
+        let shared = match segs.len() {
+            5 => segs[4] == "microsoft",
+            6 => segs[4] == "microsoft" && segs[5] == "windows",
+            _ => false,
+        };
+        if segs[2] == "appdata" && shared {
+            return reject("trỏ tới thư mục dữ liệu dùng chung của Windows");
+        }
         // Anything under Documents, Desktop, OneDrive… is the user's data.
-        if USER_DATA_FOLDERS.contains(&segs[2]) {
+        // A work account syncs to `OneDrive - <Organisation>`.
+        if USER_DATA_FOLDERS.contains(&segs[2]) || segs[2].starts_with("onedrive - ") {
             return reject("trỏ tới thư mục dữ liệu riêng của người dùng");
         }
     }
@@ -398,6 +439,10 @@ pub fn validate_delete_key(raw: &str) -> Result<()> {
     }
 
     let segs: Vec<&str> = norm.split('\\').filter(|s| !s.is_empty()).collect();
+    // The 32-bit view of a hive is a container wherever it appears.
+    if matches!(segs.last(), Some(&"wow6432node" | &"wowaa32node")) {
+        return reject("là vùng registry 32-bit dùng chung");
+    }
     if segs.len() < MIN_KEY_DEPTH + 1 {
         return reject("quá gần gốc nhánh registry");
     }
@@ -410,11 +455,17 @@ pub fn validate_delete_key(raw: &str) -> Result<()> {
         return reject("trỏ tới cơ sở dữ liệu dịch vụ; hãy tắt dịch vụ thay vì xoá");
     }
 
-    // Likewise the driver and class registration trees.
-    if norm.starts_with(r"hklm\system\currentcontrolset\control\class")
-        || norm.starts_with(r"hklm\system\currentcontrolset\enum")
+    // Nor in the rest of the machine's own hives: boot, drivers, accounts.
+    if [
+        r"hklm\system\",
+        r"hklm\bcd",
+        r"hklm\sam\",
+        r"hklm\security\",
+    ]
+    .iter()
+    .any(|t| norm.starts_with(t))
     {
-        return reject("trỏ tới cơ sở dữ liệu đăng ký thiết bị và trình điều khiển");
+        return reject("trỏ tới cấu hình khởi động, thiết bị hoặc tài khoản của Windows");
     }
 
     Ok(())
@@ -428,6 +479,12 @@ pub fn validate_delete_value(raw: &str) -> Result<(String, String)> {
             reason: "phải có dạng `KEY::ValueName`".into(),
         });
     };
+    if raw.chars().any(char::is_control) {
+        return Err(Error::UnsafeDeleteTarget {
+            path: raw.into(),
+            reason: "có ký tự điều khiển".into(),
+        });
+    }
     if value.trim().is_empty() {
         return Err(Error::UnsafeDeleteTarget {
             path: raw.into(),
@@ -709,5 +766,47 @@ mod tests {
         assert!(validate_delete_value(r"HKCU\Software\Microsoft\Run").is_err());
         assert!(validate_delete_value(r"HKLM::Something").is_err());
         assert!(validate_delete_value(r"HKCU\Software\Vendor::").is_err());
+    }
+
+    #[test]
+    fn windows_own_trees_and_containers_are_rejected() {
+        for p in [
+            r"C:\EFI\Microsoft",
+            r"C:\Boot\Fonts",
+            r"C:\Recovery\WindowsRE",
+            r"C:\System Volume Information\x",
+            r"C:\Program Files\Windows Defender",
+            r"C:\Users\me\AppData\Local\Microsoft",
+            r"C:\Users\me\AppData\Roaming\Microsoft\Windows",
+            r"C:\Program Files (x86)\Windows Defender",
+            r"C:\Users\me\OneDrive - Contoso\App",
+        ] {
+            assert_rejected(p);
+        }
+        assert_allowed(r"C:\Users\me\AppData\Local\Microsoft\OneDrive");
+        for k in [
+            r"HKCU\Software\WOW6432Node",
+            r"HKLM\SOFTWARE\Classes\WOW6432Node",
+            r"HKLM\SYSTEM\MountedDevices",
+            r"HKLM\SOFTWARE\WowAA32Node\Classes\CLSID",
+            r"HKLM\SOFTWARE\Classes\Directory",
+            r"HKLM\SYSTEM\CurrentControlSet\Control\Lsa",
+            r"HKLM\SOFTWARE\Classes\Installer",
+            r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon",
+        ] {
+            assert!(validate_delete_key(k).is_err(), "{k}");
+        }
+        assert!(validate_delete_key(r"HKLM\SOFTWARE\WOW6432Node\Vendor\App").is_ok());
+        assert!(validate_delete_value("HKCU\\Software\\App\0x::v").is_err());
+    }
+
+    #[test]
+    fn overlapping_keys_are_recognised_in_any_spelling() {
+        assert!(keys_overlap(
+            r"HKLM\SOFTWARE\App",
+            r"hkey_local_machine\software\WOW6432Node\app"
+        ));
+        assert!(keys_overlap(r"HKCU\Software\App", r"HKCU\Software\App\Sub"));
+        assert!(!keys_overlap(r"HKCU\Software\App", r"HKCU\Software\App2"));
     }
 }

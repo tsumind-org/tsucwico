@@ -169,6 +169,9 @@ Before the first destructive step:
    via `reg.exe export` - a text file the user can read and re-import from
    Explorer, rather than a binary hive only this tool understands. A generated
    `restore-registry.cmd` re-imports them all.
+   A key that exists but cannot be exported is left in place: no backup, no
+   delete. Every run writes to its own `registry-<time>` folder, so a later run
+   never overwrites an earlier copy.
 3. **Transaction log** - JSON, one file per run, recording every step, its
    status, its duration and the artefacts it touched.
 

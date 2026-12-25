@@ -10,10 +10,10 @@ import { fileURLToPath } from 'node:url';
 
 const ra = join(dirname(fileURLToPath(import.meta.url)), '../../docs/screenshots');
 const goc = process.argv[2] ?? 'http://localhost:5317/';
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 
-async function trang({ locale, scheme, preview = 'demo', w = 1280, h = 860 }) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, locale });
+async function trang({ scheme, preview = 'demo', w = 1280, h = 860 }) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, locale: 'vi-VN' });
   const page = await ctx.newPage();
   const u = new URL(goc);
   u.searchParams.set('preview', preview);
@@ -29,40 +29,40 @@ const chup = async (page, ten) => {
   console.log('[chup-anh]', ten);
 };
 
-// Kế hoạch gỡ (tiếng Anh, Sáng)
+// Kế hoạch gỡ (Sáng)
 {
-  const p = await trang({ locale: 'en-US', scheme: 'light', h: 940 });
-  await p.getByRole('button', { name: 'Scan system' }).first().click();
-  await p.getByRole('button', { name: /Select all Safe items/ }).click();
-  await p.getByRole('button', { name: /Review plan/ }).click();
+  const p = await trang({ scheme: 'light', h: 940 });
+  await p.getByRole('button', { name: 'Quét hệ thống' }).first().click();
+  await p.getByRole('button', { name: /Chọn .*An toàn/ }).click();
+  await p.getByRole('button', { name: /Xem kế hoạch/ }).click();
   await p.getByRole('dialog').waitFor();
-  await chup(p, 'plan-light-en');
+  await chup(p, 'plan-light-vi');
 }
-// Xác nhận riêng mục Cẩn trọng (tiếng Việt, Tối)
+// Xác nhận riêng mục Cẩn trọng (Tối)
 {
-  const p = await trang({ locale: 'vi-VN', scheme: 'dark' });
+  const p = await trang({ scheme: 'dark' });
   await p.getByRole('button', { name: 'Quét hệ thống' }).first().click();
   await p.getByLabel('Lọc theo mức an toàn').selectOption({ label: 'Cẩn trọng' });
   await p.locator('input[type=checkbox][aria-label]:not(:checked):not(:disabled)').first().click();
   await p.getByRole('dialog').waitFor();
   await chup(p, 'caution-dark-vi');
 }
-// Giới thiệu (tiếng Anh, Sáng)
+// Giới thiệu (Sáng)
 {
-  const p = await trang({ locale: 'en-US', scheme: 'light' });
-  await p.getByRole('button', { name: 'About' }).click();
-  await chup(p, 'about-light-en');
+  const p = await trang({ scheme: 'light' });
+  await p.getByRole('button', { name: 'Giới thiệu' }).click();
+  await chup(p, 'about-light-vi');
 }
-// Màn cập nhật bắt buộc (tiếng Việt, Tối) và lúc đang cài (tiếng Anh, Tối)
+// Màn cập nhật bắt buộc (Tối) và lúc đang cài
 {
-  const p = await trang({ locale: 'vi-VN', scheme: 'dark', preview: 'demo,update', w: 1100 });
+  const p = await trang({ scheme: 'dark', preview: 'demo,update', w: 1100 });
   await p.getByRole('button', { name: 'Cập nhật' }).waitFor();
   await chup(p, 'update-gate-vi');
 }
 {
-  const p = await trang({ locale: 'en-US', scheme: 'dark', preview: 'demo,update', w: 1100 });
-  await p.getByRole('button', { name: 'Update' }).click();
-  await p.getByText('Installing…').first().waitFor();
-  await chup(p, 'update-installing-en');
+  const p = await trang({ scheme: 'dark', preview: 'demo,update', w: 1100 });
+  await p.getByRole('button', { name: 'Cập nhật' }).click();
+  await p.getByText('Đang cài').first().waitFor();
+  await chup(p, 'update-installing-vi');
 }
 await browser.close();

@@ -226,6 +226,95 @@ fn a_full_run_takes_a_restore_point_and_backs_up_the_registry_first() {
 }
 
 #[test]
+fn a_registry_key_without_a_backup_is_never_deleted() {
+    let run_with = |backend: &MockBackend| {
+        let db = SafetyDatabase::builtin();
+        let engine = Engine::new(backend, &db);
+        let report = engine
+            .scan(&ScanOptions::default(), &RecordingSink::new())
+            .unwrap();
+        let onedrive = report
+            .items
+            .iter()
+            .find(|i| i.name.contains("OneDrive"))
+            .unwrap();
+        let plan = RemovalPlan::build(
+            &report,
+            &[Selection::uninstall(&onedrive.id).with_action(Action::UninstallAndDeepClean)],
+            PlanOptions::default(),
+        );
+        engine.execute(&plan, &RecordingSink::new()).unwrap()
+    };
+
+    let good = MockBackend::new();
+    run_with(&good);
+    assert!(!good.journal().keys_deleted.is_empty());
+
+    let bad = MockBackend::new().with_failing_backup("OneDrive");
+    let run = run_with(&bad);
+    let deleted = bad.journal().keys_deleted.clone();
+    assert!(
+        !deleted.iter().any(|k| k.contains("OneDrive")),
+        "{deleted:?}"
+    );
+    assert!(run.warnings.iter().any(|w| w.contains("sao lưu")));
+}
+
+#[test]
+fn a_startup_entry_without_a_backup_is_kept() {
+    let removed_with = |backend: &MockBackend| {
+        let db = SafetyDatabase::builtin();
+        let engine = Engine::new(backend, &db);
+        let report = engine
+            .scan(&ScanOptions::default(), &RecordingSink::new())
+            .unwrap();
+        let entry = report
+            .items
+            .iter()
+            .find(|i| i.source == SourceKind::StartupEntry)
+            .expect("the demo data has a registry startup entry");
+        let plan = RemovalPlan::build(
+            &report,
+            &[Selection::uninstall(&entry.id).with_action(Action::Disable)],
+            PlanOptions::default(),
+        );
+        engine.execute(&plan, &RecordingSink::new()).unwrap();
+        backend.journal().startup_removed.len()
+    };
+    assert_eq!(removed_with(&MockBackend::new()), 1);
+    assert_eq!(
+        removed_with(&MockBackend::new().with_failing_backup("Run")),
+        0
+    );
+}
+
+#[test]
+fn every_run_backs_up_into_its_own_folder() {
+    let backend = MockBackend::new();
+    let db = SafetyDatabase::builtin();
+    let engine = Engine::new(&backend, &db);
+    let report = engine
+        .scan(&ScanOptions::default(), &RecordingSink::new())
+        .unwrap();
+    let onedrive = report
+        .items
+        .iter()
+        .find(|i| i.name.contains("OneDrive"))
+        .unwrap();
+    let plan = RemovalPlan::build(
+        &report,
+        &[Selection::uninstall(&onedrive.id).with_action(Action::UninstallAndDeepClean)],
+        PlanOptions::default(),
+    );
+    let folder = || {
+        let run = engine.execute(&plan, &RecordingSink::new()).unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(2));
+        run.registry_backups[0].file.parent().unwrap().to_path_buf()
+    };
+    assert_ne!(folder(), folder());
+}
+
+#[test]
 fn a_required_restore_point_that_fails_aborts_before_anything_is_touched() {
     let backend = MockBackend::new().with_failing_restore_point();
     let db = SafetyDatabase::builtin();

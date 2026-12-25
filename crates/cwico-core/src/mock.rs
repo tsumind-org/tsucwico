@@ -9,8 +9,8 @@
 //! include it.
 
 use crate::backend::{
-    CleanSummary, Event, EventSink, ExecOutcome, KilledProcess, PlatformBackend, PlatformInfo,
-    RegistryBackup, RestorePointInfo, StepResult, StepStatus,
+    BackupFailure, CleanSummary, Event, EventSink, ExecOutcome, KilledProcess, PlatformBackend,
+    PlatformInfo, RegistryBackup, RegistryBackupReport, RestorePointInfo, StepResult, StepStatus,
 };
 use crate::engine::now_rfc3339;
 use crate::error::Result;
@@ -32,6 +32,7 @@ pub struct MockJournal {
     pub appx_removed: Vec<String>,
     pub paths_deleted: Vec<String>,
     pub keys_deleted: Vec<String>,
+    pub startup_removed: Vec<String>,
     pub services_changed: Vec<(String, bool)>,
     pub tasks_changed: Vec<(String, bool)>,
 }
@@ -41,6 +42,8 @@ pub struct MockBackend {
     elevated: bool,
     /// Make `create_restore_point` fail, to exercise the abort path.
     restore_point_fails: bool,
+    /// Key substrings whose registry backup should fail.
+    failing_backups: Vec<String>,
     /// Command substrings whose uninstaller should report failure.
     failing_uninstallers: Vec<String>,
     journal: Mutex<MockJournal>,
@@ -57,6 +60,7 @@ impl MockBackend {
         Self {
             elevated: true,
             restore_point_fails: false,
+            failing_backups: Vec::new(),
             failing_uninstallers: Vec::new(),
             journal: Mutex::new(MockJournal::default()),
         }
@@ -64,6 +68,11 @@ impl MockBackend {
 
     pub fn unelevated(mut self) -> Self {
         self.elevated = false;
+        self
+    }
+
+    pub fn with_failing_backup(mut self, key_part: &str) -> Self {
+        self.failing_backups.push(key_part.to_string());
         self
     }
 
@@ -397,10 +406,24 @@ impl PlatformBackend for MockBackend {
         })
     }
 
-    fn backup_registry_keys(&self, keys: &[String], out_dir: &Path) -> Result<Vec<RegistryBackup>> {
+    fn backup_registry_keys(
+        &self,
+        keys: &[String],
+        out_dir: &Path,
+    ) -> Result<RegistryBackupReport> {
         let mut journal = self.journal.lock().expect("journal mutex");
-        Ok(keys
+        let (failing, keys): (Vec<&String>, Vec<&String>) = keys
             .iter()
+            .partition(|key| self.failing_backups.iter().any(|f| key.contains(f)));
+        let failed = failing
+            .into_iter()
+            .map(|key| BackupFailure {
+                key: key.clone(),
+                reason: "hết dung lượng đĩa".into(),
+            })
+            .collect();
+        let backups = keys
+            .into_iter()
             .map(|key| {
                 journal.backed_up_keys.push(key.clone());
                 RegistryBackup {
@@ -412,7 +435,8 @@ impl PlatformBackend for MockBackend {
                     bytes: 2_048,
                 }
             })
-            .collect())
+            .collect();
+        Ok(RegistryBackupReport { backups, failed })
     }
 
     fn kill_processes(&self, executables: &[String]) -> Result<Vec<KilledProcess>> {
@@ -519,6 +543,11 @@ impl PlatformBackend for MockBackend {
     }
 
     fn remove_startup_entry(&self, location: &str, name: &str) -> Result<StepResult> {
+        self.journal
+            .lock()
+            .expect("journal mutex")
+            .startup_removed
+            .push(format!("{location}::{name}"));
         Ok(StepResult::ok(format!(
             "removed startup entry `{name}` from {location}"
         )))
