@@ -130,7 +130,7 @@ bản cũ hiện modal khoá; Xuất dữ liệu mở được trên máy khác.
 
 ## TM7 - Đổi tên TsuDEV → TsuMIND (phiếu `logs/handover/20261130-TM7_*.md`, TMD1, DL1)
 
-Đã xong ngoài Phase: B11 URL GitHub `tsumind-org` (#132), ACC1R, TMD1 gắn `cwico.tsumind.com` song song (`scripts/deploy-website.sh`).
+Đã xong ngoài Phase: B11 URL GitHub `tsumind-org` (#132), ACC1R, TMD1 gắn `cwico.tsumind.com` song song.
 
 ## Phase TM7-A - Chữ hiển thị + định danh code (B0-B7, B9)
 
@@ -298,21 +298,20 @@ Nghiệm thu: `check-logo-nen.py` đạt; ảnh vàng cập nhật; axe 0.
 
 - [x] Website: các URL miền cũ còn lại (`security.txt`, `wrangler.jsonc`, `noi-dung.ts`, `tin-cay.ts`, `security.astro`) - đổi sang
   `tsumind.com` khi địa chỉ mới trả 200; chỗ phải giữ (route 301, URL lịch sử) khai trong `allowlist-legacy.txt`
-- [ ] Điền Kết quả HD-0007, đóng phiếu
+- [x] Điền Kết quả HD-0007, đóng phiếu
 
 ## Phase DP-0005 - Tuyên bố liên tục khoá ký
 
-- [ ] Kiểm kê khoá ký tự quản (updater Tauri/minisign, khoá bản kê ghim chỉ là khoá công khai của hệ)
-- [ ] `docs/key-continuity/tsucwico.json` (khoá CÔNG KHAI từ bản đã phát hành, `--van-tay`), ký trong CI theo
+- [x] Kiểm kê khoá ký tự quản (updater Tauri/minisign, khoá bản kê ghim chỉ là khoá công khai của hệ)
+- [x] (tệp và chữ ký trả 200 ở `tsumind.com` 25/12/2026) `docs/key-continuity/tsucwico.json` (khoá CÔNG KHAI từ bản đã phát hành, `--van-tay`), ký trong CI theo
   `templates/lien-tuc-khoa/ky-tuyen-bo-tauri.yml`; `kiem-lien-tuc-khoa.py` thoát 0 ⇒ phiếu `WEB`
-- [ ] KHÔNG xoay/đổi khoá ký
+- [x] KHÔNG xoay/đổi khoá ký
 
 ## Phase TK1 - Token nền tảng theo ADR-0003/ADR-0031
 
-- [ ] Liệt kê chỗ đọc token (grep TÊN tệp/biến); xếp tầng, ghi `AGENTS.md` B.1 "Token nền tảng"
-- [ ] `scripts/deploy-website.sh` bỏ `~/.config/tsumind/cloudflare.env` (token hạ tầng), đọc tầng 1 `cloudflare-tsumind-pages.env` qua
-  `tsu-kv`, ghim `account_id`, `--kiem` trước khi ghi
-- [ ] Đích tầng 0: workflow deploy website khi merge `main` (`environment: production`, secret Environment, action ghim SHA)
+- [x] (chỉ còn hai secret ở Environment `production`) Liệt kê chỗ đọc token (grep TÊN tệp/biến); xếp tầng, ghi `AGENTS.md` B.1 "Token nền tảng"
+- [x] Gỡ `scripts/deploy-website.sh` (25/12/2026): website chỉ triển khai qua CI, không còn nơi nào đọc token trên máy
+- [x] (chạy mỗi lần gộp) Đích tầng 0: workflow deploy website khi merge `main` (`environment: production`, secret Environment, action ghim SHA)
 - [ ] Sổ hạn: mỗi token dùng có dòng trong `so-han.tsv`; thiếu token ⇒ việc 👤 trong STATE kèm tầng + nhóm quyền
 
 ## Phase FUZZ1 - Fuzz cho mã đọc dữ liệu không tin cậy
@@ -330,7 +329,7 @@ Nghiệm thu: Scorecard `FuzzingID` đóng.
 Phiếu không cần mã sản phẩm, chỉ đo + điền Kết quả: AM1, HD3, KN9R, HD-0057, DP-0001, DP-0002, CT0, V1, WR1-CWICO, SEC3, GH1, NN1
 (phần quy trình), `20261114-01`, `20261116-01`.
 
-- [ ] Gỡ ghi chú "chờ chủ dự án duyệt" có gốc ADR-0014/0015/0020/0023 ở `AGENTS.md`/STATE/PLAN (giữ 4 rào chắn); dòng bản quyền
+- [x] Gỡ ghi chú "chờ chủ dự án duyệt" có gốc ADR-0014/0015/0020/0023 ở `AGENTS.md`/STATE/PLAN (giữ 4 rào chắn); dòng bản quyền
   tên cũ ⇒ `TsuMIND` ở `LICENSE`/`NOTICE`/siêu dữ liệu (đo 14/12: `LICENSE` không còn tên cũ)
 - [ ] Bước 👤 trong STATE phân nhóm A/B/C (ADR-0014 2.5): nhóm A tự làm
 - [ ] Ruleset đổi tên `main-protection`/`release-tags` (chỉ trường `name`, phiên điều phối nếu thiếu quyền ⇒ phiếu `XD`)

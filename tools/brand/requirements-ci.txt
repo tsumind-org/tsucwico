@@ -1,5 +1,5 @@
 # Phụ thuộc của bước CI "Cổng logo" (.standards/scripts/check-logo-nen.py cần Pillow để đọc AVIF/WebP).
-# Ghim phiên bản + sha256 (pip --require-hashes); cùng bản với requirements.txt. Hash: wheel manylinux x86_64 CPython 3.11-3.15.
+# Ghim phiên bản + sha256 (pip --require-hashes). Hash: wheel manylinux x86_64 CPython 3.11-3.15.
 pillow==13.0.0 \
     --hash=sha256:a625df9a2a5597fa5e5266e01aefc82604bb85d291e3547981e863560d75da6c \
     --hash=sha256:42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca \

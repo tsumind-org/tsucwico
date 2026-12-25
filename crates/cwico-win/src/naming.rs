@@ -56,9 +56,9 @@ pub fn safe_file_stem(key: &str) -> String {
         .collect();
     // NTFS caps a path component at 255 characters; leave room for `.reg`
     // and the registry-view suffix.
-    if out.len() > 200 {
-        // 200 bytes, but never through the middle of a character.
-        let end = (0..=200).rev().find(|&i| out.is_char_boundary(i));
+    if out.len() > 120 {
+        // 120 bytes keeps the full path under 260 characters, but never through the middle of a character.
+        let end = (0..=120).rev().find(|&i| out.is_char_boundary(i));
         out.truncate(end.unwrap_or(0));
     }
     out
@@ -103,7 +103,7 @@ mod tests {
                 "x".repeat(pad),
                 "Gỡ bỏ ứng dụng ".repeat(30)
             ));
-            assert!(stem.len() <= 200 && stem.len() > 190, "{}", stem.len());
+            assert!(stem.len() <= 120 && stem.len() > 110, "{}", stem.len());
         }
     }
 
@@ -192,7 +192,7 @@ mod tests {
     #[test]
     fn very_long_keys_are_truncated_below_the_ntfs_limit() {
         let long = format!(r"HKLM\SOFTWARE\{}", "x".repeat(500));
-        assert!(safe_file_stem(&long).len() <= 200);
+        assert!(safe_file_stem(&long).len() <= 120);
     }
 
     #[test]
