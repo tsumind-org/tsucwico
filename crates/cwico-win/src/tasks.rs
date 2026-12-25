@@ -134,13 +134,19 @@ pub fn enumerate(include_xml: bool) -> Result<Vec<TaskInfo>> {
                 };
                 // SAFETY: property reads on a live IRegisteredTask.
                 unsafe {
-                    let path = task.Path().map(|b| b.to_string()).unwrap_or_default();
-                    let name = task.Name().map(|b| b.to_string()).unwrap_or_default();
+                    let path = task
+                        .Path()
+                        .map(|b| b.display().to_string())
+                        .unwrap_or_default();
+                    let name = task
+                        .Name()
+                        .map(|b| b.display().to_string())
+                        .unwrap_or_default();
                     let state = task.State().unwrap_or(TASK_STATE_DISABLED);
                     let enabled = task.Enabled().map(|b| b != VARIANT_FALSE).unwrap_or(false)
                         && state != TASK_STATE_DISABLED;
                     let xml = if include_xml {
-                        task.Xml().ok().map(|b| b.to_string())
+                        task.Xml().ok().map(|b| b.display().to_string())
                     } else {
                         None
                     };

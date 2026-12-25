@@ -12,7 +12,7 @@ const [y, m, d] = CSDL.updated.split('-');
 const tim = (r: (typeof quyTac)[number]) =>
   chuanHoa([tenQuyTac(r).vi, tenQuyTac(r).en, r.reason.vi, r.description?.vi ?? '', r.id, ...(r.tags ?? []), ...(r.processes ?? []), ...(r.services ?? [])].join(' '));
 ---
-<Trang tieuDe="Cơ sở dữ liệu an toàn" moTa={`Tra cứu ${CSDL.rules.length} quy tắc phân loại của TsuCwico: phần mềm nào An toàn, Cẩn trọng hay Trọng yếu khi gỡ trên Windows, kèm lý do và thứ được dọn.`} duongDan="/co-so-du-lieu/" coLoc>
+<Trang tieuDe="Cơ sở dữ liệu an toàn" moTa={`Tra cứu ${CSDL.rules.length} quy tắc phân loại của TsuCwico: phần mềm nào An toàn, Cẩn trọng hay Trọng yếu khi gỡ trên Windows, kèm lý do và thứ được dọn.`} duongDan="/database/" coLoc>
   <div class="khung trang-hep">
     <h1>Cơ sở dữ liệu an toàn</h1>
     <p class="dan">Mỗi mục TsuCwico tìm thấy được đối chiếu với các quy tắc dưới đây. Bản <strong>{CSDL.version}</strong>, cập nhật {d}/{m}/{y}, gồm {CSDL.rules.length} quy tắc: {dem.critical} Trọng yếu, {dem.caution} Cẩn trọng, {dem.safe} An toàn. Mục không khớp quy tắc nào là <strong>Chưa rõ</strong> và luôn phải xác nhận riêng.</p>

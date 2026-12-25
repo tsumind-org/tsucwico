@@ -32,7 +32,7 @@ use std::time::Duration;
 use crate::update::UpdateStatus;
 
 /// The manifest fetch has its own, shorter budget than the start-up check
-/// (ADR-0003 mục 1): a slow tsudev.com must never hold the window back.
+/// (ADR-0003 mục 1): a slow tsumind.com must never hold the window back.
 pub const FETCH_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// Error bodies of a refused manifest request are read up to this size.
@@ -48,7 +48,7 @@ pub fn current_channel() -> Channel {
         .unwrap_or(Channel::Github)
 }
 
-/// `X-Tsu-App` for this build - sent by every client that talks to tsudev.com.
+/// `X-Tsu-App` for this build - sent by every client that talks to tsumind.com.
 pub fn header_value() -> String {
     app_header_value(cwico_core::VERSION, current_channel())
 }
@@ -84,7 +84,7 @@ pub async fn read_capped(mut reply: reqwest::Response, cap: usize) -> Result<Vec
 // Server replies: 426 / 403 (APP_INTEGRITY 1, 2.3)
 // ---------------------------------------------------------------------------
 
-/// What a tsudev.com error reply means for the gate.
+/// What a tsumind.com error reply means for the gate.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ServerReply {
     /// `426 {"error":"update_required","latest":..,"url":..}`.

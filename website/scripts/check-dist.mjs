@@ -42,8 +42,8 @@ function kiemTra(tep, html) {
   // Không dẫn hay nhắc tới kho mã nguồn của hệ, không kêu gọi góp tiền (PRODUCT_POLICY 3.7, 3.10; ADR-0046, ADR-0047).
   // Chính sách bảo mật khai đúng kết nối đang có thật (tải bản cập nhật từ GitHub); nhật ký giữ nguyên văn lịch sử.
   if (/tsumind-org|tsudev-org|tsudev-tsudev/i.test(html.replace(/brew install tsumind-org/g, ''))) loi.push(`${ten}: còn địa chỉ kho mã nguồn của hệ`);   // TMNC-EXCEPTION: regex chặn tên tổ chức cũ
-  if (!/^\/(bao-mat|nhat-ky)\//.test(ten) && /github/i.test(html)) loi.push(`${ten}: còn nhắc GitHub`);
-  if (!/^\/nhat-ky\//.test(ten) && /ủng hộ|trang đồng hành|>Đồng hành<|donate/i.test(html)) loi.push(`${ten}: còn lời kêu gọi ủng hộ`);   // UNGHO-MAY: chính lớp chặn lời kêu gọi ủng hộ
+  if (!/^\/(security|changelog)\//.test(ten) && /github/i.test(html)) loi.push(`${ten}: còn nhắc GitHub`);
+  if (!/^\/changelog\//.test(ten) && /ủng hộ|trang đồng hành|>Đồng hành<|donate/i.test(html)) loi.push(`${ten}: còn lời kêu gọi ủng hộ`);   // UNGHO-MAY: chính lớp chặn lời kêu gọi ủng hộ
   const mota = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
   const dai = [...mota.replace(/&[a-z#0-9]+;/g, 'x')].length;
   if (dai < 120 || dai > 160) loi.push(`${ten}: description ${dai} ký tự (cần 120-160)`);
@@ -152,6 +152,16 @@ if (!/media-src 'self'/.test(readFileSync(join(dist, '_headers'), 'utf8'))) loi.
   const f = join(dist, 'security/index.html');
   const h = existsSync(f) ? readFileSync(f, 'utf8') : '';
   if (!h.includes('id="bao-lo-hong"') || !h.includes('mailto:security@tsumind.com') || !h.includes('Kiểm chứng ↗')) loi.push('security/: thiếu nội dung Báo lỗ hổng hoặc bảng bằng chứng');
+}
+// Đường dẫn cũ phải chuyển 301 thẳng tới trang có thật (HD-0245).
+{
+  const cu = {'an-toan': 'security', 'bao-mat': 'security', 'co-so-du-lieu': 'database', 'dong-lenh': 'cli', 'nhat-ky': 'changelog', 'tai-ve': 'download', 'tinh-chinh': 'tuning'};
+  const rd = readFileSync(join(dist, '_redirects'), 'utf8').split('\n');
+  for (const [a, b] of Object.entries(cu)) {
+    for (const d of [`/${a}/ /${b}/ 301`, `/${a} /${b}/ 301`]) if (!rd.includes(d)) loi.push(`_redirects: thiếu dòng "${d}"`);
+    if (!existsSync(join(dist, b, 'index.html'))) loi.push(`301 trỏ tới trang không có: /${b}/`);
+    if (existsSync(join(dist, a, 'index.html'))) loi.push(`còn trang ở đường dẫn cũ: /${a}/`);
+  }
 }
 for (const l of loi) console.error('[check-dist] LỖI', l);
 console.log(`[check-dist] ${trang.size} trang, ${lienKet.length} liên kết, ${loi.length} lỗi`);

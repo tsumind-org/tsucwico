@@ -3,7 +3,7 @@
 //! No JWKS is fetched at run time, and no environment variable, argument or
 //! configuration file can add a key or change the manifest URL: any of those
 //! would be a way around the gate. Rotating the key means shipping a build
-//! that pins the new `kid` BEFORE tsudev.com starts signing with it.
+//! that pins the new `kid` BEFORE tsumind.com starts signing with it.
 
 /// One pinned Ed25519 public key: `kid` and the raw 32-byte key (JWK `x`).
 pub type PinnedKey = (&'static str, [u8; 32]);

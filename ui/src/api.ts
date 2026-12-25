@@ -132,7 +132,7 @@ export const externalGate = createExternalGate(async (url) => {
 });
 
 export const PRODUCT_URL = "https://cwico.tsumind.com/";
-export const DOWNLOAD_URL = "https://cwico.tsumind.com/tai-ve/";
+export const DOWNLOAD_URL = "https://cwico.tsumind.com/download/";
 export const MAKER_URL = "https://tsumind.com/";
 
 export function openProductSite(): Promise<boolean> {

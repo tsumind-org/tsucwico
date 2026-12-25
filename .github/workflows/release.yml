@@ -209,7 +209,7 @@ jobs:
       # The CLI and the desktop app are both called cwico.exe inside
       # target/release, so the CLI is copied out under a release-style name
       # before anything else can overwrite it. Users get it from the release
-      # page (and cwico.tsumind.com/dong-lenh/) instead of building from source.
+      # page (and cwico.tsumind.com/cli/) instead of building from source.
       - name: Name the CLI for release
         id: cli
         shell: bash

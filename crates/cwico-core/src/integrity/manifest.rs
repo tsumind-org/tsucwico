@@ -118,7 +118,7 @@ pub fn verify(
     }
     verify_signature(manifest, signature, keys)?;
 
-    // Signed by tsudev.com: from here on the bytes are trusted to be the
+    // Signed by tsumind.com: from here on the bytes are trusted to be the
     // server's, but still checked for the window and freshness.
     let parsed: Manifest = serde_json::from_slice(manifest).map_err(|_| Rejected::InvalidJson)?;
     if parsed.v != 1 {

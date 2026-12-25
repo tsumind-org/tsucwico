@@ -12,7 +12,7 @@
 | CLI | Rust - `crates/cwico-cli` (`cwico.exe`) | phát hành rời (`*_windows-x64-cli.exe`, gói Scoop `tsucwico`) |
 | App | Tauri 2 - `app/src-tauri` (`cwico.exe`) + giao diện `ui/` (TypeScript `strict`) | WebView2 |
 | Bộ cài | Tauri NSIS, theo máy (ADR-0004) | hook `app/src-tauri/installer/hooks.nsh` |
-| Website | Astro tĩnh - `website/`, Cloudflare Workers (tài sản tĩnh) | `cwico.tsudev.com` (sẽ là `cwico.tsumind.com`, TM7-B10) | <!-- TMNC-EXCEPTION: tên miền cũ còn phục vụ tới TM7-B10 -->
+| Website | Astro tĩnh - `website/`, Cloudflare Workers (tài sản tĩnh) | `cwico.tsumind.com` |
 
 Mức phân loại dữ liệu cao nhất: **D1** (danh sách phần mềm trên máy người dùng, chỉ nằm trên máy đó).
 
@@ -78,5 +78,5 @@ Bố cục trang chủ (`website/src/pages/index.astro`), khác trang chủ sả
   nghiêng, không video nền.
 - **Thứ tự khối**: Ba lớp bảo vệ (số liệu CSDL an toàn) → Sáu nơi Windows giấu phần mềm → Bốn bước gỡ → Video 90 giây (phụ đề) → Từng bước
   nhìn thấy được (ảnh theo tính năng) → Nền tảng + tải về → Mã nguồn mở, chạy ngoại tuyến.
-- **Điểm nhấn**: "đường lui" trước mỗi lần gỡ (điểm khôi phục + sao lưu `.reg`), chặn cứng thành phần hệ thống; trang riêng `/an-toan/`,
-  `/co-so-du-lieu/`, `/dong-lenh/`, `/tinh-chinh/`, `/nhat-ky/`, `/bao-mat/`.
+- **Điểm nhấn**: "đường lui" trước mỗi lần gỡ (điểm khôi phục + sao lưu `.reg`), chặn cứng thành phần hệ thống; trang riêng `/security/`,
+  `/database/`, `/cli/`, `/tuning/`, `/changelog/`, `/security/`.

@@ -1,0 +1,7 @@
+# Miễn trừ của cổng check-ma-goi.py (NAMING_CONVENTION.md mục 21.4, HD-0217). Mỗi dòng một lý do; mục chờ có hạn.
+packaging/winget/manifests/t/tsudev/**  # manifest đã công bố ở winget-pkgs dưới mã cũ, giữ nguyên văn
+README.md :: tsudev.cwico  # mã duy nhất đang có trên winget; đổi khi tsumind.TsuCwico được gộp, hạn 31/01/2027
+packaging/package.json :: tsudev.cwico  # khai mã đang có trên winget; đổi khi tsumind.TsuCwico được gộp, hạn 31/01/2027
+packaging/msix/AppxManifest.xml :: tsudev.cwico  # gói MSIX chưa phát hành; đổi cùng định danh app, hạn 31/01/2027
+packaging/msix/AppxManifest.xml :: CN=tsudev  # gói MSIX chưa phát hành; đổi cùng định danh app, hạn 31/01/2027
+app/src-tauri/tauri.conf.json  # định danh quyết định thư mục dữ liệu, nhà phát hành là khoá registry của bộ cài: đổi một lượt kèm bước chép và test, hạn 31/01/2027
