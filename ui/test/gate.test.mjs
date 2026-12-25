@@ -48,6 +48,18 @@ test("đúng hai nút: văn bản cổng chỉ có nút chính + nút phụ", ()
   }
 });
 
+test("có bản mới, chưa dưới mức tối thiểu: khoá, không có nút bỏ qua", () => {
+  const status = { ...locked, min: "26.1.0101" };
+  assert.equal(gateKind(status), "lock");
+  assert.equal(shouldApplyRecheck(status), true);
+  assert.deepEqual(Object.keys(lockText(newerVersion(status), base.currentVersion)).sort(), [
+    "body",
+    "primary",
+    "secondary",
+    "title",
+  ]);
+});
+
 test("loại cổng: bản mới thắng không chính thức; chưa kiểm xong thì không cổng", () => {
   assert.equal(gateKind(null), null);
   assert.equal(gateKind(current), null);
