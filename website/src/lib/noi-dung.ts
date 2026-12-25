@@ -115,6 +115,8 @@ const TRANG_MD: Record<string, string> = {
   'CHANGELOG.md': '/changelog/',
   'SECURITY.md': '/security/#chinh-sach',
   'README.md': '/',
+  'PRIVACY.md': '/privacy/',
+  'TERMS.md': '/terms/',
   'data/safety-db.json': '/database/',
   'data/tweaks.json': '/tuning/',
 };

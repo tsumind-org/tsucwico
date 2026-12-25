@@ -40,9 +40,10 @@ function kiemTra(tep, html) {
   if (!html.includes(`<link rel="canonical" href="${SITE}/`)) loi.push(`${ten}: thiếu canonical ${SITE}`);
   if (!html.includes(`<meta property="og:url" content="${SITE}/`)) loi.push(`${ten}: thiếu og:url ${SITE}`);
   // Không dẫn hay nhắc tới kho mã nguồn của hệ, không kêu gọi góp tiền (PRODUCT_POLICY 3.7, 3.10; ADR-0046, ADR-0047).
-  // Chính sách bảo mật khai đúng kết nối đang có thật (tải bản cập nhật từ GitHub); nhật ký giữ nguyên văn lịch sử.
+  // Chính sách bảo mật khai đúng kết nối đang có thật (tải bản cập nhật từ GitHub); trang quyền riêng tư khai nơi app kết nối (ADR-0046 bộ quy ước); nhật ký giữ nguyên văn lịch sử.
   if (/tsumind-org|tsudev-org|tsudev-tsudev/i.test(html.replace(/brew install tsumind-org/g, ''))) loi.push(`${ten}: còn địa chỉ kho mã nguồn của hệ`);   // TMNC-EXCEPTION: regex chặn tên tổ chức cũ
-  if (!/^\/(security|changelog)\//.test(ten) && /github/i.test(html)) loi.push(`${ten}: còn nhắc GitHub`);
+  if (!/^\/(security|privacy|changelog)\//.test(ten) && /github/i.test(html)) loi.push(`${ten}: còn nhắc GitHub`);
+  if (/^\/privacy\//.test(ten) && /href="[^"]*github/i.test(html)) loi.push(`${ten}: còn liên kết tới GitHub`);
   if (!/^\/changelog\//.test(ten) && /ủng hộ|trang đồng hành|>Đồng hành<|donate/i.test(html)) loi.push(`${ten}: còn lời kêu gọi ủng hộ`);   // UNGHO-MAY: chính lớp chặn lời kêu gọi ủng hộ
   const mota = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
   const dai = [...mota.replace(/&[a-z#0-9]+;/g, 'x')].length;
