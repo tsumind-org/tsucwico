@@ -10,8 +10,9 @@ App chỉ nhận gói cập nhật ký bằng đúng một khoá minisign, ghim 
 
 ## Quyết định
 
-1. Khoá mới có hậu tố `2026B`, chỉ chủ dự án sinh bằng `scripts/sinh-khoa-updater-2026b.py`. Script cất hai bản mã hoá ở hai
-   ổ khác nhau trước khi đặt secret; không ghi đè secret đang dùng.
+1. Khoá mới có hậu tố `2026B`, chỉ chủ dự án sinh bằng `scripts/sinh-khoa-updater-2026b.py`. Script cất hai bản mã hoá
+   trước khi đặt secret: một ở máy, một ở ổ rời **hoặc** ở kho lưu trữ ngoài máy của chủ dự án, đã tải về kiểm lại. Điều phải bảo đảm là
+   bản thứ hai còn khi máy hỏng và đã được chứng minh là mở được. Không ghi đè secret đang dùng. (Sửa 27/12/2026: thêm kho ngoài máy.)
 2. Mọi bản phát hành ký bằng khoá mà `tauri.conf.json` ghim. Có hai kênh, trạng thái ở `docs/key-continuity/updater-feeds.json`:
 
    | App đang ghim | Kênh đọc | Nội dung |
@@ -26,8 +27,12 @@ App chỉ nhận gói cập nhật ký bằng đúng một khoá minisign, ghim 
 
 ## Các bước
 
-1. Chủ dự án: `python3 scripts/sinh-khoa-updater-2026b.py --ban-cat-2 <thư mục trên ổ rời>`. Hỏng giữa chừng, khi khoá mới chưa
-   vào bản phát hành nào: xoá hai gói `age` và secret `_2026B` vừa tạo rồi chạy lại.
+1. Chủ dự án: `python3 scripts/sinh-khoa-updater-2026b.py --ban-cat-2 <thư mục trên ổ rời>`, hoặc
+   `--ban-cat-2-tai-len <thư mục tải về>` khi cất ở kho ngoài máy. Hỏng giữa chừng, khi khoá mới chưa vào bản phát hành nào:
+   - chế độ ổ rời: đổi tên hai gói `age` (không xoá), xoá secret `_2026B` vừa tạo rồi chạy lại;
+   - chế độ kho ngoài máy, secret chưa đặt: chạy lại đúng lệnh, script làm tiếp từ bản cất trên máy. Gói lạ trong thư mục tải về hoặc bản cất
+     không mở được thì script dừng và nói cách xử lý;
+   - chế độ kho ngoài máy, mới đặt được một secret: xoá secret `_2026B` đó rồi chạy lại đúng lệnh.
 2. PR: điền khoá công khai mới vào `tauri.conf.json`, đổi endpoint sang `latest-2026b.json`, sửa tên kênh ở `SECURITY.md` và
    `docs/CODE-SIGNING-POLICY.md`, nâng phiên bản.
 3. Gắn thẻ, thử nâng cấp trên Windows từ 26.11.1002 và 26.8.1901 (`docs/RELEASING.md` mục 5), chủ dự án Publish.
