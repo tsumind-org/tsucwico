@@ -159,6 +159,28 @@ class TestTaiLen(unittest.TestCase):
         self.assertIn("đổi tên", str(e.exception))
         self.assertEqual((self.noi1 / sk.TEN_GOI).read_bytes(), b"cut")
 
+    def test_doc_lai_khong_khop_thi_dung(self):
+        for co in ("--ban-cat-2", "--ban-cat-2-tai-len"):
+            with mock.patch.object(sk, "giai_ma", return_value=b"khac"), self.assertRaises(SystemExit) as e:
+                self.chinh(co, str(self.tm))
+            self.assertIn("không khớp", str(e.exception))
+            for d in (self.noi1, self.tm):
+                (d / sk.TEN_GOI).unlink(missing_ok=True)
+        self.assertEqual(self.secret, {})
+
+    def test_cat_tron_khong_ghi_de(self):
+        dich = self.noi1 / sk.TEN_GOI
+        dich.write_bytes(b"cu")
+        with self.assertRaises(FileExistsError):
+            sk.cat_tron(dich, b"MA:" + base64.b64encode(b"g"), b"g", "DT")
+        self.assertEqual((dich.read_bytes(), len(list(self.noi1.iterdir()))), (b"cu", 1))
+
+    def test_bi_ngat_luc_mo_ban_1_khong_bao_hong(self):
+        (self.noi1 / sk.TEN_GOI).write_bytes(b"MA:")
+        with mock.patch.object(sk, "giai_ma", side_effect=SystemExit("DỪNG: bị ngắt")), self.assertRaises(SystemExit) as e:
+            self.lam()
+        self.assertEqual(str(e.exception), "DỪNG: bị ngắt")
+
     def test_con_goi_truoc_khi_tai_ve_thi_dung(self):
         goc = self.nguoi()
 

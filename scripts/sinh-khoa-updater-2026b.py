@@ -20,6 +20,7 @@ từ chính tệp đã tải về lại từ kho đó. Bị ngắt giữa chừn
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import importlib.util
 import json
@@ -137,7 +138,8 @@ def huy_ban_ro(tam: pathlib.Path) -> None:
     for f in tam.rglob("*"):
         if f.is_file():
             subprocess.run(["shred", "-u", str(f)], capture_output=True)
-            f.unlink(missing_ok=True)
+            with contextlib.suppress(OSError):  # còn sót thì `phai_het_ban_ro` báo, khối dọn cuối vẫn chạy tiếp
+                f.unlink(missing_ok=True)
 
 
 def phai_het_ban_ro(tam: pathlib.Path) -> None:
@@ -225,8 +227,10 @@ def cat_qua_tai_len(noi_1: pathlib.Path, thu_muc: pathlib.Path, dt: str, tam: pa
     if ban_1.exists():
         try:
             giai_ma(ban_1, dt)
-        except SystemExit:
-            dung(f"không mở được {ban_1}. Secret 2026B chưa đặt nên chưa bản phát hành nào dùng gói này: đổi tên tệp (đừng xoá) rồi chạy lại để sinh khoá mới")
+        except SystemExit as e:
+            if "bị ngắt" in str(e):
+                raise
+            dung(f"không mở được {ban_1}. Kiểm trước: danh tính `age` trong {AGE_ENV} có bị thay không. Nếu tệp hỏng thật: secret 2026B chưa đặt nên chưa bản phát hành nào dùng gói này: đổi tên tệp (đừng xoá) rồi chạy lại để sinh khoá mới")
         print(f"1/4 làm tiếp từ bản cất trên máy {ban_1}, không sinh khoá mới")
     else:
         goi, _ = tao_khoa(tam)
