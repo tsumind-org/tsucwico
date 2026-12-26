@@ -29,8 +29,9 @@ App chỉ nhận gói cập nhật ký bằng đúng một khoá minisign, ghim 
 
 1. Chủ dự án: `python3 scripts/sinh-khoa-updater-2026b.py --ban-cat-2 <thư mục trên ổ rời>`, hoặc
    `--ban-cat-2-tai-len <thư mục tải về>` khi cất ở kho ngoài máy. Hỏng giữa chừng, khi khoá mới chưa vào bản phát hành nào:
-   - chế độ ổ rời: xoá hai gói `age` và secret `_2026B` vừa tạo rồi chạy lại;
-   - chế độ kho ngoài máy, secret chưa đặt: chạy lại đúng lệnh, script làm tiếp từ bản cất trên máy;
+   - chế độ ổ rời: đổi tên hai gói `age` (không xoá), xoá secret `_2026B` vừa tạo rồi chạy lại;
+   - chế độ kho ngoài máy, secret chưa đặt: chạy lại đúng lệnh, script làm tiếp từ bản cất trên máy. Gói lạ trong thư mục tải về hoặc bản cất
+     không mở được thì script dừng và nói cách xử lý;
    - chế độ kho ngoài máy, mới đặt được một secret: xoá secret `_2026B` đó rồi chạy lại đúng lệnh.
 2. PR: điền khoá công khai mới vào `tauri.conf.json`, đổi endpoint sang `latest-2026b.json`, sửa tên kênh ở `SECURITY.md` và
    `docs/CODE-SIGNING-POLICY.md`, nâng phiên bản.

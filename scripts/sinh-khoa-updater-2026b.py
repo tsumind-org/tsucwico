@@ -137,6 +137,13 @@ def huy_ban_ro(tam: pathlib.Path) -> None:
     for f in tam.rglob("*"):
         if f.is_file():
             subprocess.run(["shred", "-u", str(f)], capture_output=True)
+            f.unlink(missing_ok=True)
+
+
+def phai_het_ban_ro(tam: pathlib.Path) -> None:
+    huy_ban_ro(tam)
+    if any(f.is_file() for f in tam.rglob("*")):
+        dung(f"không huỷ được hết bản rõ trong {tam}")
 
 
 def tao_khoa(tam: pathlib.Path) -> tuple[bytes, str]:
@@ -162,6 +169,19 @@ def cat(dich: pathlib.Path, ma: bytes, goi: bytes, dt: str) -> None:
         dung(f"đọc lại {dich} không khớp")
 
 
+def cat_tron(dich: pathlib.Path, ma: bytes, goi: bytes, dt: str) -> None:
+    """Như `cat`, nhưng tên thật chỉ xuất hiện khi tệp đã ghi đủ và mở lại được: mất điện giữa chừng không để lại gói cụt."""
+    tam = dich.with_name(f".{dich.name}.{secrets.token_hex(4)}.dang-ghi")
+    try:
+        cat(tam, ma, goi, dt)
+        os.link(tam, dich)  # lỗi nếu đích đã có, không ghi đè
+        d = os.open(dich.parent, os.O_RDONLY)
+        os.fsync(d)
+        os.close(d)
+    finally:
+        tam.unlink(missing_ok=True)
+
+
 def secret_da_co() -> bool:
     co = chay("gh", "secret", "list", "-R", REPO, "--env", ENV, text=True).stdout
     return SECRET_KEY in co or SECRET_PW in co
@@ -184,6 +204,18 @@ def tep_goi(thu_muc: pathlib.Path) -> list[pathlib.Path]:
     return sorted(f for f in thu_muc.iterdir() if f.name.startswith(goc) and f.name.endswith(".age") and f.is_file())
 
 
+def xoa_ban_sao(f: pathlib.Path, dau: str) -> None:
+    """Chỉ xoá tệp giống hệt bản 1; so ngay trước khi xoá."""
+    try:
+        if bam(f) != dau:
+            dung(f"{f} khác bản cất trên máy nên không xoá. Chuyển đi chỗ khác rồi chạy lại")
+        f.unlink()
+    except FileNotFoundError:
+        pass
+    except OSError as e:
+        dung(f"không xoá được {f} ({e.strerror}): đóng chương trình đang mở tệp đó rồi chạy lại đúng lệnh này")
+
+
 def cat_qua_tai_len(noi_1: pathlib.Path, thu_muc: pathlib.Path, dt: str, tam: pathlib.Path, hoi=input) -> tuple[bytes, str]:
     """Bản thứ hai ở kho ngoài máy. Trả (gói giải mã từ CHÍNH tệp tải về, khoá công khai). Dừng ở đâu cũng chạy lại được từ bản 1."""
     ban_1 = noi_1 / TEN_GOI
@@ -191,43 +223,61 @@ def cat_qua_tai_len(noi_1: pathlib.Path, thu_muc: pathlib.Path, dt: str, tam: pa
     if la:
         dung(f"trong {thu_muc} có gói khác với bản cất trên máy: {', '.join(f.name for f in la)}. Chuyển đi chỗ khác rồi chạy lại; đừng xoá khi chưa rõ")
     if ban_1.exists():
-        giai_ma(ban_1, dt)
+        try:
+            giai_ma(ban_1, dt)
+        except SystemExit:
+            dung(f"không mở được {ban_1}. Secret 2026B chưa đặt nên chưa bản phát hành nào dùng gói này: đổi tên tệp (đừng xoá) rồi chạy lại để sinh khoá mới")
         print(f"1/4 làm tiếp từ bản cất trên máy {ban_1}, không sinh khoá mới")
     else:
         goi, _ = tao_khoa(tam)
-        cat(ban_1, chay("age", "-r", chay("age-keygen", "-y", input=dt + "\n", text=True).stdout.strip(), input=goi).stdout, goi, dt)
+        cat_tron(ban_1, chay("age", "-r", chay("age-keygen", "-y", input=dt + "\n", text=True).stdout.strip(), input=goi).stdout, goi, dt)
         del goi
-        huy_ban_ro(tam)
+        phai_het_ban_ro(tam)
         print("1/4 đã sinh khoá, ký thử, cất bản 1 và giải mã lại được; bản rõ đã huỷ")
     dau = bam(ban_1)
     for f in tep_goi(thu_muc):  # bản giống hệt bản 1 còn sót từ lần chạy trước
-        f.unlink()
+        xoa_ban_sao(f, dau)
     tai_len = thu_muc / TEN_GOI
+    print(f"Thư mục {thu_muc} KHÔNG được là thư mục tự đồng bộ với kho: script xoá tệp ở đây, bản trên kho sẽ mất theo.")
+    f = open(tai_len, "xb")  # ngoài `try`: tệp có sẵn không phải của script thì không được xoá
     try:
-        with open(tai_len, "xb") as f:
+        with f:
             f.write(ban_1.read_bytes())
         print(f"2/4 tải tệp này lên kho lưu trữ ngoài máy: {tai_len}")
         if hoi("Tải lên XONG thì gõ XONG: ").strip().upper() != "XONG":
             dung("chưa xác nhận đã tải lên; chạy lại đúng lệnh này để làm tiếp")
-    finally:
-        tai_len.unlink(missing_ok=True)  # tệp thấy ở bước sau chỉ có thể là tệp tải về
+    except BaseException:
+        try:
+            tai_len.unlink(missing_ok=True)
+        except OSError:
+            print(f"Chưa xoá được {tai_len} (đã mã hoá), lần chạy sau sẽ dọn")
+        raise
+    xoa_ban_sao(tai_len, dau)  # tệp thấy ở bước sau chỉ có thể là tệp tải về
     if tep_goi(thu_muc):
         dung(f"còn gói trong {thu_muc} trước khi tải về; chạy lại đúng lệnh này")
     print(f"3/4 đã xoá bản vừa tải lên khỏi {thu_muc}. Giờ tải tệp đó VỀ LẠI từ kho, vào đúng thư mục này")
-    hoi("Tải về xong thì bấm Enter: ")
-    ve = tep_goi(thu_muc)
-    if not ve:
-        dung(f"không thấy tệp tải về trong {thu_muc}; chạy lại đúng lệnh này để làm tiếp")
+    for con in (2, 1, 0):
+        hoi("Tải về xong thì bấm Enter: ")
+        ve = tep_goi(thu_muc)
+        if ve:
+            break
+        cau = f"chưa thấy tệp tải về trong {thu_muc}. Tên phải bắt đầu bằng {TEN_GOI.split('.')[0]} và kết thúc bằng .age"
+        if not con:
+            dung(f"{cau}; chạy lại đúng lệnh này để làm tiếp")
+        print(cau)
     if any(bam(f) != dau for f in ve):
-        dung("tệp tải về KHÁC bản cất trên máy, chưa đặt secret. Kiểm lại tệp trên kho")
+        dung("tệp tải về KHÁC bản cất trên máy, chưa đặt secret. Kiểm lại tệp trên kho, chuyển tệp vừa tải đi chỗ khác rồi chạy lại đúng lệnh này")
     goi = giai_ma(ve[0], dt)
     d = json.loads(goi)
     khoa = tam / "tai-ve.key"
     khoa.write_text(d["key"])
     ky_thu(khoa, d["password"], d["public_key"], tam)
-    huy_ban_ro(tam)
+    phai_het_ban_ro(tam)
     for f in ve:
-        f.unlink()
+        try:
+            f.unlink()
+        except OSError:
+            print(f"Chưa xoá được {f} (đã mã hoá): xoá tay khi rảnh")
     print("4/4 tệp tải về khớp bản cất trên máy, giải mã và ký thử đạt")
     return goi, d["public_key"]
 
@@ -248,7 +298,7 @@ def main() -> int:
     nhom = ap.add_mutually_exclusive_group()
     nhom.add_argument("--ban-cat-2", type=pathlib.Path, help="thư mục cất bản mã hoá thứ hai, trên ổ KHÁC ổ chứa $HOME")
     nhom.add_argument("--ban-cat-2-tai-len", type=pathlib.Path, metavar="THƯ_MỤC",
-                      help="cất bản thứ hai ở kho lưu trữ ngoài máy: tải lên từ thư mục này rồi tải về lại đây để kiểm")
+                      help="cất bản thứ hai ở kho lưu trữ ngoài máy: tải lên từ thư mục này rồi tải về lại đây để kiểm; KHÔNG dùng thư mục tự đồng bộ với kho")
     ap.add_argument("--thu", action="store_true", help="chạy thử với khoá bỏ đi")
     a = ap.parse_args()
     for tin_hieu in (signal.SIGHUP, signal.SIGTERM):  # đóng terminal cũng phải chạy khối dọn ở `finally`
@@ -302,7 +352,9 @@ def main() -> int:
             if tai_len and secret_da_co():  # chờ người dùng có thể lâu
                 dung(f"secret 2026B vừa xuất hiện trong Environment {ENV} - không ghi đè")
             dat_secret(goi)
-            if not tai_len:
+            if tai_len:
+                print(f"Mở kho ngoài máy, xem lần cuối tệp {TEN_GOI} vẫn còn ở đó.")
+            else:
                 print("Rút USB an toàn: bấm Eject trong Windows trước khi rút.")
             print("Cất thêm danh tính `age` ở nơi ngoài máy này nếu chưa có.")
     finally:
