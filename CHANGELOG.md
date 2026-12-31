@@ -21,158 +21,36 @@ Older releases were tagged `tsudev-cwico-v26.8.19` (= `26.8.1901`) and
 
 ## Unreleased
 
-## 26.12.3101 - 31/12/2026
+## v26.12.3101 - 31/12/2026
 
 ### An toàn khi dọn sâu
 
 - Khoá registry nào không sao lưu được thì giữ nguyên, không xoá. Trước đây app chỉ cảnh báo rồi vẫn xoá.
 - Mỗi lần gỡ có thư mục sao lưu registry riêng, lần sau không ghi đè bản sao của lần trước.
 - Đường dẫn được kiểm ở đúng nơi Windows sẽ xoá, và danh sách vùng được bảo vệ rộng hơn.
-- Dòng lệnh `cwico` và mọi thông báo của bộ máy nay bằng tiếng Việt; dữ liệu `--json` giữ nguyên tên trường.
 - Sửa lỗi app dừng đột ngột khi sao lưu khoá registry có tên dài chứa chữ tiếng Việt.
 
-### Chỉ tiếng Việt (ADR-0021)
+### Cập nhật
 
-- Giao diện, bộ cài, cơ sở dữ liệu an toàn và danh mục tinh chỉnh chỉ còn tiếng Việt; bỏ mục chọn ngôn ngữ và việc dò
-  ngôn ngữ của Windows. Lựa chọn "English" đã lưu được coi như tiếng Việt.
-- CLI bỏ cờ `--locale`.
+- Nút cập nhật xin quyền quản trị một lần, tự tải gói, kiểm chữ ký lại rồi chạy từ thư mục chỉ quản trị viên ghi được. Gói ký
+  cho phiên bản khác hoặc cũ hơn bị từ chối.
+- Khi đang tải có nút Huỷ. Tải lỗi thì app nói rõ lý do, cho thử lại hoặc tải tay. Cập nhật xong app mở lại đúng thẻ đang xem.
+- Chỉ còn một bộ cài. Bản cài từ tệp MSI hoặc bản mang tên cũ được nâng cấp tại chỗ, giữ nguyên cài đặt và bản sao lưu.
+  Lối tắt trong Start Menu chuyển vào nhóm TsuMIND.
+- Dòng lệnh `cwico` không xoá gì khi đã biết có bản mới hơn: `remove --apply` dừng với mã thoát 3. Quét, xem kế hoạch và chạy
+  thử vẫn dùng được, không cần mạng.
 
-### Removed
+### Riêng tư
 
-- The donation link in About. TsuCwico does not ask for or accept money.
-- TsuMIND Pro and the optional TsuMIND sign-in are gone. TsuCwico has no
-  accounts. On start the new version deletes the sign-in token and
-  `account.json` that older versions may have left on the PC.
+- App không có tài khoản, không đăng nhập. Bản mới xoá mã đăng nhập và tệp `account.json` mà bản cũ có thể để lại trên máy.
+- App không kêu gọi hay nhận tiền.
+- Trước khi mở trình duyệt, app hỏi lại và hiện đủ địa chỉ. App chỉ mở địa chỉ thuộc `tsumind.com`.
 
-### Changed
+### Giao diện
 
-- Every link that leaves the app for your browser now asks first and shows the
-  full address. Only `tsumind.com` addresses can be opened.
-
-### Security
-
-- "Update now" no longer stages the installer in your user `%TEMP%` folder:
-  the app asks for administrator rights once, downloads the update itself,
-  checks it again against the key built into the app, and runs it from a
-  folder inside the install directory that only administrators can write.
-  A package signed for a different or older version is refused.
-
-### Changed
-
-- "Update now" shows a Cancel button while downloading, explains a failure in
-  one sentence with Try again and Download manually, and reopens the tab you
-  were on after the restart.
-
-- One installer: the NSIS setup, still per machine (ADR-0004). The MSI is no
-  longer built. Copies installed from an MSI or from the old `tsudev-cwico`
-  setup are upgraded in place by the in-app update - the setup removes the
-  earlier install first, so Add/Remove Programs keeps a single "Tsu Cwico"
-  entry; settings and backups stay. The Start menu shortcut moves into a
-  `TsuMIND` group. Updates install quietly: one Windows UAC prompt when the app
-  is not already running as administrator, no installer window.
-
-### Security
-
-- `cwico` CLI honours the version gate without going online (ADR-0003 §11): it
-  re-verifies the signature of the manifest the app cached, and honours the
-  `426` mark (this version only, 24 hours) the app left, both under
-  `%LOCALAPPDATA%\tsudev-cwico\versions`. While a newer version is known,
-  `remove --apply` is refused with exit code **3** and the update notice;
-  `scan`, `plan`, `tweaks`, `info` and dry runs keep working and print a
-  warning. `info --json` reports `versionGate` (`channel`, `locked`, `latest`,
-  `exitCode`). Nothing cached, or a cache that fails verification, never blocks.
-
-- Version-manifest gate pins only `tsu-versions-2026b` (tsumind tickets HD-0029, HD-0198 / XK-0001, key rotation).
-  tsumind.com signs with it and dropped `tsu-versions-2026` from its JWKS on 11 Dec 2026; a manifest signed with the
-  old key is now rejected as an unknown key. Tests: the pinned key equals `data/versions/jwks.json` (same bytes as
-  production on 14 Dec 2026), a production manifest signed with the new key verifies, genuine manifests signed with the
-  old key are rejected, and a withdrawn `kid` cannot come back into the table.
-
-### Changed
-
-- Account section follows the single sign-in gateway rule (tsudev-standards
-  v9.0.0, AUTH_AND_ACCOUNT 2.1): the button reads "Sign in in your browser";
-  new "Open account page", "Delete account" (with a confirmation step, opens
-  the gateway's deletion page) and "Why sign in?" links. Sign-in endpoints
-  come from the tsudev.com OpenID discovery document - fetched only after you
-  press Sign in - instead of being written into the app, and the browser's
-  answer must name tsudev.com as its issuer (RFC 9207).
-- An expired session now says "Your session expired - sign in again" in the
-  Account section (no dialog) instead of silently signing out, and an account
-  that tsudev.com restricted or suspended shows a badge, the reason and an
-  Appeal link. Everything that runs on this PC keeps working either way.
-
-### Added
-
-- Website page `/security/` ("Bảo mật và tin cậy"): how to report a
-  vulnerability (security@tsudev.com, GitHub private advisory, reply within
-  7 days) and a table of trust evidence you can check yourself - SSL Labs,
-  Mozilla Observatory, HSTS preload, OpenSSF Best Practices and Scorecard,
-  VirusTotal for each installer, release checksums and signatures - each with
-  a link to the third-party result page and the date it was measured. Low
-  scores are shown as they are; what is missing is listed with the reason.
-  Data comes from `docs/security/trust.json` at build time; the build stops
-  when a measurement is older than 120 days. `security.txt` now lists
-  `mailto:security@tsudev.com` and points `Policy:` to `/security/`; the build
-  stops when its `Expires` is less than 30 days away.
-
-### Changed
-
-- No more notices that open by themselves to ask for something
-  (tsudev-standards PRODUCT_POLICY 3.8, AUTH_AND_ACCOUNT 14.4, v8.0.0): the
-  "several devices, no Pro" notice (PRODUCT_POLICY 7.3) is gone, and its local
-  mark plus the shared sign-in reminder keys are deleted at start-up. Signing
-  in, Pro and Donate only open when you click them (Account, About). The one
-  notice kept is the Pro renewal / expiry reminder of 7.6, shown only to
-  people who bought Pro.
-- Pro screen and Pro notices follow tsudev-standards PRODUCT_POLICY 3.7 / 7.5 /
-  7.6 (v8.3.0): Pro is an optional way to support the author; the only benefit
-  shown is the one that works today (the Pro badge). Pro no longer promises
-  settings sync or a cloud copy - your data never leaves this PC.
-
-- Tsu Cwico gets its own look, in the app and on cwico.tsudev.com: a petrol
-  blue accent taken from the logo's arrow (`#0EB5CE` dark / `#087485`
-  light), sharp 2-4 px corners, and Be Vietnam Pro for headings. Colours
-  now come straight from the ecosystem tokens; the old local palette, the
-  orange "dev" shades and the retired Warm theme (a saved Warm choice now
-  opens as Light) are gone.
-- The app now shows the Tsu Cwico logo and name (header, About, empty state,
-  update and error screens, window favicon), matching cwico.tsudev.com; the
-  TsuDEV logo stays in the "made by" block. Every image comes from the brand
-  pipeline, checked in CI.
-- Signature layout `trinh-dien`: cwico.tsudev.com opens on a two-column hero
-  (words left, a large app screenshot running off the right edge) with a
-  bento grid for "six places Windows hides software"; the app's first screen
-  pairs the scan button with the safety rules that guard the machine. A
-  static scan-line motif (`luoi-quet`) sits behind both heroes and the
-  share image.
-
-### Added
-
-- Optional "Sign in with TsuDEV" in About (never required, never prompted):
-  the system browser signs in, the app listens on a random 127.0.0.1 port
-  with PKCE, keeps the refresh token in Windows Credential Manager and only
-  ever asks tsudev.com for the account's Pro status. Signed out, the app
-  makes no request to tsudev.com at all. About also shows the TsuDEV Pro
-  plan (490,000 ₫ for 1 year, no auto-renewal) with its terms before the
-  button, and the Pro / supporter badges. See `docs/THREAT_MODEL.md`.
-- TsuDEV Pro engine pieces (PRO1 P2, PRO2): the entitlement token from
-  tsudev.com is checked offline against its published ES256 key (anything
-  but ES256 / `tsu-ent+jwt`, an unknown key or a tampered body is refused),
-  and the renewal rules of PRODUCT_POLICY 7.6 - a reminder at every app open
-  in the last 7 days of the 1-year term, an "expired" notice exactly once.
-
-- About shows "Your data stays on this PC": no account, nothing sent to the
-  internet or the cloud; the only connection is the update check (ADR-0002).
-- Groundwork for TsuDEV Pro (settings sync across PCs, later, with optional
-  sign-in): entitlement rules and the "several devices, no Pro" notice from
-  tsudev-standards PRODUCT_POLICY 7.3, in Vietnamese and English. It cannot
-  appear yet - there is no sign-in.
-
-### Changed
-
-- The Support button opens `tsudev.com/ung-ho?app=tsucwico`.
-- tsudev-standards v3.9.1.
+- Giao diện, bộ cài, dữ liệu an toàn, danh mục tinh chỉnh và dòng lệnh chỉ dùng tiếng Việt. Dòng lệnh bỏ cờ `--locale`; dữ liệu
+  `--json` giữ nguyên tên trường.
+- Logo, màu xanh và phông chữ mới. Giao diện Ấm không còn; ai đang chọn Ấm sẽ thấy giao diện Sáng.
 
 ## v26.11.1901 - 2026-11-19
 
