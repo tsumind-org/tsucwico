@@ -23,7 +23,7 @@ default-members = [
 ]
 
 [workspace.package]
-version      = "26.11.1901"
+version      = "26.12.3101"
 edition      = "2021"
 # 1.95 is a floor we keep: the highest `rust-version` among locked dependencies
 # is 1.94 (tauri-plugin-fs, tauri-plugin-dialog) since the windows 0.101 bump.

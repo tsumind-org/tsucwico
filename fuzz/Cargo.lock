@@ -143,7 +143,7 @@ dependencies = [
 
 [[package]]
 name = "cwico-core"
-version = "26.11.1901"
+version = "26.12.3101"
 dependencies = [
  "base64 0.22.1",
  "minisign-verify",
@@ -162,7 +162,7 @@ dependencies = [
 
 [[package]]
 name = "cwico-win"
-version = "26.11.1901"
+version = "26.12.3101"
 dependencies = [
  "cwico-core",
  "rayon",
