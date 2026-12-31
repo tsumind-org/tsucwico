@@ -47,6 +47,15 @@ update check against GitHub Releases (source: https://github.com/tsumind-org/tsu
 | Trapmine | NSIS 26.11.1901 | | | chờ 👤 | |
 | Bkav / Google / Ikarus | CLI 26.11.1002 | | | không cần nếu Publish 26.11.1901 (CLI mới 0/74) | |
 | Microsoft WDSI (Software developer) | - | | | không bị Defender gắn cờ - chưa cần | |
+| Trapmine | NSIS 26.11.1002 | 30/12/2026 | Gmail `1a2c554940b18c12` | đã gửi | |
+| CrowdStrike | NSIS 26.11.1002 | 30/12/2026 | Gmail `1a2c554af0a4b370` | đã gửi | |
+| VBA32 | NSIS 26.11.1002 | 30/12/2026 | Gmail `1a2c554be6d01884` | đã gửi | |
+| Bkav | CLI 26.11.1002 | 30/12/2026 | Gmail `1a2c554c927f671a` | đã gửi | |
+| Google | CLI 26.11.1002 | 30/12/2026 | Gmail `1a2c554d98a6f2fa` | đã gửi | |
+| Ikarus | CLI 26.11.1002 | 30/12/2026 | Gmail `1a2c554f141c79e6` | hãng trả lời là báo nhầm và đã gỡ, chờ đo lại | |
+| SecureAge (APEX) | NSIS 26.11.1002 | 30/12/2026 | biểu mẫu, không cấp mã | trang báo "Report Submitted" | |
+
+Đo lại 30/12/2026 bản 26.11.1002: NSIS 4 cờ (APEX, CrowdStrike, Trapmine, VBA32), CLI 3 cờ (Bkav, Google, Ikarus). Đo lần kế từ 02/01 đến 06/01/2027.
 
 ## 4. Quy trình bản sau
 
