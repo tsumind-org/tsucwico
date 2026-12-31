@@ -45,8 +45,8 @@ TsuCwico là tên mới của tsudev-cwico.
 ### Riêng tư
 
 - App không có tài khoản, không đăng nhập. Bản mới xoá mã đăng nhập và tệp `account.json` mà bản cũ có thể để lại trên máy.
-- App kiểm phiên bản bằng một tệp có chữ ký ở `tsumind.com`. Lần gọi chỉ gửi tên app, số phiên bản và kênh cài đặt, không
-  gửi mã nhận dạng máy hay người dùng.
+- App kiểm phiên bản ở GitHub và bằng một tệp có chữ ký ở `tsumind.com`. Lần gọi tới `tsumind.com` chỉ gửi tên app, số phiên bản
+  và kênh cài đặt, không gửi mã nhận dạng máy hay người dùng.
 - App không kêu gọi hay nhận tiền.
 - Trước khi mở trình duyệt, app hỏi lại và hiện đủ địa chỉ. App chỉ mở địa chỉ thuộc `tsumind.com`.
 
