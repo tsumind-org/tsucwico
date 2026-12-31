@@ -404,7 +404,7 @@ jobs:
     permissions:
       contents: write
     # tsumind-org/.github @ 8a393eb (feat(ci): workflow dung chung quet VirusTotal, #4)
-    uses: tsumind-org/.github/.github/workflows/virustotal.yml@8a393ebd89349300637c8c57e89c12492b174e4d
+    uses: tsumind-org/.github/.github/workflows/virustotal.yml@4c8e4229eb95f0adbb9f0a510e1e2733ed30b97a
     with:
       tag: ${{ github.ref_name }}
       patterns: "tsucwico_*.exe"
