@@ -36,5 +36,13 @@
       "asset": "tsucwico_{version}_windows-x64-cli.exe"
     }
   },
-  "silent_update": true
+  "silent_update": true,
+  "version_files": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "fuzz/Cargo.lock",
+    "app/src-tauri/tauri.conf.json",
+    "ui/package.json",
+    "ui/package-lock.json"
+  ]
 }

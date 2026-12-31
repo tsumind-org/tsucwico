@@ -21,6 +21,8 @@ Older releases were tagged `tsudev-cwico-v26.8.19` (= `26.8.1901`) and
 
 ## Unreleased
 
+## 26.12.3101 - 31/12/2026
+
 ### An toàn khi dọn sâu
 
 - Khoá registry nào không sao lưu được thì giữ nguyên, không xoá. Trước đây app chỉ cảnh báo rồi vẫn xoá.
