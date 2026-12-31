@@ -23,6 +23,8 @@ Older releases were tagged `tsudev-cwico-v26.8.19` (= `26.8.1901`) and
 
 ## v26.12.3101 - 31/12/2026
 
+TsuCwico là tên mới của tsudev-cwico.
+
 ### An toàn khi dọn sâu
 
 - Khoá registry nào không sao lưu được thì giữ nguyên, không xoá. Trước đây app chỉ cảnh báo rồi vẫn xoá.
@@ -33,7 +35,7 @@ Older releases were tagged `tsudev-cwico-v26.8.19` (= `26.8.1901`) and
 ### Cập nhật
 
 - Nút cập nhật xin quyền quản trị một lần, tự tải gói, kiểm chữ ký lại rồi chạy từ thư mục chỉ quản trị viên ghi được. Gói ký
-  cho phiên bản khác hoặc cũ hơn bị từ chối.
+  cho phiên bản khác hoặc cũ hơn bị từ chối. App không cài trong Program Files thì phải tải tay.
 - Khi đang tải có nút Huỷ. Tải lỗi thì app nói rõ lý do, cho thử lại hoặc tải tay. Cập nhật xong app mở lại đúng thẻ đang xem.
 - Chỉ còn một bộ cài. Bản cài từ tệp MSI hoặc bản mang tên cũ được nâng cấp tại chỗ, giữ nguyên cài đặt và bản sao lưu.
   Lối tắt trong Start Menu chuyển vào nhóm TsuMIND.
@@ -43,6 +45,8 @@ Older releases were tagged `tsudev-cwico-v26.8.19` (= `26.8.1901`) and
 ### Riêng tư
 
 - App không có tài khoản, không đăng nhập. Bản mới xoá mã đăng nhập và tệp `account.json` mà bản cũ có thể để lại trên máy.
+- App kiểm phiên bản bằng một tệp có chữ ký ở `tsumind.com`. Lần gọi chỉ gửi tên app, số phiên bản và kênh cài đặt, không
+  gửi mã nhận dạng máy hay người dùng.
 - App không kêu gọi hay nhận tiền.
 - Trước khi mở trình duyệt, app hỏi lại và hiện đủ địa chỉ. App chỉ mở địa chỉ thuộc `tsumind.com`.
 
@@ -50,7 +54,7 @@ Older releases were tagged `tsudev-cwico-v26.8.19` (= `26.8.1901`) and
 
 - Giao diện, bộ cài, dữ liệu an toàn, danh mục tinh chỉnh và dòng lệnh chỉ dùng tiếng Việt. Dòng lệnh bỏ cờ `--locale`; dữ liệu
   `--json` giữ nguyên tên trường.
-- Logo, màu xanh và phông chữ mới. Giao diện Ấm không còn; ai đang chọn Ấm sẽ thấy giao diện Sáng.
+- Logo, màu xanh và phông chữ mới.
 
 ## v26.11.1901 - 2026-11-19
 
