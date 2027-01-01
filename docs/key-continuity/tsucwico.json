@@ -1,5 +1,5 @@
 {
-  "v": 1,
+  "v": 2,
   "type": "tsumind-key-continuity",
   "product": "tsucwico",
   "effective_date": "2026-11-30",
@@ -20,9 +20,34 @@
       "purpose": "updater",
       "public_key": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDNBMDU5NzhFODY4QkU3Q0UKUldUTzU0dUdqcGNGT293UVN1Q28zbWhjNXdqL2o3NEM1OHRCWlVIQkdNWjZEZWNER1Y5S01RSlEK",
       "fingerprint": "sha256:092445811607d920d0de6b8cd6e800074f1a70e659665c89bb9d9685a25c61e0",
-      "changed": false,
-      "note": "Khoá updater Tauri (minisign, id khoá 3A05978E868BE7CE) ký gói cập nhật và SHA256SUMS.txt.sig. Ghim trong app/src-tauri/tauri.conf.json (plugins.updater.pubkey) từ bản tsudev-cwico-v26.8.19, cùng giá trị ở mọi bản sau."
+      "changed": true,
+      "note": "Khoá updater cũ (minisign, id khoá 3A05978E868BE7CE), ghim trong các bản từ tsudev-cwico-v26.8.19 tới tsudev-cwico-v26.11.10.2. Có thể đã lộ. Chỉ còn ký kênh latest.json để các bản đó cập nhật lên được bản ghim khoá mới; thôi dùng chậm nhất ngày retire_date. Không ký SHA256SUMS.txt.sig từ bản v27.1.0101.",
+      "status": "retiring",
+      "reason": "compromised_suspected",
+      "replaced_by": "tsucwico-updater-2026b",
+      "retire_date": "2027-03-31"
+    },
+    {
+      "id": "tsucwico-updater-2026b",
+      "alg": "minisign",
+      "purpose": "updater",
+      "public_key": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDgzRkVGMjNDRkI2Q0Q0N0EKUldSNjFHejdQUEwrZ3k1L0lBb1FWZk9LaHA1R2xlNkxRR2hGcWxuQjFpbkw5UnVadGpIME5JNzgK",
+      "fingerprint": "sha256:65eaeb0936378f042ecf97ce92cb8d7bcac9a007ebd37f36e122d6873c201121",
+      "changed": true,
+      "replaces": "tsucwico-updater",
+      "note": "Khoá updater Tauri (minisign, id khoá 83FEF23CFB6CD47A) ghim trong app/src-tauri/tauri.conf.json (plugins.updater.pubkey) từ bản v27.1.0101. Ký gói cập nhật ở kênh latest-2026b.json và SHA256SUMS.txt.sig."
     }
   ],
-  "statement": "TsuDEV đổi tên thành TsuMIND (ngày hiệu lực ở trên); repo tsudev-org/tsudev-cwico nay là tsumind-org/tsucwico. Tsu Cwico vẫn do cùng chủ dự án phát triển và phát hành; mọi khoá ký liệt kê trong tệp này GIỮ NGUYÊN, không đổi theo tên. Tệp này được ký bằng chính từng khoá đó: bản phát hành ký bằng khoá khác, hoặc tuyên bố không kèm đủ chữ ký hợp lệ, là KHÔNG chính thức."
+  "trust_anchors": [
+    {
+      "type": "https",
+      "url": "https://tsumind.com/.well-known/tsumind/key-continuity/tsucwico.json"
+    },
+    {
+      "type": "sigstore",
+      "identity": "https://github.com/tsumind-org/tsucwico/.github/workflows/ky-tuyen-bo-lien-tuc-khoa.yml@refs/heads/main",
+      "issuer": "https://token.actions.githubusercontent.com"
+    }
+  ],
+  "statement": "TsuDEV đổi tên thành TsuMIND (ngày hiệu lực ở trên); repo tsudev-org/tsudev-cwico nay là tsumind-org/tsucwico. Tsu Cwico vẫn do cùng chủ dự án phát triển và phát hành. Khoá ký cập nhật cũ tsucwico-updater có thể đã lộ nên được THAY bằng tsucwico-updater-2026b từ bản v27.1.0101. Từ bản đó, tệp SHA256SUMS.txt.sig phải ký bằng khoá mới; ký bằng khoá khác là KHÔNG chính thức. Khoá cũ chỉ còn dùng cho kênh latest.json, để các bản đã cài trước v27.1.0101 cập nhật lên được, và thôi dùng hẳn chậm nhất ngày 31/03/2027. Tệp này KHÔNG được ký bằng khoá cũ; nó được ký bằng khoá mới và bằng Sigstore từ CI nhánh main của repo tsumind-org/tsucwico - tuyên bố thiếu chữ ký Sigstore hợp lệ là KHÔNG chính thức."
 }

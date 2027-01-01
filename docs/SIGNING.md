@@ -58,7 +58,7 @@ every copy already installed. Those users are stranded on their current
 version permanently; the only remedy is asking each of them to download and
 run a new installer by hand. Keep **both** copies in the table above: the
 previous key is still needed to reopen its feed after it is frozen (ADR-0006,
-step 5).
+step 5). It signs the packages of `latest.json` and nothing else.
 
 ### Rotating it
 
