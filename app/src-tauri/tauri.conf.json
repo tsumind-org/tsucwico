@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Tsu Cwico",
-  "version": "26.12.3101",
+  "version": "27.1.101",
   "identifier": "com.tsudev.cwico",
   "build": {
     "frontendDist": "../../ui/dist",
@@ -77,10 +77,10 @@
   "plugins": {
     "updater": {
       "endpoints": [
-        "https://github.com/tsumind-org/tsucwico/releases/latest/download/latest.json"
+        "https://github.com/tsumind-org/tsucwico/releases/latest/download/latest-2026b.json"
       ],
       "requireSignedVersion": true,
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDNBMDU5NzhFODY4QkU3Q0UKUldUTzU0dUdqcGNGT293UVN1Q28zbWhjNXdqL2o3NEM1OHRCWlVIQkdNWjZEZWNER1Y5S01RSlEK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDgzRkVGMjNDRkI2Q0Q0N0EKUldSNjFHejdQUEwrZ3k1L0lBb1FWZk9LaHA1R2xlNkxRR2hGcWxuQjFpbkw5UnVadGpIME5JNzgK",
       "windows": {
         "installMode": "quiet"
       }
