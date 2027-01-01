@@ -5,7 +5,7 @@ Qua kho khoá mã hoá `tsu-kho` (cách đang dùng, agent chạy được; M = 
 
     tsu-kho tao M -- python3 scripts/sinh-khoa-updater-2026b.py --kho-tao
     tsu-kho chay M -- python3 scripts/sinh-khoa-updater-2026b.py --kho-kiem            # ở MÁY KHÁC, gửi dòng bằng chứng về
-    tsu-kho chay M -- python3 scripts/sinh-khoa-updater-2026b.py --kho-dat-secret <tên máy khác>:<bằng chứng>
+    tsu-kho chay M -- python3 scripts/sinh-khoa-updater-2026b.py --kho-dat-secret <dòng bằng chứng>
 
 Chủ dự án tự chạy ở terminal:
 
@@ -320,13 +320,29 @@ def gia_lap_nguoi_dung(thu_muc: pathlib.Path, kho: pathlib.Path):
 
 
 def thu_muc_kho(bien: str) -> pathlib.Path:
-    """Thư mục tạm do `tsu-kho` mở; chỉ nhận khi nằm trong RAM để bản rõ không chạm đĩa."""
+    """Thư mục tạm do `tsu-kho` mở; chỉ nhận khi nằm trong tmpfs, không ghi bản rõ thành tệp trên đĩa (swap thì ngoài tầm script)."""
     d = pathlib.Path(os.environ.get(bien) or "/khong-co")
     if not d.is_dir():
         dung(f"chế độ kho chỉ chạy bên trong `tsu-kho` (thiếu ${bien})")
     if chay("stat", "-f", "-c", "%T", str(d), text=True).stdout.strip() != "tmpfs":
         dung(f"${bien} không nằm trong RAM")
     return d
+
+
+def dinh_danh_may() -> str:
+    """`<tên máy>/<băm machine-id>`: đổi tên máy không biến máy này thành "máy khác"."""
+    try:
+        ma = pathlib.Path("/etc/machine-id").read_text().strip()
+    except OSError:
+        ma = ""
+    if not ma:
+        dung("không đọc được /etc/machine-id, không phân biệt được các máy")
+    return f"{socket.gethostname()}/{hashlib.sha256(f'tsucwico-updater-2026b {ma}'.encode()).hexdigest()[:16]}"
+
+
+def cung_may(a: str, b: str) -> bool:
+    """Trùng tên hoặc trùng machine-id đều coi là một máy."""
+    return any(x == y for x, y in zip(a.lower().split("/"), b.lower().split("/")))
 
 
 def loi_bang_chung(may: str) -> bytes:
@@ -361,9 +377,9 @@ def kho_kiem(vao: pathlib.Path, tam: pathlib.Path, may: str) -> tuple[str, str]:
 
 def kho_dat_secret(vao: pathlib.Path, tam: pathlib.Path, bang_chung: str, may_nay: str) -> str:
     may, _, chu_ky = bang_chung.partition(":")
-    if not may or not chu_ky:
-        dung("bằng chứng phải có dạng <tên máy khác>:<chữ ký>, chép nguyên dòng `--kho-kiem` in ra")
-    if may.lower() == may_nay.lower():
+    if not re.fullmatch(r"[^/\s]+/[0-9a-f]{16}", may) or not chu_ky:
+        dung("bằng chứng phải có dạng <tên máy>/<mã máy>:<chữ ký>, chép nguyên dòng `--kho-kiem` in ra")
+    if cung_may(may, may_nay):
         dung("bằng chứng là của chính máy này; cần máy KHÁC mở được bản cất")
     goi, _ = kho_mo(vao, tam)
     pub = json.loads(goi)["public_key"]
@@ -378,8 +394,9 @@ def kho_dat_secret(vao: pathlib.Path, tam: pathlib.Path, bang_chung: str, may_na
 
 def chay_kho(a: argparse.Namespace) -> int:
     d = thu_muc_kho("KHO_RA" if a.kho_tao else "KHO_VAO")
-    may = socket.gethostname()
-    tam = pathlib.Path(tempfile.mkdtemp(dir="/dev/shm"))
+    may = dinh_danh_may()
+    # Trong $KHO_VAO thì `tsu-kho` tự dọn cả khi bị giết. $KHO_RA thì không được: kho cất mọi tệp nằm trong đó.
+    tam = pathlib.Path(tempfile.mkdtemp(dir="/dev/shm" if a.kho_tao else d))
     bang_chung = ""
     try:
         if a.kho_tao:
@@ -396,7 +413,10 @@ def chay_kho(a: argparse.Namespace) -> int:
     if bang_chung:
         print("Mở được bản cất và ký thử đạt. Bằng chứng (không bí mật), chép nguyên dòng:")
         print(bang_chung)
-    print("KHOÁ CÔNG KHAI (điền vào plugins.updater.pubkey):")
+    if a.kho_dat_secret is not None:
+        print("KHOÁ CÔNG KHAI (điền vào plugins.updater.pubkey):")
+    else:
+        print("Khoá công khai, CHƯA điền vào app (chờ --kho-dat-secret đạt):")
     print(pub)
     return 0
 

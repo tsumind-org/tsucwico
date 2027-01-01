@@ -14,7 +14,8 @@ App chỉ nhận gói cập nhật ký bằng đúng một khoá minisign, ghim 
    mã hoá `tsu-kho` (ADR-0060 của bộ quy ước); chủ dự án vẫn có thể tự chạy ở terminal. Ở terminal, script cất hai bản mã hoá
    trước khi đặt secret: một ở máy, một ở ổ rời **hoặc** ở kho lưu trữ ngoài máy của chủ dự án, đã tải về kiểm lại. Điều phải bảo đảm là
    bản thứ hai còn khi máy hỏng và đã được chứng minh là mở được. Không ghi đè secret đang dùng. (Sửa 27/12/2026: thêm kho ngoài máy.)
-   Qua `tsu-kho`, bằng chứng đó là chữ ký do một máy khác tạo bằng bản cất; thiếu nó thì script không đặt secret.
+   Qua `tsu-kho`, bằng chứng đó là chữ ký tạo bằng bản cất, kèm tên và mã máy đã mở; của chính máy này thì script từ chối.
+   Nó chống nhầm, không chống người cố ý làm giả: người chạy vẫn đối chiếu tên máy với máy đã `them-may`.
 2. Mọi bản phát hành ký bằng khoá mà `tauri.conf.json` ghim. Có hai kênh, trạng thái ở `docs/key-continuity/updater-feeds.json`:
 
    | App đang ghim | Kênh đọc | Nội dung |
