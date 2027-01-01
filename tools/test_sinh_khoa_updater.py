@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Kiểm thử chế độ --ban-cat-2-tai-len của scripts/sinh-khoa-updater-2026b.py. Khoá, age, GitHub đều giả; không sinh khoá thật."""
+"""Kiểm thử chế độ --ban-cat-2-tai-len và chế độ kho của scripts/sinh-khoa-updater-2026b.py. Khoá, age, GitHub đều giả; không sinh khoá thật."""
 import base64
 import contextlib
 import importlib.util
@@ -279,6 +279,165 @@ sk.chay = chay; sys.argv = ["x", "--thu"]; sk.main()
     def test_phien_agent_bi_tu_choi(self):
         with mock.patch.dict(sk.os.environ, {"CLAUDECODE": "1"}), self.assertRaises(SystemExit):
             sk.kiem_nguoi_chay()
+MAY_A, MAY_B, MAY_C = (f"may-{c}/{c * 16}" for c in "abc")
+
+
+class TestKho(unittest.TestCase):
+    """Chữ ký giả: `<số khoá>|<nội dung>`; đủ để phân biệt sai khoá, sai máy, sai nội dung."""
+
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.kho, self.tam = pathlib.Path(t.name) / "kho", pathlib.Path(t.name) / "tam"
+        self.kho.mkdir()
+        self.tam.mkdir()
+        self.secret, self.he_tep = {}, "ext2/ext3"
+        for ten, ham in (("chay", self.chay), ("sinh_khoa", self.sinh), ("ky", self.ky), ("kiem_chu_ky", self.kiem)):
+            p = mock.patch.object(sk, ten, ham)
+            p.start()
+            self.addCleanup(p.stop)
+        ra = contextlib.redirect_stdout(io.StringIO())
+        self.ra = ra.__enter__()
+        self.addCleanup(ra.__exit__, None, None, None)
+
+    def sinh(self, tep, _mk):
+        tep.write_text("KHOA-1")
+        pathlib.Path(f"{tep}.pub").write_text("PUB-1")
+
+    def ky(self, khoa, _mk, noi_dung, _tam):
+        return f"{khoa.read_text().split('-')[1]}|{noi_dung.hex()}"
+
+    def kiem(self, pub, noi_dung, chu_ky):
+        return None if chu_ky == f"{pub.split('-')[1]}|{noi_dung.hex()}" else "sai chữ ký"
+
+    def chay(self, *l, **kw):
+        ra = ""
+        if l[:3] == ("gh", "secret", "set"):
+            self.secret[l[3]] = kw["input"].decode()
+        elif l[:3] == ("gh", "secret", "list"):
+            ra = "\n".join(self.secret)
+        elif l[0] == "stat":
+            ra = self.he_tep
+        return subprocess.CompletedProcess(l, 0, ra, "")
+
+    def test_tron_ven(self):
+        self.assertEqual(sk.kho_tao(self.kho, self.tam), "PUB-1")
+        self.assertEqual([f.name for f in self.kho.iterdir()], [sk.TEN_TRONG_KHO])
+        self.assertEqual(self.secret, {}, "sinh khoá không được đặt secret")
+        pub, bc = sk.kho_kiem(self.kho, self.tam, MAY_B)
+        self.assertEqual(pub, "PUB-1")
+        self.assertEqual(sk.kho_dat_secret(self.kho, self.tam, bc, MAY_A), "PUB-1")
+        d = json.loads((self.kho / sk.TEN_TRONG_KHO).read_bytes())
+        self.assertEqual(self.secret, {sk.SECRET_KEY: d["key"], sk.SECRET_PW: d["password"]})
+        self.assertNotIn(d["password"], self.ra.getvalue() + bc)
+
+    def test_bang_chung_khong_dat(self):
+        sk.kho_tao(self.kho, self.tam)
+        _, bc = sk.kho_kiem(self.kho, self.tam, MAY_B)
+        chu_ky = bc.partition(":")[2]
+        for sai in (f"{MAY_C}:{chu_ky}", f"{MAY_B}:", MAY_B, "", f"may-b:{chu_ky}", f"{MAY_B}:2|{chu_ky[2:]}"):
+            with self.subTest(sai=sai), self.assertRaises(SystemExit) as e:
+                sk.kho_dat_secret(self.kho, self.tam, sai, MAY_A)
+            self.assertNotIn("chính máy này", str(e.exception))
+        self.assertEqual(self.secret, {})
+
+    def test_bang_chung_cua_chinh_may_nay(self):
+        """Chữ ký đúng hoàn toàn, chỉ sai ở chỗ cùng máy: trùng tên, khác hoa thường, hoặc đã đổi tên máy."""
+        sk.kho_tao(self.kho, self.tam)
+        for may in (MAY_A, MAY_A.replace("may-a", "MAY-A"), MAY_A.replace("may-a", "ten-moi"), "may-a/" + "d" * 16):
+            _, bc = sk.kho_kiem(self.kho, self.tam, may)
+            with self.subTest(may=may), self.assertRaises(SystemExit) as e:
+                sk.kho_dat_secret(self.kho, self.tam, bc, MAY_A)
+            self.assertIn("chính máy này", str(e.exception))
+        self.assertEqual(self.secret, {})
+
+    def goi_main(self, *doi_so, may=MAY_A, bien=("KHO_RA", "KHO_VAO")):
+        """Chạy `main()` thật; trả (thư mục cha của mỗi thư mục tạm, phần in ra)."""
+        noi, goc = [], tempfile.mkdtemp
+
+        def mk(*_a, **kw):
+            noi.append((str(kw.get("dir")), goc(dir=self.kho.parent)))
+            return noi[-1][1]
+        ra = io.StringIO()
+        cu = {t: signal.getsignal(t) for t in (signal.SIGHUP, signal.SIGTERM, signal.SIGINT)}
+        try:
+            with mock.patch.dict(os.environ, {b: str(self.kho) for b in bien}), mock.patch.object(sys, "argv", ["x", *doi_so]), \
+                    mock.patch.object(sk.tempfile, "mkdtemp", mk), mock.patch.object(sk, "dinh_danh_may", lambda: may), \
+                    mock.patch.object(sk.shutil, "which", lambda c: c), contextlib.redirect_stdout(ra):
+                for b in {"KHO_RA", "KHO_VAO"} - set(bien):
+                    os.environ.pop(b, None)
+                self.assertEqual(sk.main(), 0)
+        finally:
+            for t, x in cu.items():
+                signal.signal(t, x)
+            for _, d in noi:
+                self.assertFalse(os.path.exists(d), "thư mục tạm phải được dọn")
+        return [n for n, _ in noi], ra.getvalue()
+
+    def test_main_ba_che_do(self):
+        self.he_tep = "tmpfs"
+        noi, ra1 = self.goi_main("--kho-tao", bien=("KHO_RA",))
+        self.assertEqual(noi, ["/dev/shm"])
+        noi, ra2 = self.goi_main("--kho-kiem", may=MAY_B, bien=("KHO_VAO",))
+        self.assertEqual(noi, [str(self.kho)])
+        self.assertEqual(self.secret, {})
+        bc = next(d for d in ra2.splitlines() if d.startswith(MAY_B))
+        noi, ra3 = self.goi_main("--kho-dat-secret", bc, bien=("KHO_VAO",))
+        self.assertEqual(noi, [str(self.kho)])
+        self.assertEqual(len(self.secret), 2)
+        for ra in (ra1, ra2):
+            self.assertIn("CHƯA điền", ra)
+        self.assertIn("điền vào plugins.updater.pubkey", ra3)
+        d = json.loads((self.kho / sk.TEN_TRONG_KHO).read_bytes())
+        for ra in (ra1, ra2, ra3):
+            self.assertNotIn(d["password"], ra)
+            self.assertNotIn(d["key"], ra)
+
+    def test_main_tu_choi(self):
+        self.he_tep = "tmpfs"
+        for doi_so in (("--kho-tao", "--thu"), ("--kho-kiem", "--thu"), ("--kho-dat-secret", "x", "--thu"), ("--kho-dat-secret", "")):
+            with self.subTest(doi_so=doi_so), self.assertRaises(SystemExit):
+                self.goi_main(*doi_so)
+        (self.kho / "la").write_text("x")
+        with self.assertRaises(SystemExit) as e:
+            self.goi_main("--kho-tao")
+        self.assertIn("không trống", str(e.exception))
+        self.assertEqual(self.secret, {})
+
+    def test_dinh_danh_may_on_dinh(self):
+        with mock.patch.object(sk.socket, "gethostname", lambda: "ten-1"):
+            a = sk.dinh_danh_may()
+        with mock.patch.object(sk.socket, "gethostname", lambda: "ten-2"):
+            b = sk.dinh_danh_may()
+        self.assertNotEqual(a, b)
+        self.assertTrue(sk.cung_may(a, b))
+        self.assertFalse(sk.cung_may(MAY_A, MAY_B))
+
+    def test_secret_da_co(self):
+        sk.kho_tao(self.kho, self.tam)
+        _, bc = sk.kho_kiem(self.kho, self.tam, MAY_B)
+        self.secret = {sk.SECRET_PW: "cu"}
+        with self.assertRaises(SystemExit):
+            sk.kho_dat_secret(self.kho, self.tam, bc, MAY_A)
+        (self.kho / sk.TEN_TRONG_KHO).unlink()
+        with self.assertRaises(SystemExit):
+            sk.kho_tao(self.kho, self.tam)
+        self.assertEqual((self.secret, list(self.kho.iterdir())), ({sk.SECRET_PW: "cu"}, []))
+
+    def test_khoa_trong_kho_khong_khop(self):
+        (self.kho / sk.TEN_TRONG_KHO).write_text(json.dumps({"key": "KHOA-2", "password": "x", "public_key": "PUB-1"}))
+        with self.assertRaises(SystemExit):
+            sk.kho_kiem(self.kho, self.tam, MAY_B)
+
+    def test_chi_nhan_thu_muc_kho_trong_ram(self):
+        with mock.patch.dict(os.environ):
+            os.environ.pop("KHO_RA", None)
+            with self.assertRaises(SystemExit):
+                sk.thu_muc_kho("KHO_RA")
+            os.environ["KHO_RA"] = str(self.kho)
+            with self.assertRaises(SystemExit) as e:
+                sk.thu_muc_kho("KHO_RA")
+            self.assertIn("RAM", str(e.exception))
 
 
 if __name__ == "__main__":
