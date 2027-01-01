@@ -53,6 +53,8 @@ App chỉ nhận gói cập nhật ký bằng đúng một khoá minisign, ghim 
    - Chủ dự án Publish, `MUST` sau khi `tsumind.com` đã phục vụ tuyên bố mới: tuyên bố cũ nói bản ký khoá khác là không chính thức.
 4. Đóng băng kênh cũ chỉ khi đã nâng cấp thật đạt từ bản đầu tiên ghim khoá mới lên bản kế tiếp: app cũ sẽ dừng ở bản ghi trong
    `frozen_at`, nên bản đó phải tự cập nhật được. Trước lúc ấy cứ phát hành bình thường, mỗi bản ký hai khoá. Các việc:
+   - Hạn chót 31/03/2027 (`retire_date` trong tuyên bố đã công bố). Chưa đóng băng được trước hạn thì `MUST` ký lại tuyên bố với ngày mới trước hạn đó.
+   - Sửa tuyên bố thì xoá `tsucwico.json.tsucwico-updater-2026b.sig` và `tsucwico.json.sigstore.json` trong cùng PR rồi mới ký lại; còn chữ ký cũ thì workflow ký dừng.
    - PR: `frozen_at` bằng thẻ đã thử; tuyên bố chuyển khoá cũ sang `retired`, `retire_date` là ngày thật, rồi ký lại. Sau đó gỡ secret khoá cũ khỏi Environment `ky-updater`, gửi phiếu `WEB`.
 5. Cần mở lại kênh cũ (bản đóng băng có lỗi): đặt lại secret khoá cũ bằng `scripts/ky-updater.sh --day-ci`, đưa `frozen_at` về
    `null`, phát hành bản mới. Việc này `MUST` kèm tuyên bố ký lại. Vì vậy `MUST` giữ gói `age` của khoá cũ sau khi gỡ secret.

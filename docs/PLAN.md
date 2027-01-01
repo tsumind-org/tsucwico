@@ -307,6 +307,15 @@ Nghiệm thu: `check-logo-nen.py` đạt; ảnh vàng cập nhật; axe 0.
   `templates/lien-tuc-khoa/ky-tuyen-bo-tauri.yml`; `kiem-lien-tuc-khoa.py` thoát 0 ⇒ phiếu `WEB`
 - [x] KHÔNG xoay/đổi khoá ký
 
+## Phase KU1 - Đổi khoá ký cập nhật sang 2026B (ADR-0006, HẠN 31/03/2027)
+
+- [x] Sinh khoá, ghim vào app, ký hai kênh trong CI
+- [ ] Ký tuyên bố `v: 2`, đưa chữ ký vào repo, `tsumind.com` phục vụ tuyên bố mới
+- [ ] Thử nâng cấp trên Windows từ 26.11.1002 và 26.8.1901, 👤 Publish bản đầu ghim khoá mới
+- [ ] Nâng cấp thật đạt lên bản kế, rồi đóng băng kênh cũ (ADR-0006 bước 4). Trước 31/03/2027 chưa xong thì ký lại tuyên bố với ngày mới
+
+Nghiệm thu: bản cũ nhất đã phát hành nâng cấp được tới bản mới nhất; secret khoá cũ đã gỡ khỏi Environment.
+
 ## Phase TK1 - Token nền tảng theo ADR-0003/ADR-0031
 
 - [x] (chỉ còn hai secret ở Environment `production`) Liệt kê chỗ đọc token (grep TÊN tệp/biến); xếp tầng, ghi `AGENTS.md` B.1 "Token nền tảng"
