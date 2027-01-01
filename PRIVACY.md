@@ -6,7 +6,7 @@ tin đăng nhập cũ còn trên máy.
 ## Tóm tắt
 
 - Kết quả quét ở lại trên máy của bạn.
-- Không có tài khoản, không đo lường, không quảng cáo.
+- Không có tài khoản, không đo lường.
 - Ứng dụng chỉ dùng mạng để kiểm và tải bản cập nhật có chữ ký.
 
 ## Ứng dụng đọc gì

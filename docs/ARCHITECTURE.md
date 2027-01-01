@@ -77,7 +77,7 @@ Bố cục trang chủ (`website/src/pages/index.astro`), khác trang chủ sả
 - **Kiểu hero**: chữ bên trái + ảnh chụp màn quét thật (`scan-*-vi`, sáng/tối) trên nền hoạ tiết `luoi-quet` (lưới quét) - không thiết bị
   nghiêng, không video nền.
 - **Thứ tự khối**: Ba lớp bảo vệ (số liệu CSDL an toàn) → Sáu nơi Windows giấu phần mềm → Bốn bước gỡ → Video 90 giây (phụ đề) → Từng bước
-  nhìn thấy được (ảnh theo tính năng) → Nền tảng + tải về → Mã nguồn mở, chạy ngoại tuyến.
+  nhìn thấy được (ảnh theo tính năng) → Nền tảng + tải về → Giấy phép MIT, chạy ngoại tuyến.
 - **Điểm nhấn**: "đường lui" trước mỗi lần gỡ (điểm khôi phục + sao lưu `.reg`), chặn cứng thành phần hệ thống; trang riêng `/security/`,
   `/database/`, `/cli/`, `/tuning/`, `/changelog/`.
 

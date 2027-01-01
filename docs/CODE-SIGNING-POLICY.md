@@ -54,8 +54,8 @@ Details of both: [`SIGNING.md`](SIGNING.md).
 ### Code signing provider
 
 An application has been made to the [SignPath
-Foundation](https://signpath.org/), which provides free code signing
-certificates to qualifying open-source projects. Until it is accepted,
+Foundation](https://signpath.org/), which provides code signing
+certificates to qualifying projects. Until it is accepted,
 released installers are **unsigned** and Windows SmartScreen warns on first
 run - this is stated in the release notes rather than left for users to
 discover.

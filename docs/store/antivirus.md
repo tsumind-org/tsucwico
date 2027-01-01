@@ -35,7 +35,7 @@ Rà `crates/cwico-cli`, `crates/cwico-win`, `crates/cwico-core`:
   System Restore, Storage/FileSystem, Shell - đúng chức năng "rà quét phần mềm/dịch vụ/tác vụ/mục khởi động và gỡ mục người dùng
   chọn, tạo điểm khôi phục trước khi đổi". Tổ hợp này + tệp đã `strip` là lý do có thể khiến mô hình học máy gắn nhãn `Spy`/grayware.
 
-**Mô tả sản phẩm (tiếng Anh, để gửi hãng):** TsuCwico is an open-source (MIT) Windows debloater and software removal
+**Mô tả sản phẩm (tiếng Anh, để gửi hãng):** TsuCwico is an MIT-licensed Windows debloater and software removal
 tool: it lists installed programs, UWP/AppX packages, services, scheduled tasks and startup entries. It uninstalls
 programs and packages, disables services and tasks, and removes startup entries, only for the items the user selects.
 Before such a run it creates a System Restore point and exports the affected registry keys by default. The desktop app
