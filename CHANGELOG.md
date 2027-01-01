@@ -21,7 +21,7 @@ Older releases were tagged `tsudev-cwico-v26.8.19` (= `26.8.1901`) and
 
 ## Unreleased
 
-## v26.12.3101 - 31/12/2026
+## v27.1.0101 - 01/01/2027
 
 TsuCwico là tên mới của tsudev-cwico.
 
@@ -36,6 +36,7 @@ TsuCwico là tên mới của tsudev-cwico.
 
 - Nút cập nhật xin quyền quản trị một lần, tự tải gói, kiểm chữ ký lại rồi chạy từ thư mục chỉ quản trị viên ghi được. Gói ký
   cho phiên bản khác hoặc cũ hơn bị từ chối. App không cài trong Program Files thì phải tải tay.
+- Thay khoá ký gói cập nhật. Từ bản này app chỉ nhận gói ký bằng khoá mới; bản cũ vẫn cập nhật lên được như thường.
 - Khi đang tải có nút Huỷ. Tải lỗi thì app nói rõ lý do, cho thử lại hoặc tải tay. Cập nhật xong app mở lại đúng thẻ đang xem.
 - Chỉ còn một bộ cài. Bản cài từ tệp MSI hoặc bản mang tên cũ được nâng cấp tại chỗ, giữ nguyên cài đặt và bản sao lưu.
   Lối tắt trong Start Menu chuyển vào nhóm TsuMIND.

@@ -80,7 +80,7 @@ affairs that might change quietly:
 ### The one network request
 
 On startup the application fetches
-`https://github.com/tsumind-org/tsucwico/releases/latest/download/latest.json`
+`https://github.com/tsumind-org/tsucwico/releases/latest/download/latest-2026b.json`
 to learn whether a newer release exists. This is a static file on GitHub's
 CDN. The request carries nothing about the user or their machine beyond what
 any HTTP request unavoidably reveals to the server serving it - GitHub's
