@@ -99,7 +99,7 @@ Mỗi việc ghi `[OWNER]` vào STATE kèm lệnh một dòng, rồi làm việc
 | Tạo/xoay token nền tảng | ADR-0003, ADR-0007 | `tsu-kv dat-khoa <bo>` |
 | Khoá ký ngoại tuyến (minisign, keystore) | D-06 | theo `templates/lien-tuc-khoa/README.md` |
 | Biểu mẫu cửa hàng cần đăng nhập, 2FA, thanh toán | cần người | theo `STORE_SUBMISSION.md` |
-| Áp mẫu quyền, cài lại bản sao hook/công cụ | 12.9 | `python3 ~/projects/tsudev-standards/tsudev-standards/scripts/agent-hooks/ap-mau-quyen.py --ghi` (LO-0016: chạy bản trong repo; bản sao ở `~/.claude/hooks/` từ `13.41.0` tự dò về repo) |
+| Áp mẫu quyền, cài lại bản sao hook/công cụ | 12.9 | `python3 ~/projects/tsumind-org/tsumind-standards/scripts/agent-hooks/ap-mau-quyen.py --ghi` (LO-0016: chạy bản trong repo; bản sao ở `~/.claude/hooks/` từ `13.41.0` tự dò về repo) |
 | PR/lượt chạy của tài khoản ngoài máy | ADR-0020 2.3.1 | duyệt tay sau khi đọc |
 
 ### 2.5. Bổ sung 05/12/2026 (`XD-0008`, `13.41.0`): toàn quyền duyệt PR, Dependabot, cảnh báo bảo mật

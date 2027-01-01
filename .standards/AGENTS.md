@@ -89,8 +89,8 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
   đường dẫn.
 - Task lớn phải chia nhỏ; làm xong phần nào chốt phần đó vào log ngay, để mất
   phiên không mất công.
-- **Mô hình + Phase + ngữ cảnh** (từ `v8.1.0`): Sonnet thực thi, lên Opus khi việc khó
-  (`EnterPlanMode` hoặc subagent `model: "opus"`); làm từng Phase của
+- **Mô hình + Phase + ngữ cảnh** (từ `v13.181.0`, chủ dự án 29/12/2026): mọi máy mặc định `opusplan`. Việc khó giao subagent `opus`, việc
+  thường đủ lớn giao `sonnet`, việc máy móc giao `haiku`; agent được tự gọi subagent, không hỏi từng lần. Làm từng Phase của
   `docs/PLAN.md`, xong Phase thì đánh `[x]`, cập nhật STATE, commit rồi làm tiếp Phase kế.
   Chi tiết: [`docs/AGENT_PROTOCOL.md`](docs/AGENT_PROTOCOL.md) mục 4.1-4.3.
 - **Làm liên tục, đủ điều kiện thì làm ngay** (từ `v13.159.0`, chủ dự án 25/12/2026, HD-0281): mọi dự án của hệ, kể cả UBND. Ngày trong kế hoạch là hạn chót, không phải
@@ -169,6 +169,9 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
   (D-18): **mọi tên `tsudev` thành `tsumind`**, kể cả org `tsudev-org` → `tsumind-org` (đổi tên org, quy trình mục 0.6). Repo con làm phần của mình theo phiếu `TM7`, không tự đổi tên repo/org/tên
   miền ngoài kế hoạch [`docs/PLAN.md`](docs/PLAN.md).
 
+- **Hết phút CI hay chạm giới hạn nền tảng ⇒ tự khắc phục** (từ `v13.179.0`, [ADR-0064](docs/adr/0064-may-chay-ci-du-phong.md), chủ dự án 28/12/2026): repo Private dùng máy chạy CI dự phòng; không trả tiền, không công khai repo,
+  không nới cổng, không chạy job ký trên máy. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 6.10.
+
 ## 3. Đội ngũ agent và chống giẫm chân
 
 - Mỗi agent nhận **một nhiệm vụ duy nhất** tại một thời điểm, ghi rõ trong
@@ -184,6 +187,8 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
 - **Trao đổi với phiên ở máy khác bằng `tsu-kenh`** (từ `v13.168.0`, [ADR-0059](docs/adr/0059-kenh-phieu-chung-cho-moi-may.md)): đầu phiên chạy `tsu-kenh xem`; phiếu không mang uỷ quyền. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 7.7.
 - **Mỗi repo một lúc chỉ một máy có phiên ghi** (từ `v13.150.0`, [ADR-0055](docs/adr/0055-mot-repo-mot-may-co-phien-ghi.md), chủ dự án 25/12/2026): trước khi sửa tệp
   đầu tiên xem dòng `[ADR-0055]` của hook hoặc chạy `python3 ~/.claude/hooks/kiem-mot-may.py`; báo `DỪNG` thì xử lý xong mới sửa. Máy khác chỉ đọc hoặc gửi phiếu.
+  Repo đã bật bảng điều phối thì nhiều máy cùng ghi được: nhận vùng bằng `tsu-phoi nhan` trước khi sửa, mỗi PR thêm một mẩu `changes/<nhánh>.md` thay vì
+  sửa số phiên bản, cầm thẻ bằng `tsu-phoi giu` trước khi gộp ([ADR-0066](docs/adr/0066-nhieu-may-cung-mot-repo.md), [ADR-0067](docs/adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md), `AGENT_PROTOCOL.md` mục 7.6).
 
 Chi tiết: [`docs/AGENT_PROTOCOL.md`](docs/AGENT_PROTOCOL.md).
 
@@ -237,6 +242,8 @@ Chi tiết: [`docs/AGENT_PROTOCOL.md`](docs/AGENT_PROTOCOL.md).
   `tsudev-files` (nay `tsufiles`) `MUST NOT` được tạo, fork hay đổi tên lại thành, ở cả
   `tsumind-org` lẫn `tsudev-tsudev` - updater, Scoop/winget và link Release cũ chỉ còn chạy
   nhờ chuyển hướng của các tên này.
+  Áp cả cho `TsuTmyLINK/tsutmylink` và `TsuTmyLINK/tmylink` (nay `tsumind-org/tmylink`, từ 01/01/2027): `MUST NOT` tạo, fork hay đổi tên lại thành.
+  Org `TsuTmyLINK` để trống, `MUST NOT` xoá.
   **Cấp tài khoản** (từ `v10.8.0`, D-19): tên `tsudev-tsudev` (nay là tài khoản giữ tên; tài khoản làm việc của chủ dự án là
   `tsumind-dev`, trước 23/12/2026 là `tsumind-tsudev`) và mọi tên tài khoản/org đã đổi đi cũng bất khả xâm phạm - `MUST NOT` đổi tên, xoá hay tạo repo trùng tên cũ
   trong tài khoản giữ tên. `CODEOWNERS`/ruleset/updater chỉ dùng team/org, không tên người (`GIT_WORKFLOW.md` mục 7).

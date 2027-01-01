@@ -4,7 +4,7 @@
 Đầu phiên agent chỉ cần bảng này, không phải đọc cả STATE. Cách dùng (chạy ở gốc repo):
   luu-y.py              in bảng
   luu-y.py --kiem       kiểm khuôn: tối đa 6 dòng, mỗi dòng 300 ký tự; nhắc khi STATE quá dài
-  luu-y.py --tim <chữ>  tìm (không phân biệt hoa thường) trong STATE, STATE_LUU_TRU, PLAN và mọi phiếu
+  luu-y.py --tim <chữ>  tìm (không phân biệt hoa thường) trong STATE, nhật ký từng máy, STATE_LUU_TRU, PLAN và mọi phiếu
 Mã thoát: 0 đạt/có kết quả, 1 sai khuôn/không thấy, 2 không đọc được. STATE chưa có bảng: --kiem trả 0 kèm LƯU Ý.
 """
 import glob
@@ -40,7 +40,7 @@ def doc(goc, tep="logs/STATE.md"):
 
 def tim(goc, chu):
     ra = []
-    for t in ["logs/STATE.md", "logs/STATE_LUU_TRU.md", *sorted(glob.glob("docs/PLAN*.md", root_dir=goc)),
+    for t in ["logs/STATE.md", *sorted(glob.glob("logs/state/*.md", root_dir=goc)), "logs/STATE_LUU_TRU.md", *sorted(glob.glob("docs/PLAN*.md", root_dir=goc)),
               *sorted(glob.glob("logs/handover/*.md", root_dir=goc), reverse=True)]:
         if os.path.isfile(os.path.join(goc, t)):
             for i, d in enumerate(doc(goc, t).splitlines(), 1):

@@ -27,15 +27,17 @@ concurrency:
 jobs:
   nang:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40 # 3 kênh × (3 lần thử lại × 120 giây + chờ HTTP) + lượt latest_pre
+    timeout-minutes: 50 # 3 kênh × (3 lần thử lại × 120 giây + chờ HTTP) + lượt latest_pre
     environment: versions
+    permissions:
+      contents: read
+      id-token: write # token OIDC ngắn hạn để nâng bản kê, không giữ bí mật dài hạn
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Nâng latest các kênh đã có bản
         env:
-          TSU_VERSIONS_TOKEN: ${{ secrets.TSU_VERSIONS_TOKEN }}
           GH_TOKEN: ${{ github.token }}
           INPUT_VERSION: ${{ inputs.version }}
           TAG: ${{ github.event.release.tag_name }}
@@ -46,7 +48,6 @@ jobs:
       - name: Bù latest_pre - pre-release -beta.N mới nhất (HD-0212)
         if: ${{ !cancelled() && github.event_name != 'release' && inputs.version == '' }}
         env:
-          TSU_VERSIONS_TOKEN: ${{ secrets.TSU_VERSIONS_TOKEN }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail

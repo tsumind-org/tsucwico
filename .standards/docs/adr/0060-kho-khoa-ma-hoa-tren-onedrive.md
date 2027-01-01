@@ -39,6 +39,7 @@ chưa có bản sao nào. Hỏng ổ cứng là mất khoá ký, tức mất kh�
    Hai loại khoá này `MUST NOT` nằm trên OneDrive. Danh sách máy được tin nằm trên từng máy, không đọc từ OneDrive.
 5. **Chống thay tệp**: mỗi tệp có chữ ký của máy ghi, ký cả đường dẫn. Chữ ký sai, máy lạ, mất bản mới nhất, hoặc hai tệp cùng số bản thì công cụ dừng, không tự chọn bản khác.
    **Giới hạn**: chỉ máy đã từng thấy bản mới nhất mới biết là nó bị mất. Máy mới, hoặc máy chưa thấy bản đó, sẽ dùng bản cũ hơn mà không báo. Việc cần chắc là bản mới thì đối chiếu số bản với máy ghi.
+   Chữ ký chỉ chứng minh máy nào ghi, không chứng minh đó là khoá của sản phẩm: `doi-chieu` suy phần công khai từ khoá riêng rồi so với bản đã phát hành (`v13.192.0`).
 6. **Chỉ thêm**: thay khoá là thêm bản mới, bản cũ được giữ. Công cụ không có lệnh xoá.
 7. **Token**: Bitwarden (`tsu-kv`) vẫn là nguồn gốc của token đã có ở đó, vì thu hồi tập trung và có nhật ký. Kho này giữ bản dự phòng, và là nguồn gốc của token chưa có trong Bitwarden. Kho Bitwarden
    không truy cập được thì agent `MAY` lấy từ kho này. Xoay token thì cập nhật cả hai nơi trước khi thu hồi token cũ.

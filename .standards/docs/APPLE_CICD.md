@@ -211,7 +211,7 @@ Chạy script từ **bản sao trung tâm** của bộ quy ước (registry nằ
 `.standards/scripts/apple/` nhưng KHÔNG sửa registry ở đó):
 
 ```bash
-STD=~/projects/tsudev-standards/tsudev-standards
+STD=~/projects/tsumind-org/tsumind-standards
 git -C "$STD" pull --ff-only
 bash -n "$STD/scripts/apple/setup_apple_signing.sh" && "$STD/scripts/apple/setup_apple_signing.sh" doctor
 ```
@@ -251,7 +251,7 @@ iOS. Thêm/sửa dòng ⇒ PR bộ quy ước, chủ dự án xác nhận Bundle
 ### 7.5. Cách dùng (đúng thứ tự)
 
 ```bash
-S=~/projects/tsudev-standards/tsudev-standards/scripts/apple/setup_apple_signing.sh
+S=~/projects/tsumind-org/tsumind-standards/scripts/apple/setup_apple_signing.sh
 KEY_ID=ABCDE12345                                                  # 👤 đọc ở App Store Connect (H2) - thay giá trị
 ISSUER_ID=00000000-0000-0000-0000-000000000000                     # 👤 (H2) - thay giá trị
 $S doctor                                                          # công cụ, đồng hồ, gh
@@ -368,7 +368,7 @@ Khoá **phải có mặt** (workflow chặn nếu thiếu) để TestFlight khô
 **Phase 3 - Pilot (1 repo).** Đề xuất **sound-db** (không phần mở rộng, không quyền đặc biệt). Lotus-share để sau khi multicast được duyệt (AP1 mục 4.3 gợi ý lotus trước - đổi vì chờ duyệt multicast lâu; 👤 có thể chọn khác).
 
 ```bash
-S=~/projects/tsudev-standards/tsudev-standards/scripts/apple/setup_apple_signing.sh; R=tsumind-org/sound-db
+S=~/projects/tsumind-org/tsumind-standards/scripts/apple/setup_apple_signing.sh; R=tsumind-org/sound-db
 # (a) mục 9 cho repo (PrivacyInfo, khai mã hoá) - PR riêng, CI apple.yml xanh
 $S register-bundles --repos $R            # 👤 tạo App Record nếu chưa có
 $S push --repos $R && $S verify --repos $R
@@ -525,7 +525,7 @@ Cho website TsuMIND (`*.tsumind.com`) và bản web của app. Trước H1 đây
 ## PHỤ LỤC C - LỆNH NHANH
 
 ```bash
-S=~/projects/tsudev-standards/tsudev-standards/scripts/apple/setup_apple_signing.sh
+S=~/projects/tsumind-org/tsumind-standards/scripts/apple/setup_apple_signing.sh
 R=tsumind-org/sound-db; MA=sounddb; RUN=1234567890                    # thay theo repo / lần chạy
 $S doctor; $S status
 $S push --dry-run; $S verify

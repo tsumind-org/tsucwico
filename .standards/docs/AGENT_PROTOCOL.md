@@ -1,9 +1,16 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.61.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.67.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
+> **v2.64.0** (31/12/2026, bộ quy ước v13.186.0, ADR-0059): mục 7.7 - nghe mỗi 15 giây, `--cho` báo máy nhận có phiên đang nghe, vòng trao đổi gần thời gian thực.
+> **v2.67.0** (01/01/2027, bộ quy ước v13.196.0, [ADR-0067](adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md)): mục 1, 7.6 - mẩu thay đổi, nhật ký từng máy, điều kiện mở nhiều máy.
+> **v2.66.0** (01/01/2027, bộ quy ước v13.195.0, [ADR-0066](adr/0066-nhieu-may-cung-mot-repo.md)): mục 7.6, 7.8 - nhiều máy cùng làm một repo bằng `tsu-phoi`.
+> **v2.65.0** (01/01/2027, bộ quy ước v13.194.0, ADR-0065): mục 7.8 - tên và vai của phiên.
+>
+> **v2.63.0** (30/12/2026, bộ quy ước v13.184.0, ADR-0040 mục 2.7): mục 7.4 điểm 9 - kéo mọi repo hằng ngày bằng `keo-moi-repo.sh`.
+> **v2.62.0** (29/12/2026, bộ quy ước v13.181.0, HD-0314): mục 4.1 - chọn mô hình hai chiều, uỷ quyền tự gọi subagent, mọi máy mặc định `opusplan`.
 > **v2.61.0** (28/12/2026, bộ quy ước v13.177.0, [ADR-0062](adr/0062-khong-chu-dong-gui-ho-so-va-quyen-so-huu.md)): mục 6.9 - không chủ động gửi hồ sơ cho cơ quan nhà nước.
 > **v2.60.0** (28/12/2026, bộ quy ước v13.175.0, [ADR-0061](adr/0061-claude-md-di-cung-repo-bo-tang-owner.md)): mục 4.3 - ngưỡng nén theo từng mô hình, `CLAUDE.md` bắt buộc ở gốc repo; mục 4.1 - mô hình do chủ dự án chọn theo máy.
 > **v2.59.0** (27/12/2026, bộ quy ước v13.170.0): mục 4.3 - ngưỡng tự nén giảm từ 300K xuống 200K token.
@@ -150,11 +157,14 @@
 
 | File | Vai trò | Ai ghi |
 | --- | --- | --- |
-| `logs/STATE.md` | Hàng đợi việc, việc đang làm, việc đã xong, quyết định quan trọng | Mọi phiên, đầu và cuối |
+| `logs/STATE.md` | Bảng lưu ý, hàng đợi việc, quyết định quan trọng | Mọi phiên, đầu và cuối; repo nhiều máy: chỉ nhánh cầm thẻ gộp |
+| `logs/state/<nhãn máy>.md` | Repo nhiều máy: việc đang làm, việc đã xong, bước tiếp của riêng máy đó, mục mới ở đầu | Chỉ máy đó |
 | `logs/LOCKS.md` | File nào đang bị ai khóa | Người/agent trước khi sửa file |
 | `logs/handover/` | Phiếu bàn giao giữa các phiên | Phiên sắp kết thúc |
 
-Cả ba `MUST` được commit vào repo. Chúng là bộ nhớ chung của dự án, không phải
+Ở repo nhiều máy, mọi chỗ trong bộ quy ước bảo "ghi `STATE.md`" (mỗi mốc, mỗi Phase, khi đóng phiên) hiểu là ghi `logs/state/<nhãn máy>.md` khi chưa cầm thẻ gộp.
+
+Tất cả `MUST` được commit vào repo. Chúng là bộ nhớ chung của dự án, không phải
 file tạm.
 
 ## 2. Mở phiên
@@ -231,29 +241,40 @@ hiện hoặc từ chối có lý do, và ghi kết quả vào chính phiếu đ
 - Task lớn `MUST` chia nhỏ. Làm xong phần nào chốt phần đó vào log ngay, để mất
   phiên không mất công.
 
-### 4.1. Chọn mô hình theo độ khó (MUST - chủ dự án 26/11/2026)
+### 4.1. Chọn mô hình theo độ khó (MUST - chủ dự án 26/11/2026, 29/12/2026)
 
-Chủ dự án chọn mô hình cho từng máy. Mặc định khuyên dùng là `opusplan`: **Plan Mode dùng Opus, thực thi dùng
-Sonnet**, subagent mặc định Sonnet. Máy đặt Opus cho cả phiên thì bỏ qua các bước "lên Opus" dưới đây. Mục tiêu: chi phí thấp nhất mà **không hạ chất lượng** - đúng mô hình cho đúng việc.
+Mặc định của **mọi máy** làm dự án TsuMIND và UBND là `opusplan`: Plan Mode dùng Opus, thực thi dùng Sonnet. Công cụ áp cấu hình máy đặt sẵn
+(chủ dự án áp mẫu một lần mỗi máy, `SECURITY_BASELINE.md` mục 12.9), không cần gõ `/model`. Mục tiêu: đỡ tốn hạn mức mà **không hạ chất lượng**.
 
 | Việc | Mô hình |
 | --- | --- |
-| Thực thi Phase đã có kế hoạch, lỗi rõ nguyên nhân, test, tài liệu | Sonnet (mặc định) |
-| Kiến trúc, ADR, lập hoặc sửa `docs/PLAN.md` | **Opus** |
-| Lỗi sửa 2 lần chưa được, hoặc chưa rõ nguyên nhân | **Opus** |
-| Xung đột merge, race, đồng thời; bảo mật, mật mã, xác thực, phân quyền | **Opus** |
-| Migration hay thao tác dữ liệu production; thay đổi chạm nhiều module; rà soát trước phát hành | **Opus** |
-| Tìm kiếm rộng trong mã | subagent `Explore` (Sonnet) |
-| Việc máy móc: đổi tên hàng loạt, định dạng, sinh dữ liệu mẫu | subagent `haiku` |
+| Thực thi Phase đã có kế hoạch, lỗi rõ nguyên nhân, test, tài liệu | `sonnet` |
+| Kiến trúc, ADR, lập hoặc sửa `docs/PLAN.md` | **`opus`** |
+| Lỗi sửa 2 lần chưa được, hoặc chưa rõ nguyên nhân | **`opus`** |
+| Xung đột merge, race, đồng thời; bảo mật, mật mã, xác thực, phân quyền | **`opus`** |
+| Migration hay thao tác dữ liệu production; thay đổi chạm nhiều module; rà soát trước phát hành; rà độc lập làn C | **`opus`** |
+| Tìm kiếm rộng trong mã | subagent `Explore`, `model: "sonnet"` |
+| Việc máy móc: đổi tên hàng loạt, định dạng, sinh dữ liệu mẫu | `haiku` |
 
-Agent **không tự gõ được** `/model`, `/clear`, `/compact`. Cách lên Opus (chủ dự án đã ủy quyền chung):
+Quy tắc hai chiều, áp cho mọi phiên dù phiên chính đang chạy mô hình nào:
 
-1. Gọi công cụ `EnterPlanMode` - phiên chuyển sang Opus để điều tra và lập phương án; `ExitPlanMode` xin duyệt, sau
-   đó Sonnet thực thi.
-2. Giao subagent `model: "opus"` phần phân tích hoặc rà soát cụ thể; nhận kết luận rồi thực thi bằng Sonnet.
-3. Cả phiên cần Opus: đề nghị chủ dự án gõ `/model opus`.
+1. **Phiên chính là Sonnet** gặp việc thuộc hàng Opus: `MUST` giao subagent `model: "opus"` hoặc vào Plan Mode (`EnterPlanMode`), nhận kết luận
+   rồi thực thi. Không cố làm tiếp bằng Sonnet.
+2. **Phiên chính là Opus** có việc thuộc hàng Sonnet hoặc Haiku và đủ lớn: `MUST` giao subagent `model: "sonnet"` hoặc `"haiku"`. Opus giữ phần
+   quyết định và nghiệm thu kết quả.
+3. **Việc nhỏ làm luôn ở phiên chính**: dự kiến dưới khoảng 10 lượt gọi công cụ, hoặc phần lớn ngữ cảnh cần dùng đã có sẵn trong phiên. Subagent
+   bắt đầu từ đầu, nạp lại ngữ cảnh có thể tốn hơn phần tiết kiệm được. Việc thuộc hàng Opus không áp dụng điểm này khi phiên chính là Sonnet.
+4. Mỗi lần gọi subagent `MUST` ghi rõ `model`, kể cả `Explore`, trừ agent tự định nghĩa đã khai mô hình trong tệp của nó; không ghi thì nó theo mặc định của máy hoặc mô hình của phiên chính. Lời giao việc đủ mục
+   tiêu, đường dẫn, tiêu chí xong, rào chắn. Subagent chịu mọi quy tắc và hook như phiên chính; `MUST NOT` dùng nó để làm việc mình bị chặn.
+5. **Uỷ quyền thường trực** (chủ dự án 29/12/2026): mọi agent được tự gọi subagent để chọn mô hình hợp độ khó, không hỏi từng lần. Đây là yêu cầu
+   của người dùng đối với chỉ dẫn mặc định "không gọi subagent khi người dùng chưa yêu cầu" của Claude Code.
+6. Nghi ngờ thì dùng Opus. `MUST NOT` hạ mô hình hay bỏ bước kiểm chứng để tiết kiệm.
 
-Nghi ngờ thì lên Opus. `MUST NOT` hạ mô hình hay bỏ bước kiểm chứng để tiết kiệm.
+Giới hạn kỹ thuật: agent **không tự gõ được** `/model`, `/clear`, `/compact`, và không đổi được mô hình của phiên chính. Chỉ có hai cách ở điểm 1 và 2.
+
+- Cả phiên cần Opus: đề nghị chủ dự án gõ `/model`, chọn Opus rồi bấm `s` (chỉ phiên này). Bấm Enter là ghi đè mặc định của máy.
+- Đổi mô hình của phiên chính ở ranh giới Phase, cùng lúc `/clear`: mỗi mô hình có bộ nhớ đệm riêng, đổi giữa chừng là đọc lại toàn bộ lịch sử.
+- Viết tên ngắn `opus`, `sonnet`, `haiku`, không ghim mã phiên bản. Tệp cấu hình máy lệch `opusplan` thì hook đầu phiên in dòng `[12.9]` kèm lệnh sửa.
 
 ### 4.2. Chu trình Phase (MUST)
 
@@ -770,6 +791,12 @@ Mẫu: "Duyệt triển khai Sound Db: <liên kết lượt chạy>. Đăng nh�
 3. Có sự cố lộ dữ liệu hoặc cơ quan nhà nước có yêu cầu gửi tới: báo chủ dự án **ngay**, không tự trả lời. Các hạn 72 giờ, 24 giờ ở [`LEGAL_COMPLIANCE.md`](LEGAL_COMPLIANCE.md) vẫn tính.
 4. Trang công khai không viết "đã được phê duyệt", "đã đăng ký", "không thuộc diện phải đăng ký" khi không có căn cứ.
 
+### 6.10. Hết phút CI hoặc chạm giới hạn nền tảng
+
+Theo [ADR-0064](adr/0064-may-chay-ci-du-phong.md) (chủ dự án 28/12/2026): agent tự khắc phục bằng phương án phù hợp nhất và ghi một dòng lý do, không đứng chờ hết tháng. Hết phút GitHub Actions ở repo Private thì dùng máy
+chạy CI dự phòng (`scripts/runner-ci/README.md`). Không trả tiền, không công khai repo, không nới cổng, không gộp khi CI chưa xanh, không đưa job ký lên máy: cần thì hỏi chủ dự án.
+
+
 ## 7. Nhiều agent làm song song
 
 - Mỗi agent nhận **một nhiệm vụ duy nhất** tại một thời điểm, ghi trong
@@ -812,7 +839,7 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 
 | Mã | Sự kiện (phiên gửi `MUST` tạo phiếu) | Repo nhận |
 | --- | --- | --- |
-| `WEB` | Website sản phẩm: dựng mới, ra mắt, đổi tên/URL/tagline/`/og-image.png`/biểu tượng/màu bản sắc, đổi trạng thái nền tảng (ADR-0009), phát hành phiên bản người dùng thấy được, ngừng sản phẩm | Website chính `tsumind-org/tsumind` (thư mục máy `~/projects/tsudev`, đổi thành `~/projects/tsumind` theo `TSUMIND_MIGRATION.md`) |
+| `WEB` | Website sản phẩm: dựng mới, ra mắt, đổi tên/URL/tagline/`/og-image.png`/biểu tượng/màu bản sắc, đổi trạng thái nền tảng (ADR-0009), phát hành phiên bản người dùng thấy được, ngừng sản phẩm | Website chính `tsumind-org/tsumind` (thư mục máy `~/projects/tsumind-org/tsumind`) |
 | `KN` | Kinh nghiệm dùng lại được: lỗi khó/CI đỏ/bẫy môi trường và cách sửa, mẹo tối ưu, mẫu kiến trúc - bảo mật mà dự án khác có thể gặp | Bộ quy ước `tsumind-standards` (phiên điều phối), kèm ID AKB |
 | `XD` | Bị chặn bởi việc của repo/phiên khác (điểm 8); xung đột giữa các phiên/repo (hợp đồng API, định dạng tệp, phiên bản thư viện, tên, cổng kiểm, khoá tệp) và cách đã xử lý hoặc cần phân xử | Repo bên kia + bộ quy ước |
 | `HD` | Đổi hợp đồng dùng chung: thư viện/gói nội bộ, gói token, định dạng tệp, bản kê phiên bản, API giữa sản phẩm | Mọi repo đang dùng |
@@ -875,6 +902,8 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
    `wip/<chu-de>` (không mở PR, không `main`, không ép). Đóng phiên: `git status`, `git log --branches --not --remotes`, `git stash list` đều trống.
 7. **Tối đa 2 phiên agent cục bộ** song song trên máy chính (ADR-0042 mục 2.3); build/test nặng qua `nang`. Phần vượt xếp hàng hoặc chờ phần cloud mở lại.
 8. **Sức khoẻ ổ** (ADR-0042 mục 2.1): dòng `SMART` của tệp trạng thái máy báo lỗi tăng hoặc mòn >= 90% ⇒ dừng việc nặng, đẩy mọi nhánh, báo chủ dự án ngay.
+9. **Kéo mã hằng ngày** (từ `v13.184.0`, ADR-0040 mục 2.7): máy nào cập nhật nhiều repo cùng lúc `MUST` dùng `scripts/keo-moi-repo.sh` của repo bộ quy ước (xem trước: `--thu`). Công cụ chỉ tua nhanh nhánh
+   chính, gặp tệp sửa dở hay commit riêng thì để nguyên và báo. `MUST NOT` `reset --hard`, `stash` hộ hay chép thư mục repo giữa hai máy. Kéo từ GitHub không thay lượt sao lưu 21:00.
 
 ### 7.5. Nhắc tạo lại token, khoá (MUST - chủ dự án 24/12/2026, HD-0247, HD-0257)
 
@@ -887,13 +916,45 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 5. Tạo hoặc thay token ⇒ `so-han.py them` ngay, điền tên trên dashboard, trang quản lý và nơi thay (cột ghi chú). Hook báo sổ bị thiếu ⇒ dựng lại sổ từ tài liệu và API chỉ đọc, chỉ siêu dữ liệu.
 6. Mục này đổi lúc nhắc, không đổi chu kỳ xoay tối đa hay quy trình khi lộ khoá.
 
-### 7.6. Mỗi repo một máy có phiên ghi (MUST - chủ dự án 25/12/2026, ADR-0055, HD-0263)
+### 7.6. Nhiều máy trong một repo (MUST - chủ dự án 25/12/2026 và 01/01/2027, ADR-0055, ADR-0066)
+
+**Repo đã bật bảng điều phối** (`tsu-phoi xem` in được vùng hay thẻ của ai đó, hoặc phiên này vừa nhận vùng): nhiều máy cùng ghi được, theo đúng thứ tự sau.
+
+| Bước | Lệnh |
+| --- | --- |
+| Một lần cho mỗi bản clone | `tsu-phoi cai` |
+| Mở phiên | `tsu-kenh xem`, `tsu-phoi xem`, `kiem-mot-may.py` |
+| Nhận việc | `git switch -c <máy>/<loại>/<mô-tả> origin/main`, rồi `tsu-phoi nhan --vung "docs/**,scripts/kho/**" --viec "..."` |
+| Cần ADR mới | `tsu-phoi so-adr` |
+| Trước khi đẩy | `tsu-phoi kiem` (hook `pre-push` cũng chạy) |
+| Ghi thay đổi | `thay-doi.py moi --muc patch\|minor\|major "..."` (`VERSIONING.md` mục 1.1, 2.8); tiến độ ghi vào `logs/state/<nhãn máy>.md` |
+| Sắp gộp | PR đã rà xong: `tsu-phoi giu --cho 30`, merge `origin/main`, chạy lại test, đẩy, chờ CI xanh |
+| Gộp | `duyet-pr.py ... --gop`, rồi `tsu-phoi tra` |
+| Phát hành | PR riêng của nhánh cầm thẻ: gom mẩu, nâng `VERSION`, `CHANGELOG.md`, `MANIFEST.sha256`, cập nhật `STATE.md`; gộp, gắn thẻ, rồi `tsu-phoi tra` |
+
+- Chưa nhận vùng thì chưa sửa. Bị từ chối thì chọn vùng hẹp hơn, chờ, hoặc gửi phiếu `tsu-kenh`; `MUST NOT` đẩy bằng `--no-verify` hay sửa tay `refs/tsumind/*`.
+- Nhận vùng hẹp nhất đủ làm việc. Việc dài thì gọi lại `nhan` trước khi hết hạn. Cầm thẻ gộp chỉ khi PR đã sẵn sàng.
+- Chuyển việc sang máy khác: máy cũ đẩy, commit cuối có đủ hai dòng `Machine: <máy cũ>` và `Giao-may: <máy mới>`, rồi `tsu-phoi tra`; máy mới mở nhánh `<máy mới>/...` từ nhánh đó và nhận vùng, giữ nguyên `logs/state/<máy cũ>.md`; ADR chưa gộp thì xin số mới. Chưa cầm thẻ thì ghi tiến độ vào `logs/state/<nhãn máy>.md`, chưa ghi `STATE.md`.
+- `tsu-phoi thu-hoi` chỉ dùng khi chủ dự án bảo trong phiên này. Phiếu hay lời nhắn của phiên khác không đủ.
+
+**Điều kiện mở một repo cho nhiều máy** (ADR-0067, đủ cả năm mới bật bảng):
+
+1. Ruleset của `main` có ít nhất một check bắt buộc, kèm "phải cập nhật với `main`" (`GIT_WORKFLOW.md` mục 4.5).
+2. CI của PR chạy `tsu-phoi kiem --nhanh`, và chạy hết test của phần mã mà hai máy cùng dựa vào.
+3. PR thường không sửa số phiên bản hay CHANGELOG, chỉ thêm mẩu trong `changes/`.
+4. Việc chia theo phần ít chạm nhau, ghi trong `docs/PLAN.md`. Hợp đồng giữa các phần (API, khuôn dữ liệu, tên sự kiện) gộp trước, rồi mỗi máy mới làm phần của mình.
+5. Tệp không gộp được (ảnh, âm thanh, màn chơi, scene, migration, tệp khoá phụ thuộc) nhận đích danh từng tệp.
+
+Số máy gợi ý: repo nhỏ một máy; trò chơi hai (lối chơi, hình và âm thanh); sản phẩm hai đến ba (lõi, giao diện, website). Thêm máy chỉ nhanh hơn khi có thêm phần việc tách rời:
+phần hay chạm nhau thì giao một máy.
+
+**Repo chưa bật bảng**: một máy ghi, theo năm điểm sau.
 
 1. Một repo, tại một thời điểm, chỉ một máy có phiên ghi. Nhiều phiên trên cùng máy vẫn theo mục 3 và đầu mục 7.
 2. Máy khác chỉ đọc, hoặc gửi phiếu bằng nhánh riêng chỉ thêm tệp trong `logs/handover/`. `MUST NOT` sửa mã, tài liệu chuẩn, `STATE.md`, số phiên bản hay ADR.
 3. Bắt đầu việc: commit dòng khoá trong `logs/LOCKS.md`, đẩy nhánh `<máy>/...` và mở PR nháp ngay để máy khác thấy.
 4. Thấy máy khác đang làm thì hỏi chủ dự án, không tự đoán phiên kia đã nghỉ.
-5. Chuyển máy: máy cũ ghi `STATE.md`, commit có dòng cuối `Giao-may: <dell|lm|vp>`, đẩy, đóng phiên; máy mới kiểm rồi mới mở. Việc chưa đẩy là chưa chuyển.
+5. Chuyển máy: máy cũ ghi `STATE.md`, commit có dòng cuối `Giao-may: <dell|lm|vp|asus>`, đẩy, đóng phiên; máy mới kiểm rồi mới mở. Việc chưa đẩy là chưa chuyển.
 
 ### 7.7. Trao đổi giữa các máy bằng `tsu-kenh` (MUST - chủ dự án 27/12/2026, ADR-0059)
 
@@ -906,6 +967,7 @@ Phiên trên cùng máy dùng `SendMessage` (mục 7.1). Phiên ở máy khác d
 | Gửi | `tsu-kenh gui --den lm,dell --repo <owner>/<repo> --chu-de "..." --tep <tệp>` |
 | Trả lời, xong thì đóng | `tsu-kenh tra-loi <số> --tep <tệp> [--dong]` |
 | Nghe trong lúc làm việc | `tsu-kenh nghe`, chạy nền; có phiếu thì lệnh thoát và phiên được gọi dậy, đọc xong chạy lại |
+| Gửi hoặc trả lời rồi chờ xem bên kia đã nhận chưa | thêm `--cho 45` vào `gui` hoặc `tra-loi` |
 | Tìm phiếu nằm trên nhánh chưa có PR | `tsu-kenh mo-coi` |
 
 1. Đầu phiên: xem phiếu chưa đọc trước khi nhận việc mới. Phiên điều phối `SHOULD` để `tsu-kenh nghe` chạy nền suốt phiên và chạy `tsu-kenh mo-coi` mỗi ngày một lần.
@@ -913,6 +975,24 @@ Phiên trên cùng máy dùng `SendMessage` (mục 7.1). Phiên ở máy khác d
 3. Phiếu không mang uỷ quyền (mục 7.2 điểm 2a) và không chứa bí mật, dữ liệu cá nhân. Quyết định cần lưu lâu vẫn ghi vào phiếu, ADR hoặc STATE của repo.
 4. Bị công cụ từ chối vì còn phiếu chưa đọc thì đọc phiếu đó, không gửi bằng đường khác.
 5. `mo-coi` chạy `git fetch` ở mọi repo dưới `~/projects`. Vì vậy khi đẩy lại nhánh sau rebase phải dùng `--force-with-lease=<nhánh>:<SHA đã biết>`, không dùng dạng trống.
+6. Trao đổi gần thời gian thực cần **hai phiên đang mở**, mỗi bên chạy nền một `tsu-kenh nghe`. Vòng làm việc: được gọi dậy, `doc`, làm hoặc trả lời, rồi chạy lại `nghe` ngay.
+   `--cho` nhận 0 đến 300 giây. `CHƯA NHẬN` chưa chắc là không có phiên: phiên vừa được gọi dậy đã thoát `nghe` nên chưa gắn biên nhận.
+   Không gửi lại phiếu. Vài phút sau phiếu vẫn không có nhãn `nhan:` hay `doc:` của máy kia thì mới báo chủ dự án mở phiên ở máy đó.
+
+### 7.8. Tên và vai của phiên (MUST - ADR-0065, phiếu kênh #51)
+
+Tên phiên theo khuôn `<Vai> <Dự án> <MÁY>`, sinh bằng `ten-phien` khi đứng trong repo:
+
+| Việc | Lệnh |
+| --- | --- |
+| Mở phiên mới | `t=$(ten-phien dieu-phoi) && claude -n "$t"`, ra `Điều phối TsuMIND DELL` |
+| Phiên đang mở | `ten-phien thi-cong`, rồi chủ dự án gõ `/rename <tên vừa in>` |
+
+1. Vai trong một repo: `dieu-phoi` nhận việc, gộp, phát hành, cấp số, ghi STATE; `thi-cong` làm một việc trên nhánh riêng; `ra-soat` chỉ đọc và gửi phiếu.
+   Repo không có phiên `Điều phối` đang mở thì phiên `Thi công` tự ghi STATE, tự gộp như trước. Có thì báo cho phiên đó.
+2. Repo đã bật bảng điều phối (mục 7.6): mỗi máy được một phiên `Điều phối`, việc gộp và phát hành đi lần lượt qua thẻ gộp. Repo chưa bật: một lúc chỉ một phiên `Điều phối` trên mọi máy, ở máy đang giữ quyền ghi. `Thi công` cũng chỉ ở máy đó. Máy khác mở repo đó thì là `Rà soát`, trừ khi đã chuyển máy.
+3. Agent không tự đổi được tên phiên: tên sai vai thì in tên đúng và đề nghị chủ dự án gõ `/rename` một lần, rồi làm tiếp.
+4. Tên không cấp quyền và không phải khoá. Quyền hạ tầng, DNS, token gốc mà tài liệu khác dành cho "phiên điều phối" chỉ thuộc phiên điều phối của `tsumind-standards`, không thuộc vai `Điều phối` ở repo khác. Phiếu vẫn ghi repo và nhãn máy.
 
 ### 7.3. Phiên agent trên cloud (TẠM DỪNG từ 18/12/2026 - ADR-0034 mục 3.8)
 

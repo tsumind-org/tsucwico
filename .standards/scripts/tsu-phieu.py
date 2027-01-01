@@ -5,7 +5,7 @@ Mã phiếu: `<LOAI>-<NNNN>` (vd. `HD-0042`), số tuần tự TOÀN HỆ theo t
 từng repo: `<LOAI>-<NNNN>.<repo>`. Tệp: `logs/handover/YYYYMMDD_<MÃ>_<chu-de>.md`. Phiên không có sổ (máy khác, đám mây):
 mã tạm `<LOAI>-T<4 ký tự Crockford base32>`, đổi sang số chính bằng `chinh-thuc` khi về máy agent.
 
-Mỗi máy một dãy số riêng (XD-0100): số chia 4 dư 1 = vp, 2 = dell, 3 = lm. Hai máy cấp cùng lúc không trùng. Nhãn máy:
+Mỗi máy một dãy số riêng (XD-0100): số chia 4 dư 1 = vp, 2 = dell, 3 = lm, 0 = asus. Hai máy cấp cùng lúc không trùng. Nhãn máy:
 `git config --global tsumind.may <nhãn>` (ADR-0055).
 
 Cấp mã luôn `git fetch` mọi repo của máy trước (ADR-0055, HD-0263). Repo nhận không fetch được: `moi` cấp mã tạm, lệnh khác dừng (mã 2).
@@ -275,8 +275,8 @@ def so_hoac_dung(root: Path, loai: str) -> int:
     return so
 
 
-DU_MAY = {"vp": 1, "dell": 2, "lm": 3}  # số dư khi chia 4; dư 0 để dành cho máy thứ tư. MUST NOT đổi số của máy đã có
-MAY_THEO_TEN = {"tsumind-dev": "vp"}  # giữ khớp agent-hooks/kiem-mot-may.py
+DU_MAY = {"vp": 1, "dell": 2, "lm": 3, "asus": 0}  # số dư khi chia 4, đã dùng hết: thêm máy thứ năm phải đổi cách chia. MUST NOT đổi số của máy đã có
+MAY_THEO_TEN = {"tsumind-dev": "vp", "tsumind-dell": "dell"}  # giữ khớp agent-hooks/kiem-mot-may.py
 
 
 def nhan_may() -> str:
@@ -292,7 +292,7 @@ def so_ke(best: int) -> int:
     may = nhan_may()
     n = best + 1
     if may not in DU_MAY:
-        print("LƯU Ý: máy chưa khai nhãn nên số có thể trùng máy khác - chạy `git config --global tsumind.may dell|lm|vp`.", file=sys.stderr)
+        print("LƯU Ý: máy chưa khai nhãn nên số có thể trùng máy khác - chạy `git config --global tsumind.may dell|lm|vp|asus`.", file=sys.stderr)
         return n
     return n + (DU_MAY[may] - n) % 4
 

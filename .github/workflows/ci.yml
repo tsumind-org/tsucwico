@@ -141,6 +141,22 @@ jobs:
           cache: npm
           cache-dependency-path: ui/package-lock.json
 
+      # release.yml chạy các cổng này trên Windows, sau khi đã gắn thẻ. Chạy trước ở đây để lỗi chỉ có trên Windows
+      # (dấu `\` trong đường dẫn, bảng mã) lộ ra trong PR: lượt v27.1.0101 hỏng vì vậy.
+      - name: Cổng phát hành chạy trên Windows
+        shell: bash
+        env:
+          PYTHONUTF8: "1"
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash .standards/scripts/check-install-update.sh --root . --phat-hanh
+          semver=$(python3 tools/version.py current | grep -oE '\(semver [^)]+\)' | sed 's/(semver //;s/)//')
+          python -X utf8 -I .standards/scripts/nang-ban-ke.py --kiem-da-noi --version "$(python3 tools/version.py display "$semver")"
+          python3 tools/changelog_section.py > /dev/null
+          python3 tools/test_version.py
+          python3 tools/test_updater_feed.py
+          python3 tools/test_check_build_paths.py
+
       - run: npm --prefix ui ci
       - name: Build the front end
         # tauri-build needs `ui/dist` to exist before the Rust crate compiles.

@@ -29,8 +29,8 @@ from concurrent.futures import ThreadPoolExecutor
 CHU = r"(?:tsumind-org|tsudev-org|tsudev-tsudev|tsumind-tsudev|tsumind-dev|nguyentrangtinhsu|TsuGameLabs|TsuTmyLINK)"
 GH = re.compile(rf"(?<![\w.-])(?:[\w-]{{1,63}}\.){{0,4}}github(?:usercontent)?\.com/(?:orgs/|sponsors/|users/|repos/)?{CHU}(?![\w-])[\w./%-]*|(?<![\w-]){CHU}\.github\.io", re.I)
 # `<chủ>/<repo>` trần; `@chủ/gói` là tên gói npm, `<chủ>/tap` là tên tap Homebrew bắt buộc (ADR-0046 mục 2.1 điểm 2).
-# `TsuTmyLINK` cũng là tên sản phẩm nên chỉ tính khi theo sau là đúng tên repo.
-TRAN = re.compile(rf"(?<![\w./@-])(?!TsuTmyLINK/(?!tsutmylink(?![\w-]))){CHU}/(?!tap(?![\w-]))[\w.-]+", re.I)
+# `TsuTmyLINK` cũng là tên sản phẩm nên chỉ tính khi theo sau là đúng tên repo (`tmylink`, tên cũ `tsutmylink`).
+TRAN = re.compile(rf"(?<![\w./@-])(?!TsuTmyLINK/(?!(?:tsu)?tmylink(?![\w-]))){CHU}/(?!tap(?![\w-]))[\w.-]+", re.I)
 TAI_TEP = re.compile(r"/releases/(?:latest/)?download/")
 KHO_GOI = re.compile(rf"github\.com/{CHU}/(?:scoop-bucket|homebrew-tap)(?:\.git)?/?$", re.I)
 TRUOC_HREF = re.compile(r"""href\s*=\s*["']?\s*(?:https?:)?(?://)?$""", re.I)

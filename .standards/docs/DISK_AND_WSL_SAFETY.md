@@ -1,4 +1,4 @@
-# AN TOÀN Ổ ĐĨA, VHDX VÀ WSL - mọi sản phẩm và agent TsuMIND (v1.13.0)
+# AN TOÀN Ổ ĐĨA, VHDX VÀ WSL - mọi sản phẩm và agent TsuMIND (v1.14.0)
 
 > Bài học từ sự cố 27-28/11/2026 (phiếu `logs/handover/20261128-WR1_*`): `ext4.vhdx` của WSL bị hỏng sau một script thu nhỏ
 > VHDX chạy dở trên ổ `C:` còn 7% trống; 346 tệp giữ nguyên kích thước nhưng toàn byte 0, kể cả object git cũ hàng tháng.
@@ -7,7 +7,7 @@
 
 | Mục | Nội dung |
 | --- | --- |
-| **Phiên bản** | 1.13.0 (25/12/2026, bộ quy ước v13.150.0, KN-0075: mục 8 gỡ phần mềm Windows). 1.12.0 (24/12/2026, bộ quy ước v13.137.0, KN-0073 từ ubnd: mục 6.4 thêm dọn scratchpad và dịch vụ thử, mục 6.5 đo thay vì đoán, công cụ `thu-muc-tam.py`). 1.9.1 (23/12/2026, bộ quy ước v13.118.0, LO-0064: mục 6.6 rào chắn mới của `don-ban-build.sh`). 1.9.0 (22/12/2026, bộ quy ước v13.115.0, ADR-0042: mục 7 điểm 9-11 sức khoẻ ổ, ngân sách ghi, ảnh hệ thống) |
+| **Phiên bản** | 1.14.0 (01/01/2027, bộ quy ước v13.194.0, KN-T9G0Z: D2 điểm 6, mục 8). 1.13.0 (25/12/2026, bộ quy ước v13.150.0, KN-0075: mục 8 gỡ phần mềm Windows). 1.12.0 (24/12/2026, bộ quy ước v13.137.0, KN-0073 từ ubnd: mục 6.4 thêm dọn scratchpad và dịch vụ thử, mục 6.5 đo thay vì đoán, công cụ `thu-muc-tam.py`). 1.9.1 (23/12/2026, bộ quy ước v13.118.0, LO-0064: mục 6.6 rào chắn mới của `don-ban-build.sh`). 1.9.0 (22/12/2026, bộ quy ước v13.115.0, ADR-0042: mục 7 điểm 9-11 sức khoẻ ổ, ngân sách ghi, ảnh hệ thống) |
 | **Áp dụng** | Mã mới và bản phát hành kế tiếp của sản phẩm có thao tác ghi lên ổ đĩa/phân vùng/VHDX; mọi phiên agent; mục 5, 6 cho mọi lập trình viên, agent và máy WSL |
 | **Liên quan** | `SECURITY_BASELINE.md` mục 12.2 (bí mật lúc lưu trữ), `AGENT_PROTOCOL.md` mục 6, `TESTING_QUALITY.md` |
 
@@ -38,6 +38,14 @@ Trước mỗi thao tác `MUST` kiểm và ghi kết quả vào nhật ký:
 4. Trước thu nhỏ: `wsl --export <distro> <tệp>.tar` (hoặc bản sao lưu tương đương đã kiểm chứng).
 5. Liệt kê VHDX đang dùng: `%LOCALAPPDATA%\wsl\*\ext4.vhdx`, `%LOCALAPPDATA%\Packages\*\LocalState\ext4.vhdx` và đường dẫn trong
    `HKCU\Software\Microsoft\Windows\CurrentVersion\Lxss\*\BasePath`.
+
+6. **Chia lại ổ có chứa VHDX** (KN-T9G0Z). Quy trình ghép từ một lần làm thật và D1, D2; bản ghép **chưa chạy thử trọn vẹn**:
+   1. Chỉ đọc: bố cục phân vùng, nội dung từng ổ kể cả thùng rác, BitLocker, pagefile, app và dịch vụ trỏ tới ổ sắp xoá. Pagefile nằm trên ổ sắp xoá thì chuyển đi và khởi động lại trước.
+   2. Đủ D1, và **bắt buộc** có bản xuất distro cùng bản sao dữ liệu Windows cần giữ trên **đĩa vật lý khác hoặc máy khác**, đã đối chiếu SHA-256. Điểm khôi phục hệ thống không thay được, vì nó không cứu phân vùng đã xoá. Cắm sạc; không có DISM hay Windows Update đang chạy.
+   3. 👤 xác nhận cầm khoá khôi phục BitLocker, tắt WSL theo điểm 2, rồi tự chạy script trên Windows. Agent trong WSL không theo được từ bước này.
+   4. Ngay trước khi xoá, script kiểm lại: WSL vẫn tắt và không tiến trình nào giữ `ext4.vhdx`; số đĩa, GUID, kích thước, số thứ tự phân vùng đúng như kế hoạch; ổ sắp xoá thật sự trống. Một điều sai thì dừng, không sửa gì.
+   5. Xoá, nới, tạo lại; ghi nhật ký trước và sau. Không đụng phân vùng Recovery.
+   6. Kiểm kích thước, sức khoẻ ổ, `manage-bde -status`; mở WSL, xem nhật ký kernel có lỗi ext4 không. Ổ tạo lại có khoá BitLocker mới: chờ `Protection On` rồi mới cất dữ liệu, và cất khoá mới.
 
 ### D3. Không phụ thuộc module PowerShell dễ hỏng
 
@@ -90,7 +98,7 @@ Mỗi nguyên tắc D1-D4 sản phẩm đã cài `MUST` có test tích hợp tro
 | Mã độc | CIM `root/Microsoft/Windows/Defender` (`MSFT_MpThreatDetection`), `MpCmdRun.exe -Scan -ScanType 3 -File <đường dẫn> -DisableRemediation` | Tệp bị Defender chặn đọc ⇒ WSL báo "Invalid argument" |
 | Phần cứng | CIM `MSFT_PhysicalDisk`, `chkdsk C: /scan`, `[IO.DriveInfo]` | `Get-PhysicalDisk \| Format-Table` hỏng khi module Utility hỏng |
 | Interop | `wsl.exe` từ distro khác: output UTF-16 ⇒ `tr -d '\0'`; truyền script qua tệp trong `%TEMP%` | stdin heredoc có lúc không tới |
-| Thu hồi trước khi nén | `wsl.exe -u root --exec /usr/sbin/fstrim -av` | `--exec` không có `/usr/sbin` trong PATH: gọi `fstrim` trần báo `execvpe failed`. Trim trượt là điều kiện DỪNG, vì nén sẽ gần như không thu hồi (KN-0030) |
+| Thu hồi trước khi nén | `wsl.exe -u root --exec /usr/sbin/fstrim -av` (👤 chạy, hoặc agent khi chủ dự án cho phép: `MACHINE_REBUILD.md` mục 18 điểm 12) | `--exec` không có `/usr/sbin` trong PATH: gọi `fstrim` trần báo `execvpe failed`. Trim trượt là điều kiện DỪNG, vì nén sẽ gần như không thu hồi (KN-0030) |
 | Xuất distro | `wsl --export <distro> -` từ distro PHỤ hoặc Windows, khi distro chính đã dừng (ADR-0025 mục 3) | Lệnh **dừng distro đang chạy** ngay khi bắt đầu: xuất từ bên trong chính nó là tự giết tiến trình nhận dữ liệu + mọi phiên agent |
 
 ## 4. Phân công sản phẩm (phiếu con WR1)
@@ -269,12 +277,23 @@ Chỉ làm khi chủ dự án yêu cầu ở chính phiên đó. Lệnh và bẫ
 3. **Gỡ đúng tên, đúng đường dẫn đã duyệt**, sau khi kiểm tiến trình và dịch vụ đang chạy. `MUST NOT` gỡ theo mẫu tên, dọn registry hàng loạt, đụng `%TEMP%`, driver, VHDX hay phần mềm sao lưu.
 4. **Truy vấn lại** đúng các mục ở bước 1; xong khi kết quả rỗng.
 
+Bẫy khi gỡ và cài (KN-T9G0Z):
+
+| Triệu chứng | Cách xử lý |
+| --- | --- |
+| DISM `/StartComponentCleanup` như treo, `dism.log` đứng yên | `TiWorker` đang làm: xem `CBS.log` còn tăng không, đừng ngắt (có lần mất 19 phút) |
+| Trình gỡ trả về ngay nhưng app còn, hoặc trả mã khác 0 dù đã gỡ | Đừng tin mã thoát: chờ khoá `Uninstall` trong registry biến mất (có hạn giờ), rồi kiểm thư mục cài |
+| Gỡ xong ổ không trống thêm | Bộ cập nhật có thể để lại gói cài trong `ProgramData`: kiểm thư mục mồ côi ở bước 1 |
+| `winget` cài phông báo `No applicable installer found` | Do `--scope user`: tải bản phát hành, đối chiếu SHA-256, đăng ký phông ở HKCU; tên đăng ký có thể khác tên quen, đọc bằng `InstalledFontCollection` |
+| `grep` không in dòng nào từ log PowerShell | Tệp bị coi là nhị phân: `grep -a` |
+
 Script chạy bằng `powershell.exe -File` có chữ tiếng Việt `MUST` lưu UTF-8 có BOM (script tải về rồi chạy thẳng kiểu `irm | iex` thì không thêm BOM). `WScript.Shell` không lưu được shortcut vào thư mục có tên tiếng Việt: đặt tên không dấu.
 
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| 1.14.0 | 01/01/2027 | D2 điểm 6 chia lại ổ; mục 8 bảng bẫy khi gỡ và cài (KN-T9G0Z) |
 | 1.13.0 | 25/12/2026 | Mục 8 rà và gỡ phần mềm Windows (KN-0075) |
 | 1.11.0 | 23/12/2026 | Mục 7 điểm 5, 7: một lượt mỗi ngày khung 21 giờ, bỏ tầng nóng, chỉ phiên điều phối nhắc (ADR-0040 mục 2.6) |
 | 1.9.1 | 23/12/2026 | Mục 6.6: `don-ban-build.sh` không chạm repo lồng nhau, giữ thư mục có bí mật (LO-0064) |

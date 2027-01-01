@@ -1,8 +1,8 @@
-# SỔ TAY DỰNG LẠI MÁY CHÍNH SAU MẤT Ổ - agent và chủ dự án TsuMIND (v1.8.0)
+# SỔ TAY DỰNG LẠI MÁY CHÍNH SAU MẤT Ổ - agent và chủ dự án TsuMIND (v1.10.0)
 
 | Mục | Nội dung |
 | --- | --- |
-| **Phiên bản** | 1.8.0 (27/12/2026) |
+| **Phiên bản** | 1.10.0 (01/01/2027) |
 | **Nguồn** | ADR-0042 mục 2.8; lần dựng lại thật 22/12/2026 sau sự cố SSD (LM-078..098, PC-053..060, KN-0069) |
 | **Liên quan** | ADR-0040 (sao lưu LM), `SECURITY_BASELINE.md` 12.1, 12.9, 12.12, 12.13, `AGENT_PROTOCOL.md` 7.2 + 7.4, `PROJECTS_LAYOUT.md` |
 | **Mục tiêu** | RTO <= 4 giờ; không mất nhánh/việc dở nào còn trong snapshot; không lộ bí mật; không xung đột với GitHub |
@@ -27,7 +27,8 @@ giữ ở nơi riêng tư: `~/.ssh/config`, kho bí mật, sổ kiểm kê máy.
 | 8 | Đối chiếu snapshot với clone: cứu nhánh/việc dở (mục 5) | agent | mọi nhánh chưa gộp đã có `cuu/<ngay>-*` trên GitHub |
 | 9 | Khôi phục phần ngoài git, giữ bố cục cũ (mục 6) | agent | hook, công cụ, đường dẫn cũ chạy được |
 | 10 | Cài lại hook + mẫu quyền từ bộ quy ước (`cai-may.sh`, `ap-mau-quyen.py --ghi`) | 👤 | `cai-may.sh --kiem` không THIẾU/LỆCH |
-| 10a | Khai nhãn máy: `git config --global tsumind.may dell\|lm\|vp` (ADR-0055) | agent | `kiem-mot-may.py` in đúng nhãn |
+| 10a | Khai nhãn máy: `git config --global tsumind.may dell\|lm\|vp\|asus` (ADR-0055) | agent | `kiem-mot-may.py` in đúng nhãn |
+| 10a1 | Cài `gitleaks` đúng bản CI ghim (`tsu-kenh` cần để gửi phiếu), chạy `tsu-phoi cai` trong từng bản clone làm chung nhiều máy (ADR-0066) | agent | `tsu-kenh xem`, `tsu-phoi xem` chạy được |
 | 10b | Trình duyệt theo tài khoản (mục 20) | agent + 👤 đăng nhập | script in `KET QUA: du` |
 | 10c | Rà app chạy trực tiếp và tường lửa mồ côi (mục 21) | agent + 👤 duyệt | truy vấn lại rỗng |
 | 11 | Lượt sao lưu đầu + bật lịch (mục 7) | agent | `trang-thai-sao-luu --ngan` mã 0, LM biên nhận snapshot |
@@ -148,6 +149,7 @@ Chỉ dùng để **đọc** ổ và chẩn đoán; phiên có người trên LM
 
 ## 14. Dựng WSL cho agent (thứ tự đã chạy được)
 
+0. **Trước mọi bước khác**, trên Windows hay trong WSL: clone bộ quy ước, đọc `DISK_AND_WSL_SAFETY.md` và tệp này. Cấu hình máy hay chia ổ trước khi đọc là nguyên nhân của mọi chỗ lệch trong KN-T9G0Z.
 1. `wsl --install -d Ubuntu`, khởi động lại; bật systemd; `loginctl enable-linger`.
 2. `%UserProfile%\.wslconfig` (máy 16 GB, 2 nhân 4 luồng): `memory=9GB`, `processors=3`, `vmIdleTimeout=-1`, `[general] instanceIdleTimeout=-1`;
    `wsl --shutdown` mới có hiệu lực (chủ dự án chạy - agent không tắt WSL của chính mình); kiểm `nproc`.
@@ -162,7 +164,7 @@ Chỉ dùng để **đọc** ổ và chẩn đoán; phiên có người trên LM
 **Từ `v13.168.0` mọi máy dùng `tsu-kenh`** ([ADR-0059](adr/0059-kenh-phieu-chung-cho-moi-may.md)). Cài trên máy mới, từ thư mục bộ quy ước:
 
 ```bash
-git config --global tsumind.may <dell|lm|vp>
+git config --global tsumind.may <dell|lm|vp|asus>
 install -m 755 scripts/tsu-kenh.py ~/.local/bin/tsu-kenh
 tsu-kenh xem
 ```
@@ -199,7 +201,7 @@ Cần `gh` đăng nhập tài khoản làm việc và `gitleaks`. Các điểm d
    Service đi kèm: `Type=oneshot`, `Nice=19`, `IOSchedulingClass=idle` (LM chạy HDD 5400 rpm). Kiểm: `systemctl --user list-timers tsu-kho-guong.timer`,
    `systemctl --user start tsu-kho-guong.service` rồi `Result=success`.
 5. Token `gh` trên LM có hạn và có thể bị thu hồi: `gh auth status` nằm trong phép kiểm định kỳ của LM; đăng nhập lại là việc 👤 (`gh auth login --web`).
-6. Repo đổi chủ để lại bản gương tên cũ (ví dụ `nguyentrangtinhsu/tsutmylink` và `TsuTmyLINK/tsutmylink`): khi đếm nhánh `cuu/*` hay ref, gộp theo repo đích để khỏi đếm hai lần.
+6. Repo đổi chủ để lại bản gương tên cũ (ví dụ `nguyentrangtinhsu/tsutmylink` và `TsuTmyLINK/tsutmylink`, nay `tsumind-org/tmylink`): khi đếm nhánh `cuu/*` hay ref, gộp theo repo đích để khỏi đếm hai lần.
 
 ## 17. Máy LM là máy chủ sao lưu: không được tự ngủ
 
@@ -240,7 +242,14 @@ không kiểm được (5, 7) đạt dòng Xong khi riêng.
    runner lấy bằng `gh api` rồi đưa thẳng qua ống dẫn, không in ra. **Xong khi** agent đọc được nhật ký và mã thoát 0.
 8. **Thư mục tạm của phiên** (KN-0073): `python3 -I scripts/thu-muc-tam.py --cai`, rồi mở terminal mới. **Xong khi** `--kiem` thoát 0 và không ghi "phiên này mở trước khi đặt".
 
-## 19. Máy Windows thứ ba ở nơi làm việc
+9. **PostgreSQL, Redis** (máy cần chạy test với cơ sở dữ liệu): cài bằng apt, chạy qua systemd, chỉ nghe loopback. Cấu hình để ở tệp riêng trong `conf.d`. Redis không tự nạp thư mục đó: thêm một dòng `include` ở **cuối** `redis.conf` (giá trị đọc sau thắng).
+   Role PostgreSQL theo tài khoản Linux, có `CREATEDB`, không superuser. `synchronous_commit=off` chỉ dùng cho máy lập trình. **Xong khi** `ss -ltn` chỉ thấy hai cổng đó ở `127.0.0.1`/`[::1]`.
+10. **Trình quản lý phiên bản như `mise`** dùng được thay cho điểm 4 nếu `node --version` đúng `docs/toolchains.json` ở cả shell không tương tác. Dịch vụ hệ thống vẫn theo điểm 2.
+11. **Tăng tốc dựng** (`mold`, `sccache`, `ccache`): được dùng, không bắt buộc. `MUST NOT` đặt `MAKEFLAGS=-j$(nproc)` toàn cục: mỗi phiên agent sẽ chiếm hết nhân, trái hàng đợi `nang`.
+12. **Quyền root qua `wsl.exe -u root`** bỏ qua mật khẩu sudo nên agent `MUST NOT` tự dùng; cách mặc định là điểm 7. Ngoại lệ: chủ dự án cho phép ở chính phiên đó, cho đúng
+    danh sách lệnh đã nêu; phép này không kéo sang phiên khác.
+
+## 19. Máy Windows thứ ba, thứ tư ở nơi làm việc
 
 1. Làm trong WSL2, mã nguồn ở `~/projects` của WSL; `MUST NOT` đặt ở `/mnt/c` (phân biệt hoa thường, quyền tệp, CRLF).
 2. Dựng theo mục 5 và 18. Token `gh` và khoá SSH ký commit tạo mới tại máy, không chép từ máy khác (ADR-0048 mục 2.1 điểm 7).
@@ -354,10 +363,28 @@ Xoá đúng dòng `keo-khoa-ky` khỏi `~/.ssh/authorized_keys` ở máy cho ké
 | máy nguồn đổi mã băm của bản đã nhận | bản cũ ở máy nguồn hỏng hoặc bị thay | dừng, báo chủ dự án; bản đang giữ có thể là bản tốt duy nhất |
 | liên kết trỏ ra ngoài | khoá thật nằm ngoài `~/.config/tsumind` nên không được sao lưu | chép tệp thật vào thư mục |
 
+## 23. Đổi tên máy
+
+Máy mới: khai nhãn (bước 1) và clone đủ repo, gồm `agent-kb`, **trước khi** cấp mã phiếu đầu tiên. Thiếu một trong hai thì số cấp ra có thể trùng số cũ.
+
+Tên máy dạng `TSUMIND-<TÊN>`, cả tên không quá 15 ký tự. Nhãn máy (`dell`, `lm`, `vp`, `asus`) không đổi, nên phiếu, nhánh và ADR-0055 không bị ảnh hưởng.
+
+1. Khai nhãn trước: `git config --global tsumind.may <nhãn>`. Thêm tên mới vào `MAY_THEO_TEN` ở `kiem-mot-may.py`, `tsu-kenh.py`, `tsu-phieu.py`, `tsu-phoi.py`, `ten-phien`.
+2. Thêm khoá tên mới vào mục `may` của `danh-sach.json` (mục 20), cùng danh sách với tên cũ. Khoá cũ giữ tới khi máy đã khởi động lại.
+3. Không cần gỡ tay khoá restic còn sót: mỗi lượt sao lưu phải chạy `restic unlock` trước (kiểm script của máy có bước này), và khoá quá 30 phút không làm mới được coi là đã chết dù khác tên máy. Không dùng `--remove-all` (ADR-0040).
+   Máy có tệp dấu `khong-ap-dung` thì sửa tên máy trong tệp đó, nếu không dấu mất hiệu lực.
+4. PowerShell quyền quản trị: `Rename-Computer -NewName TSUMIND-<TÊN>`. Không thêm `-Restart`: chủ dự án tự khởi động lại khi các phiên đã nghỉ.
+5. WSL lấy tên theo Windows sau khi khởi động lại; không sửa `/etc/hosts`, `/etc/wsl.conf`.
+6. Lượt sao lưu đầu tiên sau khi đổi tên chạy lâu hơn vì restic không tìm thấy bản trước cùng tên máy. Dữ liệu cũ vẫn còn.
+
+**Xong khi** `hostname` trong WSL ra tên mới, `kiem-mot-may.py` ra đúng nhãn, và lượt sao lưu kế tiếp đạt.
+
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| 1.10.0 | 01/01/2027 | Máy thứ tư nhãn `asus`; mục 14 bước 0; mục 18 điểm 9-12 (KN-T9G0Z) |
+| 1.9.0 | 30/12/2026 | Mục 23 đổi tên máy |
 | 1.8.0 | 27/12/2026 | Mục 22 sao lưu khoá ký giữa hai máy (KN-0079, KN-0091, KN-0095); mục 9 `sudo -A` và `gh` khi mất mạng (LM-124, LM-127) |
 | 1.6.0 | 25/12/2026 | Mục 20.1 liên kết đăng nhập không tự mở trình duyệt (HD-0270); mục 9 thêm bẫy gọi Windows từ WSL (KN-0078) |
 | 1.7.0 | 26/12/2026 | Mục 6: khôi phục mọi thư mục con của `~/.config`, so danh sách trước và sau (KN-0082) |
