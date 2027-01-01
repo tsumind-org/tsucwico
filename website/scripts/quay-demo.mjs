@@ -129,7 +129,7 @@ noi('Song ngữ Việt - Anh, giao diện Sáng / Tối / Theo hệ thống.');
 await bam(page.locator('[aria-label="Sáng"]'), { cho: 2200 });
 await bam(page.getByRole('button', { name: 'Phần mềm' }), { cho: 2400 });
 
-noi('Miễn phí, mã nguồn mở MIT, không tài khoản. Tải tại cwico.tsumind.com');
+noi('Giấy phép MIT, không tài khoản. Tải tại cwico.tsumind.com');
 await cho(3500);
 dangMo.den = giay();
 
