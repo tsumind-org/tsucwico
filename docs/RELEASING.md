@@ -111,10 +111,10 @@ nothing reaches users yet.
 
 Before publishing, confirm on the draft:
 
-- [ ] `latest.json` **and** `latest-2026b.json` are attached (ADR-0006) - without them no update is ever delivered. Once `frozen_at` is set, `latest.json` keeps naming that release
+- [ ] **The whole `build` job is green** and `latest.json` **and** `latest-2026b.json` are both attached, with different signatures (ADR-0006). tauri-action uploads a `latest.json` signed with the new key early in the job; only the last steps replace it with the one older copies accept. Without the two feeds no update is ever delivered. Once `frozen_at` is set, `latest.json` keeps naming that release
 - [ ] The NSIS installer is attached and its size looks sane (no MSI since ADR-0004)
 - [ ] Title is `TsuCwico <version>`; files are `tsucwico_<semver>_windows-x64-setup.exe`, `..._windows-x64-cli.exe` (`cli.exe info` runs), `..._sbom.spdx.json`
-- [ ] `SHA256SUMS.txt`, `SHA256SUMS.txt.sigstore.json` and `SHA256SUMS.txt.sig` are attached; the sums list every `.exe`, `.sig`, `latest.json` and the SBOM; the `cosign verify-blob` command in the notes passes
+- [ ] `SHA256SUMS.txt`, `SHA256SUMS.txt.sigstore.json` and `SHA256SUMS.txt.sig` are attached; the sums list every `.exe`, `.sig`, both feeds and the SBOM; the `cosign verify-blob` command in the notes passes
 - [ ] The build job is green, including both "carries no build-machine path" checks (ADR-0003 section 12). They run after tauri-action has already uploaded the installers, so if one fails **delete the draft** (and its tag) instead of publishing it, fix, and tag again
 - [ ] The `virustotal` job is green (or skipped without `VT_API_KEY`); a flagged file means a false-positive report first (DISTRIBUTION_TRUST.md 3)
 - [ ] **First release named TsuCwico only** (ADR-0001): on a Windows VM with a snapshot, install 26.11.1002 by MSI, launch, accept the update - one "TsuCwico" entry in Add/Remove Programs, none called tsudev-cwico; repeat with the 26.11.1002 NSIS setup

@@ -17,7 +17,7 @@ wastes a lot of time. One is already in place; the other costs money.
 | What it costs | Nothing | An OV or EV certificate from a commercial CA |
 | Failure symptom | Updates silently rejected on users' machines | "Windows protected your PC" on first run |
 | State here | **Done** | **Not done** - needs a certificate |
-| Key location | `~/.tsudev-cwico/`, and the `ky-updater` Environment | - |
+| Key location | `tsu-kho` and the `ky-updater` Environment; the previous key in `~/.tsudev-cwico/` | - |
 
 ---
 
@@ -27,25 +27,23 @@ The Tauri updater will not install a payload that is not signed by the key
 whose public half is baked into the application at build time
 (`plugins.updater.pubkey` in `app/src-tauri/tauri.conf.json`).
 
-The keypair was generated with:
+Two keys are in use since `v27.1.0101` ([ADR-0006](adr/0006-doi-khoa-updater-bang-hai-kenh.md)):
+
+| | Current key (2026B) | Previous key |
+|---|---|---|
+| Who accepts it | Builds from `v27.1.0101` on (`tauri.conf.json`) | Builds up to `26.11.1002` |
+| Feed it signs | `latest-2026b.json` | `latest.json`, until `frozen_at` is set |
+| Secrets in the `ky-updater` Environment (`main` + `v*` tags only) | `TAURI_SIGNING_PRIVATE_KEY_2026B`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD_2026B` | `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` |
+| Recoverable copy | `tsu-kho` item `tsumind-org/tsucwico/ky-cap-nhat/tauri-updater-2026b`: encrypted, opened and test-signed on a second machine | `~/.tsudev-cwico/updater.key.age` on the maintainer's machine, passphrase apart from it in `~/.config/tsumind/tsucwico-updater.env` (mode 600) |
+| Public half | `plugins.updater.pubkey` | `docs/key-continuity/tsucwico.json`, id `tsucwico-updater` |
+
+GitHub secrets are write-only, so the last-but-one row is what a lost secret is
+restored from. Never generate the 2026B key again: `tsu-kho` holds the original.
+
+To sign by hand with the **previous** key (releases are still signed in CI):
 
 ```bash
-npx @tauri-apps/cli@2 signer generate -w ~/.tsudev-cwico/updater.key
-```
-
-* Private key → `TAURI_SIGNING_PRIVATE_KEY` in the `ky-updater` Environment (`main` + `v*` tags only)
-* Passphrase → `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` in the same Environment
-* Public key → committed in `tauri.conf.json`
-* Both private halves → kept on the maintainer's machine, which is **the only
-  recoverable copy**: GitHub secrets are write-only. Since 02/12/2026 (ticket
-  MH1/XK2) the key is stored encrypted with `age` as
-  `~/.tsudev-cwico/updater.key.age`, and the passphrase sits apart from it in
-  `~/.config/tsumind/tsucwico-updater.env` (`KEY=VALUE`, mode 600).
-
-To sign by hand (releases are still signed in CI):
-
-```bash
-bash scripts/ky-updater.sh --kiem        # sign a sample, verify against tauri.conf.json
+bash scripts/ky-updater.sh --kiem        # sign a sample, verify against the previous public key
 bash scripts/ky-updater.sh <file>...     # writes <file>.sig
 bash scripts/ky-updater.sh --day-ci      # --kiem, then copy the key to the `ky-updater` Environment
 ```
@@ -58,8 +56,9 @@ exit, including on error; nothing secret is printed or passed on a command line.
 If the private key is lost, updates signed with a replacement are rejected by
 every copy already installed. Those users are stranded on their current
 version permanently; the only remedy is asking each of them to download and
-run a new installer by hand. `~/.tsudev-cwico/README.md` says the same thing
-next to the key itself.
+run a new installer by hand. Keep **both** copies in the table above: the
+previous key is still needed to reopen its feed after it is frozen (ADR-0006,
+step 5).
 
 ### Rotating it
 

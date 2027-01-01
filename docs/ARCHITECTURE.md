@@ -52,7 +52,7 @@ Không có gì ghi vào Documents/Desktop/OneDrive hay cạnh tệp chạy (mụ
 ### 2.3. Cập nhật và gỡ cài đặt
 
 - **Cập nhật** ("Cập nhật ngay", `APP_INTEGRITY.md` 2.7, PLAN HD-0073): `tauri-plugin-updater` chỉ dùng để `check` + `download`
-  (`requireSignedVersion: true`), gói NSIS ký minisign tải từ `latest.json` (`windows-x86_64`). App chưa nâng quyền mở lại chính nó bằng
+  (`requireSignedVersion: true`), gói NSIS ký minisign tải từ `latest-2026b.json` (`windows-x86_64`, ADR-0006). App chưa nâng quyền mở lại chính nó bằng
   `runas` kèm `--cap-nhat` (một UAC); tiến trình nâng quyền tải (tiến trình + Huỷ), kiểm lại bằng `cwico_core::selfupdate`, đặt gói ở
   `<thư mục cài>\updates\` (chỉ khi trong Program Files) dưới handle chặn ghi/xoá, chạy bộ cài `/S /UPDATE /R` với `TEMP` = `updates\tmp`
   rồi thoát; bộ cài mở lại app bằng quyền người dùng, app mở lại đúng tab (`ui/src/resume.ts`). Không dùng `%TEMP%` của người dùng
