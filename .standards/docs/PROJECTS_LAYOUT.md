@@ -1,8 +1,8 @@
-# PROJECTS_LAYOUT - Bố cục `~/projects`, vòng đời dự án và tầng điều hướng agent (v2.1.0)
+# PROJECTS_LAYOUT - Bố cục `~/projects`, vòng đời dự án và tầng điều hướng agent (v2.2.0)
 
 | Mục | Giá trị |
 | --- | --- |
-| Trạng thái | Bắt buộc (Normative). v2.1.0 (28/12/2026, ADR-0061): bỏ tầng owner L1b, `CLAUDE.md` ở gốc repo là bắt buộc. v2.0.0 (24/12/2026): bố cục `<owner>/<repo>` thay bố cục theo org và loại dự án. Dự án MỚI và máy dựng mới áp ngay; dự án đang có dời theo [`PROJECTS_MIGRATION.md`](PROJECTS_MIGRATION.md) |
+| Trạng thái | Bắt buộc (Normative). v2.2.0 (01/01/2027): mục 7.3 điểm 4, việc phải làm khi chuyển chủ. v2.1.0 (28/12/2026, ADR-0061): bỏ tầng owner L1b, `CLAUDE.md` ở gốc repo là bắt buộc. v2.0.0 (24/12/2026): bố cục `<owner>/<repo>` thay bố cục theo org và loại dự án. Dự án MỚI và máy dựng mới áp ngay; dự án đang có dời theo [`PROJECTS_MIGRATION.md`](PROJECTS_MIGRATION.md) |
 | Quyết định | [ADR-0049](adr/0049-bo-cuc-owner-repo-cho-moi-may.md) (bố cục, tên); [ADR-0010](adr/0010-bo-cuc-projects-va-tang-dieu-huong-agent.md) (tầng agent, `.tsu/project.json`); [ADR-0061](adr/0061-claude-md-di-cung-repo-bo-tang-owner.md) (`CLAUDE.md` theo repo) |
 | Phạm vi | Mọi máy phát triển, mọi thư mục dưới `~/projects`, `~/worktrees`, `~/archive`; mọi lập trình viên và agent (Claude Code, subagent, `claude -p`) |
 | Không thay | Cây BÊN TRONG một repo: [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md). Tên sản phẩm/định danh phân phối: [`NAMING_CONVENTION.md`](NAMING_CONVENTION.md) |
@@ -34,7 +34,6 @@
 ├── CLAUDE.md          bản đồ owner, quy tắc bố cục (L1, <= 40 dòng, không nhập tệp khác)
 ├── tsumind-org/       TsuMIND: sản phẩm, website, thư viện, hạ tầng, bộ quy ước
 ├── TsuGameLabs/       TsuMIND: trò chơi
-├── TsuTmyLINK/        TsuMIND: Tmy LINK
 └── <owner khác>/      mỗi owner GitHub một thư mục (hệ khách hàng, dự án cá nhân, mã bên thứ ba)
 ```
 
@@ -153,6 +152,13 @@ Quy tắc:
 1. Chỉ chủ dự án hoặc phiên điều phối đổi trên GitHub, sau khi kiểm updater, gói phân phối, CI, deploy.
 2. Ngay sau đó, trên **từng máy**: `git remote set-url origin <url mới>`, rồi dời thư mục theo mục 7.4. Không để thư mục và remote lệch nhau qua ngày.
 3. Ghi tên cũ vào `aliases` và danh sách bất khả xâm phạm.
+4. **Chuyển chủ** còn phải làm thêm (phiếu kênh #50, 01/01/2027):
+   - `scripts/cau-hinh-phat-hanh.py --kiem <owner mới>/<repo>`: ruleset thẻ có thể mất người được vượt, khi đó không ai tạo được thẻ `v*`. Chủ dự án thêm lại tay.
+   - Bật lại secret scanning, push protection, CodeQL default setup; đối chiếu Environment và secret với ảnh chụp trước khi chuyển.
+   - Nơi ghim **ID chủ** của token OIDC: `versionsRaiseOidc.ts` ở `tsumind-org/tsumind`, phải sửa và triển khai trước lần phát hành kế.
+   - `CODEOWNERS` trỏ team của org cũ thì hết hiệu lực: tạo team ở org mới rồi sửa tệp, kiểm bằng `gh api repos/<owner>/<repo>/codeowners/errors`.
+   - Lệnh kiểm chữ ký Sigstore ghi danh tính theo owner: bản mới dùng owner mới, bản đã phát hành vẫn kiểm bằng owner cũ.
+   - Org cũ để trống, `MUST NOT` xoá và `MUST NOT` tạo lại repo cùng tên: bản đã phát hành còn tải gói qua tên cũ.
 
 ### 7.4. Dời thư mục
 
@@ -171,6 +177,7 @@ tiến trình đang mở; dời kèm worktree và thư mục phiên Claude Code;
 | Kiểm | Công cụ | Mức |
 | --- | --- | --- |
 | Đường dẫn trùng remote, mục lạ trong `~/projects` | `scripts/projects-inventory.sh [--tom-tat]` | Thoát 1 khi còn mục sai |
+| Mọi repo trên máy đã mới bằng GitHub | `scripts/keo-moi-repo.sh [--thu]` | Chỉ tua nhanh; thoát 1 khi có repo cần xem |
 | Tên repo sắp tạo | `scripts/projects-inventory.sh --kiem-ten <owner>/<repo>` | Thoát 1 khi sai |
 | Kế hoạch dời, remote cũ sau đổi tên | `scripts/projects-move.py --kiem-github` | Chỉ đọc |
 | Repo hiện tại nằm sai chỗ trên máy | `check-standards.sh` mục 5t | `LƯU Ý`; bỏ qua trong CI |

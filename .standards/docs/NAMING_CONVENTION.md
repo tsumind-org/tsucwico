@@ -3,7 +3,7 @@
 | Mục | Giá trị |
 |---|---|
 | Tên tài liệu | TsuMIND Naming Convention (TMNC) |
-| Phiên bản | 1.11.0 (mục 6.2 bố cục `<owner>/<repo>` - ADR-0049). 1.10.1 (bộ quy ước `v13.98.1`: mục 21.4 điểm 4 cổng quét thêm `packaging/package.json`, cấu hình Tauri, Homebrew, MSIX, `.desktop`; mã gói trong hằng/trường; miễn trừ theo chuỗi, có hạn - LO-0043). 1.10.0 (bộ quy ước `v13.98.0`: mục 21.4 mã gói và định danh cài đặt `tsudev` → `tsumind` ở bản phát hành kế + bảng theo kênh + cổng `check-ma-goi.py` - phiếu HD-0217). 1.9.2 (bộ quy ước `v13.93.0`: mục 21.2 thêm đường `/.well-known/tsudev/` - phiếu XD-0062). 1.9.1 (bộ quy ước `v13.66.0`: mục 21.3 cảnh báo khi `NAMING_OLD=` rỗng tắt `naming-old.txt` - phiếu KN-0041). 1.9.0 (bộ quy ước `v13.64.0`: mục 21.3 cảnh báo dương tính giả của `NAMING_OLD`, mẫu lookahead, tệp `naming-old.txt` - phiếu KN-0039). 1.8.2 (bộ quy ước `v13.56.0`: mục 21.3 kiểm cổng thật đỏ trước khi nghiệm thu, câu nguồn gốc kèm `<chủ>/<repo>` - phiếu KN-0035). 1.8.1 (bộ quy ước `v13.50.1`: mục 13 trình định dạng dời chú thích, `project.pbxproj` - qulythuchi). 1.8.0 (bộ quy ước `v13.49.0`: mục 13 miễn trừ hẹp nhất, `NAMING_MAX` - phiếu KN-0029). 1.7.0 (bộ quy ước `v13.37.0`: mục 3.3, 11.6 tên/tagline tiếng Anh thành tuỳ chọn - ADR-0021). 1.6.0 (bộ quy ước `v13.33.0`: mục 21.3 tên cũ của sản phẩm và dự án gốc - phiếu HD-0009). 1.5.0 (bộ quy ước `v13.27.0`: mục 21 ưu tiên TsuMIND + `tsumind.com` - phiếu HD-0006). 1.4.0 (bộ quy ước `v13.20.0`: mục 20 định danh kỹ thuật tiếng Anh, team `maintainers` - phiếu TEN1). 1.3.0 (bộ quy ước `v13.15.0`: mục 19 không gian định danh theo ADR-0017; 10.2 thêm loại nhánh `perf`, `sec`). 1.2.0 (bộ quy ước `v12.2.0`: 6.2 thư mục dự án theo ADR-0010). 1.1.1 - `v11.1.1` (14.2 tệp UTF-16) |
+| Phiên bản | 1.12.0 (bộ quy ước `v13.194.0`: mục 19.1 khuôn tên phiên - ADR-0065). 1.11.0 (mục 6.2 bố cục `<owner>/<repo>` - ADR-0049). 1.10.1 (bộ quy ước `v13.98.1`: mục 21.4 điểm 4 cổng quét thêm `packaging/package.json`, cấu hình Tauri, Homebrew, MSIX, `.desktop`; mã gói trong hằng/trường; miễn trừ theo chuỗi, có hạn - LO-0043). 1.10.0 (bộ quy ước `v13.98.0`: mục 21.4 mã gói và định danh cài đặt `tsudev` → `tsumind` ở bản phát hành kế + bảng theo kênh + cổng `check-ma-goi.py` - phiếu HD-0217). 1.9.2 (bộ quy ước `v13.93.0`: mục 21.2 thêm đường `/.well-known/tsudev/` - phiếu XD-0062). 1.9.1 (bộ quy ước `v13.66.0`: mục 21.3 cảnh báo khi `NAMING_OLD=` rỗng tắt `naming-old.txt` - phiếu KN-0041). 1.9.0 (bộ quy ước `v13.64.0`: mục 21.3 cảnh báo dương tính giả của `NAMING_OLD`, mẫu lookahead, tệp `naming-old.txt` - phiếu KN-0039). 1.8.2 (bộ quy ước `v13.56.0`: mục 21.3 kiểm cổng thật đỏ trước khi nghiệm thu, câu nguồn gốc kèm `<chủ>/<repo>` - phiếu KN-0035). 1.8.1 (bộ quy ước `v13.50.1`: mục 13 trình định dạng dời chú thích, `project.pbxproj` - qulythuchi). 1.8.0 (bộ quy ước `v13.49.0`: mục 13 miễn trừ hẹp nhất, `NAMING_MAX` - phiếu KN-0029). 1.7.0 (bộ quy ước `v13.37.0`: mục 3.3, 11.6 tên/tagline tiếng Anh thành tuỳ chọn - ADR-0021). 1.6.0 (bộ quy ước `v13.33.0`: mục 21.3 tên cũ của sản phẩm và dự án gốc - phiếu HD-0009). 1.5.0 (bộ quy ước `v13.27.0`: mục 21 ưu tiên TsuMIND + `tsumind.com` - phiếu HD-0006). 1.4.0 (bộ quy ước `v13.20.0`: mục 20 định danh kỹ thuật tiếng Anh, team `maintainers` - phiếu TEN1). 1.3.0 (bộ quy ước `v13.15.0`: mục 19 không gian định danh theo ADR-0017; 10.2 thêm loại nhánh `perf`, `sec`). 1.2.0 (bộ quy ước `v12.2.0`: 6.2 thư mục dự án theo ADR-0010). 1.1.1 - `v11.1.1` (14.2 tệp UTF-16) |
 | Trạng thái | Bắt buộc áp dụng (Normative) |
 | Phạm vi | Mọi dự án, repo, website, ứng dụng, thư viện, script, pipeline thuộc hệ sinh thái TsuMIND |
 | Đối tượng | Lập trình viên, kỹ sư DevOps, người viết tài liệu, **và mọi AI agent/coding agent** |
@@ -349,7 +349,7 @@ Ví dụ PowerShell cho cmdlet công khai: `Get-TsuCwicoLeftover`, `Invoke-TsuCw
 | Hạng mục | Quy tắc | Ví dụ |
 |---|---|---|
 | Nhánh chính | `main` | |
-| Nhánh làm việc | `<máy>/<loại>/<mô-tả-kebab>` với máy ∈ `dell`, `lm`, `vp` (ADR-0048; phiên cloud `claude/...`, nhánh mở trước 24/12/2026 giữ tên), loại ∈ `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`, `release`, `perf`, `sec` (mục 19) | `dell/feat/deep-registry-scan` |
+| Nhánh làm việc | `<máy>/<loại>/<mô-tả-kebab>` với máy ∈ `dell`, `lm`, `vp`, `asus` (ADR-0048; phiên cloud `claude/...`, nhánh mở trước 24/12/2026 giữ tên), loại ∈ `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`, `release`, `perf`, `sec` (mục 19) | `dell/feat/deep-registry-scan` |
 | Commit | Conventional Commits, tiếng Anh, thì hiện tại | `feat(scanner): add leftover folder detection` |
 | Scope commit | Tên module viết thường | `scanner`, `ui`, `installer` |
 | Tag phát hành | `v` + SemVer | `v1.2.0`, `v1.3.0-beta.1` |
@@ -574,13 +574,13 @@ trước ADR-0017) là nguồn trùng - sự cố `HD7`. Số liệu rà toàn `
 | Mã phiếu | `<LOAI>-<NNNN>`; phiếu con `<LOAI>-<NNNN>.<repo>`; mã tạm `<LOAI>-T<XXXX>`; tệp `logs/handover/YYYYMMDD_<MÃ>_<chu-de>.md` | `tsu-phieu moi` (sổ máy + `flock` + đối chiếu `~/projects` + AKB) | Toàn hệ | 5k `check-phieu.sh` (TRƯỢT) | Mục 19.2 |
 | LOAI phiếu | `BG`, `DP`, `HD`, `KN`, `LO`, `NM`, `RS`, `WEB`, `XD`, `XK` | PR sửa ADR-0017 mục 2.2 + `tsu-phieu.py` | Toàn hệ | 5k (LOAI lạ ⇒ TRƯỢT) | - |
 | Phase | `## Phase <id> - <tên>`; Phase xử lý phiếu: `<id>` = mã phiếu; còn lại `P<n>` tăng dần; id cũ giữ nguyên | Phiên lập PLAN | `docs/PLAN.md` của repo | 5k (trùng ⇒ LƯU Ý) | Không tên khách hàng/dữ liệu cá nhân trong tên Phase |
-| ADR | `docs/adr/NNNN-<chu-de-kebab>.md`, số 4 chữ số | `tsu-phieu adr-so` - số lớn nhất trên MỌI nhánh local + remote + 1 (không `ls \| tail` trên nhánh đang đứng) | Repo | 5k (trùng số trong cây ⇒ TRƯỢT) | Như chủ đề phiếu |
+| ADR | `docs/adr/NNNN-<chu-de-kebab>.md`, số 4 chữ số | Repo đã bật bảng điều phối: `tsu-phoi so-adr` (ADR-0066). Còn lại: `tsu-phieu adr-so` - số lớn nhất trên MỌI nhánh local + remote + 1 (không `ls \| tail` trên nhánh đang đứng) | Repo | 5k (trùng số trong cây ⇒ TRƯỢT) | Như chủ đề phiếu |
 | Nhánh git | `<loại>/<mô-tả-kebab>`, loại ∈ mục 10.2 + `perf`, `sec`; nhánh theo Phase `<loại>/<id-phase>-<mô-tả>` (vd. `docs/hd-0042-so-dang-ky`) | Phiên mở nhánh | Repo (không dùng lại tên nhánh đã gộp cho việc khác) | 5k: `GITHUB_HEAD_REF` lệch ⇒ LƯU Ý | Tên nhánh công khai ở repo public - như chủ đề phiếu |
 | Tag | Sản phẩm/bộ quy ước `v<SemVer>`; triển khai `deploy-YYYY.MM.DD.N` | Workflow phát hành | Repo | 5b (thẻ phát hành) | Tag **không bao giờ** dời hay dùng lại (updater, checksum, chữ ký trỏ vào tag) |
 | Bó bí mật trong kho | Tầng 1 `<nen-tang>-<tai-khoan>-<nhom-quyen>`; tầng 2 `<repo>-<nen-tang>` (ADR-0003, ADR-0058); tệp thuộc ngoại lệ cùng khuôn, đuôi `.env` | Chủ dự án tạo | Máy | Sổ hạn `so-han.py` | Tên không chứa `token`/`secret`/giá trị; quyền 600, thư mục 700 |
 | Biến bí mật | `UPPER_SNAKE`: `<NEN_TANG>_<VAI_TRO>` (vd. `CLOUDFLARE_API_TOKEN`, `RESEND_API_KEY`); GitHub Secret cùng tên | Chủ dự án / `tsu-kv` | Repo hoặc tệp `.env` | gitleaks + hook `noleak-guard` | Tên biến được ghi trong tài liệu, giá trị KHÔNG BAO GIỜ |
 | ID AKB | `<LOAI>-YYYYMMDD-HHMM-<4 hex>-<slug>` | `akb new` | Toàn hệ | `akb` | `KNOWLEDGE_BASE.md` (không bí mật/dữ liệu cá nhân) |
-| Tên phiên agent | Do harness đặt (vd. `<repo>-<n>`) | Harness | Một thời điểm | - | Chỉ để nhắn; phiếu ghi **repo**, không lấy tên phiên làm khoá tra cứu |
+| Tên phiên agent | `<Vai> <Dự án> <MÁY>[ <mã việc>]`, vd. `Điều phối TsuMIND DELL` (ADR-0065) | `ten-phien`, chủ dự án đặt lúc mở hoặc `/rename` | Một thời điểm | - | Chỉ để đọc và nhắn; phiếu ghi **repo**, không lấy tên phiên làm khoá tra cứu |
 | Repo, thư mục, tệp, mã nguồn | Mục 6, 7, 8, 9 | Mục 3.3 (sản phẩm mới) | Org / repo | `check-naming.sh` (mục 14) | Tên không chứa khoảng trắng (trừ tài sản vendor giữ nguyên tên gốc) |
 
 ### 19.2. Bảo mật tên phiếu, nhánh, Phase, ADR
@@ -592,7 +592,7 @@ hoá thông tin nội bộ (ngày giờ, người gửi, repo private). Chi ti�
 ### 19.3. Cách dùng nhanh
 
 ```bash
-tsu-phieu moi KN bay-wsl-cham --repo ~/projects/tsudev-standards/tsudev-standards --tao   # cấp KN-NNNN + tạo tệp
+tsu-phieu moi KN bay-wsl-cham --repo ~/projects/tsumind-org/tsumind-standards --tao   # cấp KN-NNNN + tạo tệp
 tsu-phieu moi DP quy-uoc-moi --con tsufiles,tsuguard                                      # phiếu cha + mã phiếu con
 tsu-phieu tam KN                     # máy không có sổ ⇒ mã tạm; về máy agent: tsu-phieu chinh-thuc <tệp>
 tsu-phieu kiem                       # cổng 5k tại repo hiện tại
@@ -624,7 +624,7 @@ hiển thị ra ngoài hoặc mã/cấu hình tham chiếu: team, ruleset, GitHu
 | Team theo sản phẩm | `<san-pham>-maintainers` (vd. `tsutmylink-maintainers`) | `<san-pham>-chu-so-huu` |
 | Team chuyên trách | `security`, `release-managers` | `bao-mat`, `nguoi-phat-hanh` |
 | Ruleset | `main-protection`, `release-tags`, `release-tags-admin-only` | `Bảo vệ main`, `main-bao-ve`, `Tag phát hành ...` |
-| GitHub Environment | `production`, `staging`, `preview` | `san-xuat`, `thu-nghiem` |
+| GitHub Environment ([ADR-0063](adr/0063-ten-environment-va-tach-buoc-ky.md)) | `release` (ký, phát hành), `release-<mục đích>`, `production` (triển khai), `versions`, `staging`, `preview` | `san-xuat`, `thu-nghiem`, `ky-android`, `ky-updater` |
 | Nhãn | `bug`, `security`, `dependencies`, `needs-owner`, `release` | `loi`, `can-chu-du-an` |
 
 ### 20.2. Đổi team `chu-so-huu` → `maintainers` (chuyển tiếp)

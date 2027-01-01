@@ -579,8 +579,8 @@ else:
     s = "\n".join(l for l in s.splitlines() if not l.lstrip().startswith("#"))
     if not re.search(r"(?m)^\s*environment:\s*['\"]?versions['\"]?\s*(#.*)?$|^\s*environment:\s*(#.*)?\n\s+name:\s*['\"]?versions['\"]?\s*(#.*)?$", s):
         loi.append(f"{wf} chưa có job khai environment: versions")
-    if "nang-ban-ke.py" not in s and "/api/versions/raise/" not in s:
-        loi.append(f"{wf} chưa gọi .standards/scripts/nang-ban-ke.py (hoặc /api/versions/raise/)")
+    if "nang-ban-ke.py" not in s and not re.search(r"/api/versions/raise(-oidc)?/", s):
+        loi.append(f"{wf} chưa gọi .standards/scripts/nang-ban-ke.py (hoặc /api/versions/raise/, /api/versions/raise-oidc/)")
 ch = d.get("channels") if isinstance(d.get("channels"), list) else []
 if "winget" in ch and not re.fullmatch(r"[A-Za-z0-9]+(\.[A-Za-z0-9]+)+", str(vr.get("winget", ""))):
     loi.append('"channels" có winget mà thiếu/sai "version_raise.winget" (vd. tsumind.TsuDisk)')
@@ -988,6 +988,19 @@ else
   else fail "CLAUDE.md: $cm_tom"; fi
 fi
 
+# 5x. Tên GitHub Environment thuộc bộ chuẩn (NAMING_CONVENTION.md mục 20.1, ADR-0063, HD-0278). Chỉ LƯU Ý tới khi mọi repo đã đổi.
+echo
+echo "5x. Tên GitHub Environment (NAMING_CONVENTION.md mục 20.1)"
+MT_GATE="$STD_DIR/scripts/check-ten-moi-truong.py"
+[[ $IS_CENTRAL == 1 ]] && MT_GATE="scripts/check-ten-moi-truong.py"
+if [[ ! -f "$MT_GATE" ]]; then
+  warn "thiếu $MT_GATE - nâng bộ quy ước lên >= 13.178.0 (./scripts/sync-standards.sh)"
+elif mt_out="$(python3 -I -X utf8 "$MT_GATE" --root "$ROOT" 2>&1)"; then
+  pass "$mt_out"
+else
+  warn "$mt_out (đổi theo thứ tự ở ADR-0063 mục 2.3)"
+fi
+
 # 5o. Không dấu vết AI ở commit mới, mô tả PR, tệp công khai (AGENT_PROTOCOL.md 6.1 lớp 3, HD-0017 mục 2.3, Phase DV1). Commit mới
 #     của nhánh/PR và mô tả PR: TRƯỢT ngay. Tệp công khai đã có từ trước: LƯU Ý tới hết 15/01/2027 (phiếu con sửa), TRƯỢT từ 16/01/2027.
 #     Lịch sử `main` KHÔNG kiểm (HD-0017 mục 2.5). CI: checkout `fetch-depth: 0` + GH_TOKEN chỉ đọc để kiểm mô tả PR.
@@ -1370,12 +1383,21 @@ if [[ $IS_CENTRAL == 1 ]]; then
   echo "7. MANIFEST.sha256"
   SHA_CMD="sha256sum"
   command -v sha256sum >/dev/null 2>&1 || SHA_CMD="shasum -a 256"
+  if md_ra="$(python3 -I scripts/thay-doi.py kiem 2>&1)"; then
+    pass "$md_ra"
+  else
+    fail "mẩu thay đổi trong changes/ sai khuôn"
+    printf '%s\n' "$md_ra" | sed 's/^/        /' >&2
+  fi
   if [[ ! -f MANIFEST.sha256 ]]; then
     fail "thiếu MANIFEST.sha256 - chạy: ./scripts/make-manifest.sh"
+  elif compgen -G 'changes/*.md' | grep -qvx 'changes/README.md'; then
+    # Giữa hai bản: PR thường không sửa MANIFEST. sync-standards.sh lấy theo thẻ, mà thẻ chỉ gắn khi hết mẩu.
+    pass "MANIFEST.sha256 sinh lúc phát hành - đang có mẩu thay đổi chờ gom (VERSIONING 1.1)"
   elif $SHA_CMD --check MANIFEST.sha256 >/dev/null 2>&1; then
     pass "MANIFEST.sha256 khớp toàn bộ file quy ước"
   else
-    fail "MANIFEST.sha256 lệch - chạy: ./scripts/make-manifest.sh"
+    fail "MANIFEST.sha256 lệch - PR thường: thêm mẩu (thay-doi.py moi), không sửa MANIFEST; PR phát hành: chạy ./scripts/make-manifest.sh"
   fi
 fi
 

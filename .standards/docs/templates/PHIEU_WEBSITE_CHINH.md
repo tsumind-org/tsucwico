@@ -1,7 +1,7 @@
 # PHIẾU WEBSITE CHÍNH - <Tên sản phẩm>: <dựng mới | ra mắt | cập nhật | ngừng>
 
 <!-- Mẫu theo AGENT_PROTOCOL.md mục 7.2, mã WEB. Phiên SẢN PHẨM tạo tệp này ở logs/handover/ của repo website chính
-     tsumind-org/tsumind (thư mục máy ~/projects/tsudev, đổi thành ~/projects/tsumind), tên
+     tsumind-org/tsumind (thư mục máy ~/projects/tsumind-org/tsumind), tên
      YYYYMMDD_WEB-<NNNN>_<ten-san-pham>.md (mã cấp bằng `tsu-phieu moi WEB <ten-san-pham>`, ADR-0017), KHÔNG commit, KHÔNG sửa tệp nào khác của repo đó, rồi nhắn phiên website chính.
      Mọi số liệu phải khớp website sản phẩm và bản phát hành thật. Tiếng Việt có dấu (mục 6.4). Không bí mật/dữ liệu cá nhân. -->
 

@@ -2,6 +2,7 @@
 
 - **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án yêu cầu ngày 25/12/2026 (phiếu HD-0263)
 - **Ngày**: 25/12/2026
+- **Bổ sung**: repo đã bật bảng điều phối thì theo [ADR-0066](0066-nhieu-may-cung-mot-repo.md) thay cho mục 2.1 điểm 1, 2, 6 (01/01/2027)
 - **Thay**: ADR-0048 mục 2.1 điểm 4 (chỉ cấm trùng phạm vi việc) và bổ sung điểm 5
 - **Liên quan**: ADR-0017 (mã phiếu), ADR-0048, ADR-0052, `AGENT_PROTOCOL.md` mục 2 và 7.6
 
@@ -19,7 +20,7 @@ phần dùng chung: số phiên bản, số ADR, `STATE.md`, và ba mã phiếu 
 3. **Dấu giữ repo**: khoá tệp trong `logs/LOCKS.md` là commit đầu tiên; đẩy nhánh `<máy>/<loại>/<mô-tả>` và mở PR nháp ngay. Không dùng commit rỗng. Chưa đẩy thì máy khác không thấy.
 4. **Mở phiên**: chạy `python3 ~/.claude/hooks/kiem-mot-may.py` trước khi sửa tệp đầu tiên (hook `SessionStart` tự chạy và in một dòng). Báo `DỪNG` thì xử lý hết lý do rồi mới sửa.
    Thấy máy khác đang làm thì hỏi chủ dự án, không tự đoán phiên kia đã nghỉ.
-5. **Chuyển máy**: máy cũ ghi `STATE.md`, commit với dòng cuối `Giao-may: <dell|lm|vp>`, đẩy nhánh, đóng phiên. Máy mới `fetch`, kiểm rồi mới mở. Việc chưa đẩy ở máy cũ là chưa chuyển.
+5. **Chuyển máy**: máy cũ ghi `STATE.md`, commit với dòng cuối `Giao-may: <dell|lm|vp|asus>`, đẩy nhánh, đóng phiên. Máy mới `fetch`, kiểm rồi mới mở. Việc chưa đẩy ở máy cũ là chưa chuyển.
    Mọi commit mang dòng `Machine: <nhãn>`: nhánh có tiền tố máy là của máy đó, tới khi có commit `Giao-may:` và máy nhận đã commit tiếp.
 6. PR đồng bộ bộ quy ước không phải ngoại lệ: máy đang giữ repo tự chạy `sync-standards.sh`; máy khác gửi phiếu.
 

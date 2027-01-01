@@ -1,4 +1,10 @@
-# CHUẨN KIỂM THỬ VÀ CHẤT LƯỢNG MÃ (v2.10.0)
+# CHUẨN KIỂM THỬ VÀ CHẤT LƯỢNG MÃ (v2.12.0)
+
+> **v2.12.0** (01/01/2027, bộ quy ước v13.191.0, phiếu KN-0114): mục 5 thử ô nhập tiếng Việt bằng bàn phím thật.
+
+> **v2.11.1** (01/01/2027, bộ quy ước v13.190.2): mục 5 cách cố định ngày trong test.
+
+> **v2.11.0** (01/01/2027, bộ quy ước v13.187.0, phiếu KN-0110 từ `tsumind-giai-do-nui-cam`): mục 8.1 cổng "không chậm dần" và danh sách kiểm chạy mượt.
 
 > **v2.10.0** (24/12/2026, bộ quy ước v13.136.0, phiếu KN-0067, Phase UB4): mục 6.2 kiểm deploy website theo nội dung, không theo mã 200.
 
@@ -73,6 +79,8 @@ Không phụ thuộc tỉ lệ bao phủ, những chỗ sau `MUST` có test:
 - Một test khẳng định **một hành vi**.
 - `MUST NOT` có test phụ thuộc thứ tự chạy, phụ thuộc thời gian thật, hay phụ
   thuộc mạng. Cố định đồng hồ, giả lập mạng.
+  Ngày ghi cứng chỉ dùng khi giờ "hiện tại" cũng được truyền vào. Mã đọc giờ máy thì sửa để nhận giờ từ ngoài (tham số hoặc đồng hồ giả)
+  rồi truyền ngày cố định trong test. Ngày 01/01/2027 test ghi cứng "Tháng 12/2026" (`app-lich`) và mốc "tương lai" đã tới ngày (`qulythuchi`) cùng đỏ dù mã không đổi, chặn cả PR vá bảo mật.
 - **Giá trị giả trong test** (XD-0018): `MUST NOT` gán chuỗi literal cho biến tên `password`, `passwd`, `pwd`, `secret`, `token`. Dùng tên trung tính và giá trị rõ
   là giả (`test-only-not-real-01`), vì bộ quét bí mật bên ngoài chặn PR và agent không tự đóng cảnh báo đó được.
 - `MUST NOT` có `sleep` cố định trong E2E. Chờ theo điều kiện.
@@ -108,6 +116,9 @@ Không phụ thuộc tỉ lệ bao phủ, những chỗ sau `MUST` có test:
   alpha thường; dùng BlendMode nâng cao thì `MUST` thử máy thật GPU Mali và Adreno trước phát hành.
 - **Thử trên máy thật của chủ dự án** (KN-0060): dùng tài liệu/ảnh THỬ riêng, kiểm lại từng lựa chọn trong bộ chọn tệp hệ thống (thứ tự có
   thể đổi khi có ảnh mới) - không nhập nhầm dữ liệu cá nhân vào app thử; xong thì gỡ app thử.
+- **Ô nhập tiếng Việt trên điện thoại** (`MUST`, KN-0114): `tester.enterText` đưa thẳng chữ vào ô, không đi qua bàn phím, nên test xanh không chứng minh gõ được dấu.
+  (1) Trước lần phát hành đầu và khi đổi cấu hình ô nhập, thử trên điện thoại thật bằng ít nhất hai bàn phím, cả Telex và VNI. (2) Có test khoá cấu hình ô nhập gửi xuống
+  hệ điều hành (Flutter: đọc `tester.testTextInput.setClientArgs`). Quy tắc khai ô: `DESIGN_SYSTEM.md` mục 5.2.
 - **Mã chạy trên Cloudflare Workers** (`MUST`, KN-0065, tsutmylink): test chạy `environment: 'node'` không chứng minh mã chạy được trên workerd.
   Trước khi lên production phải có một lượt kiểm trên workerd (`@cloudflare/vitest-pool-workers`) hoặc gọi THẬT trên staging qua đường xác
   thực. Ca đã gặp: `fetch` với `redirect: 'error'` khi Worker có `compatibility_date` trước 2026-12-22 và không bật cờ `fetch_redirect_error`
@@ -211,6 +222,34 @@ trung, mạng 4G mô phỏng):
 - `MUST` đặt kích thước cố định cho ảnh và khung nhúng để không xô lệch bố cục.
 - `MUST NOT` gây lỗi truy vấn N+1. Có test tích hợp đếm số truy vấn cho endpoint
   danh sách.
+
+### 8.1. Chạy mượt, không chậm dần (v2.11.0, KN-0110)
+
+`MUST` với trò chơi; `SHOULD` với app chạy lâu có hoạt ảnh, âm thanh hoặc camera.
+
+**Cổng trước phát hành**, đo trên máy thật, bản release:
+
+1. Đo khung hình/giây (FPS) và bộ nhớ (PSS trên Android, Private Bytes trên Windows) lúc mới mở, rồi sau khoảng 60, 120 và 180 lần thao tác chính. Mỗi chặng đo 3 lần, lấy
+   trung bình: một lần đo lẻ dao động vài FPS. Chỉ đo lúc mới mở là chưa đủ.
+2. Đạt khi FPS ở mọi chặng sau không thấp hơn lúc đầu quá 5% và bộ nhớ ở hai chặng cuối chênh nhau không quá 5%. Trò chơi còn phải đạt ngưỡng
+   tuyệt đối của `tsumind-game-kit` (ADR-0002 ở repo đó): 60 FPS ổn định, không khung nào quá 32 ms, đo trong 60 giây chơi.
+3. Ghi tên máy, tần số quét, bản dựng và bảng số đo vào PR phát hành.
+
+**Tìm nguyên nhân**: càng chạy càng chậm thì nghi rò tài nguyên; chậm ngay từ đầu thì nghi quá tải. Tắt từng phần (âm thanh, hiệu ứng, vật lý)
+rồi đo lại để khoanh vùng, sau đó mới sửa. Ca gốc: Giải Đố Núi Cấm trên Samsung SM-M325FV tụt từ 75 xuống 4,5 FPS sau khoảng 100 lần thả vì
+phát lặp lại bằng `audioplayers` ở `PlayerMode.lowLatency`; sửa xong giữ 86-87 FPS sau 180 lần thả.
+
+**Danh sách kiểm** (mục 6-8 rút từ đọc mã Núi Cấm 3D, chưa có số đo):
+
+1. Âm thanh: nạp một lần, dùng lại số trình phát cố định, giải phóng khi đóng màn.
+2. Vật lý chạy bước cố định và giới hạn số bước mỗi khung (ca gốc dùng 3), nếu không một khung chậm sẽ kéo khung sau chậm hơn.
+3. Nội suy vị trí giữa hai bước, vì nhịp vật lý thường không chia hết cho tần số quét của màn hình.
+4. Hình không đổi vẽ một lần ra ảnh rồi dùng lại. Tránh `saveLayer`, `clipPath` và tạo `TextPainter` ở mỗi khung.
+5. Giao diện quanh vùng chơi chỉ dựng lại khi số liệu đổi.
+6. Lỗi trong một khung không được làm dừng vòng lặp, và phải vào nhật ký cục bộ.
+7. Màn tải chia việc dài thành đoạn nhỏ và nhường luồng chính thật sự; `Promise.resolve()` không cho trình duyệt kịp vẽ.
+8. WebGL: biên dịch shader trước khi vào màn, bắt đầu ở mức đồ hoạ thấp rồi nâng, khôi phục được khi mất ngữ cảnh.
+9. Hình khớp vật lý: góc bo lấy từ cùng một hằng số, viền không vẽ đè lên vùng chơi. Test đo độ dịch nhìn thấy trong 1 giây, không đo vận tốc tức thời.
 
 ## 9. Vòng lập trình hằng ngày: Debug, tiến trình x64 (v2.1.0, ADR-0009 mục 2.2.1)
 

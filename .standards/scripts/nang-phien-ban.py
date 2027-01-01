@@ -168,6 +168,26 @@ def ghi_het(sua):
         raise Loi("không ghi được %s (%s): đã trả lại các tệp vừa sửa" % (da[-1].name, type(e).__name__))
 
 
+def nap_mau():
+    """Mô-đun thay-doi.py cạnh script này (repo con: .standards/scripts/)."""
+    spec = importlib.util.spec_from_file_location("thay_doi", pathlib.Path(__file__).resolve().with_name("thay-doi.py"))
+    md = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(md)
+    return md
+
+
+def chen_mau(s, than, moi, nay):
+    """Chèn mục bản kế lên trên mục mới nhất, theo đúng kiểu tiêu đề repo đang dùng (`## [x]`, `## vx`, `## x`)."""
+    nl = "\r\n" if "\r\n" in s else "\n"
+    s = s.replace("\r\n", "\n")
+    m = re.search(r"^## (\[?)(v?)\d[\d.]*(\]?)", s, re.M)
+    mo, v, dong = m.groups() if m else ("[", "", "]")
+    muc = "## %s%s%s%s - %s\n\n%s\n\n" % (mo, v, ghep(moi), dong, nay.strftime("%d/%m/%Y"), than)
+    vt = m.start() if m else len(s.rstrip("\n")) + 1
+    s = (s[:vt] + muc + s[vt:]) if m else s.rstrip("\n") + "\n\n" + muc.rstrip("\n") + "\n"
+    return s.replace("\n", nl)
+
+
 def sua_nhat_ky(s, moi, nay):
     """CHANGELOG mới; None khi không có mục chờ."""
     nl = "\r\n" if "\r\n" in s else "\n"
@@ -217,8 +237,22 @@ def main():
         moi = ban_ke(da_dung, nay)
         sua = tinh_sua(goc, tep, cu, moi)
         cl = goc / "CHANGELOG.md"
+        md = nap_mau()
+        try:
+            mau = md.doc_het(goc)
+        except md.Loi as e:
+            raise Loi(str(e))
+        if mau and not cl.is_file():
+            raise Loi("có mẩu trong changes/ mà thiếu CHANGELOG.md")
         if cl.is_file():
-            s = sua_nhat_ky(cl.read_bytes().decode("utf-8"), moi, nay)
+            s = cl.read_bytes().decode("utf-8")
+            if mau:
+                i = s.find(MUC_CHO)
+                if i >= 0 and re.search(r"^- ", re.split(r"^## ", s[i + len(MUC_CHO):], maxsplit=1, flags=re.M)[0], re.M):
+                    raise Loi("CHANGELOG.md còn nội dung ở `%s` trong khi đã dùng changes/: chuyển nó thành một mẩu" % MUC_CHO)
+                s = chen_mau(s, md.than_gop(mau).replace(md.CHO, "v" + ghep(moi)), moi, nay)
+            else:
+                s = sua_nhat_ky(s, moi, nay)
             if s is not None:
                 sua[cl] = s
         print("%s -> %s (%d thay đổi người dùng thấy)" % (ghep(cu), ghep(moi), len(cho)))
@@ -232,6 +266,7 @@ def main():
             print("LƯU Ý: số build không theo ngày, tự nâng tay - %s" % d)
         if a.ghi:
             ghi_het(sua)
+            md.xoa_mau(mau)
             print("Đã sửa. Cập nhật tệp khoá nếu repo cần, chạy cổng kiểm, rồi mở PR `chore(release): nâng phiên bản %s`." % ghep(moi))
         return 0
     except (Loi, ValueError) as e:

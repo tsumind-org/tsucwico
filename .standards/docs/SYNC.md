@@ -124,7 +124,7 @@ rebase lên `main` sau khi PR đầu đã gộp. PR thay hàng loạt (gạch d�
 ## 4. Cập nhật định kỳ
 
 ```bash
-./scripts/sync-standards.sh              # lấy bản mới nhất của nhánh main
+./scripts/sync-standards.sh              # lấy bản phát hành mới nhất
 ./scripts/sync-standards.sh --ref v3.1.0 # hoặc ghim theo nhãn phát hành
 git add .standards .standards-version scripts/check-standards.sh
 git commit -m "chore(standards): nâng lên quy ước v3.1.0"
@@ -165,7 +165,9 @@ trước khi merge.
 > Chuyện này xảy ra thật ngày 25/08/2026 với repo `tsudev` (nay `tsumind`).
 >
 > Từ `v3.1.0`, `--check` **mặc định đối chiếu với đúng nhãn ghi trong
-> `.standards-version`**. Muốn hỏi câu thứ hai thì truyền tay `--ref main`.
+> `.standards-version`**. Muốn hỏi câu thứ hai thì truyền tay `--ref moi-nhat`.
+> Từ `v13.196.0` không đồng bộ từ `main`: giữa hai bản phát hành, `MANIFEST.sha256` ở đó chưa sinh lại (ADR-0067) nên script từ chối. Bản script cũ
+> chạy không tham số sẽ báo `không khớp MANIFEST.sha256`: truyền `--ref v<bản>` một lần để nhận script mới.
 
 ### 5.1. Trên CI của repo con (bắt buộc)
 
@@ -194,7 +196,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}   # chỉ đọc (contents: read): mục 5o đọc mô tả PR, mục 5c đọc codeowners/errors
       - name: Đối chiếu với bộ quy ước trung tâm
         # Không truyền --ref: mặc định đối chiếu với đúng nhãn repo này đang
-        # ghim. Thêm `--ref main` vào đây là biến cổng này thành cổng "đã nâng
+        # ghim. Thêm `--ref moi-nhat` vào đây là biến cổng này thành cổng "đã nâng
         # cấp chưa", và nó sẽ đỏ mỗi lần trung tâm phát hành.
         run: ./scripts/sync-standards.sh --check
 ```
@@ -285,8 +287,8 @@ phải của cổng chặn merge.
 
 | Hiện tượng | Nguyên nhân thường gặp | Cách xử lý |
 | --- | --- | --- |
-| `Không giải nén được bản tải về` | Sai `--ref`, hoặc mạng chặn codeload | Kiểm tra nhãn có tồn tại; thử lại với `--ref main` |
-| `bản tải về không khớp MANIFEST.sha256` | Bản trung tâm quên chạy `make-manifest.sh`, hoặc gói bị can thiệp trên đường truyền | **Không dùng bản đó.** Báo ngay theo `SECURITY.md` mục 3 |
+| `Không giải nén được bản tải về` | Sai `--ref`, hoặc mạng chặn codeload | Kiểm tra nhãn có tồn tại; xem nhãn mới nhất bằng `git ls-remote --tags` |
+| `bản tải về không khớp MANIFEST.sha256` | Đang tải `main` thay vì một nhãn (script trước `v13.196.0` chạy không `--ref`), bản trung tâm quên chạy `make-manifest.sh`, hoặc gói bị can thiệp trên đường truyền | **Không dùng bản đó.** Truyền `--ref v<bản>`; vẫn lệch thì báo ngay theo `SECURITY.md` mục 3 |
 | `LỆCH: .standards/... khác bản trung tâm` | Có người sửa bản sao chỉ-đọc | Chạy `./scripts/sync-standards.sh`, đưa thay đổi lên `proposals/` |
 | `thiếu .standards-version` | Chép tay thay vì chạy script | Chạy `./scripts/sync-standards.sh` |
 | `LỆCH: scripts/check-standards.sh khác bản trung tâm` | Cổng kiểm ở gốc repo đã cũ hơn bản đang ghim | Chạy `./scripts/sync-standards.sh` - từ `v3.1.0` nó tự ghi đè file này |

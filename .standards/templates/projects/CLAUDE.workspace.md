@@ -3,7 +3,7 @@
 > Tệp này đặt ở `~/projects/CLAUDE.md`, ghi thẳng nội dung, không nhập tệp khác (ADR-0061). Tối đa 40 dòng, chỉ là bản đồ: worktree ở `~/worktrees` không nhận tệp này.
 
 - Bố cục (`MUST`, ADR-0049): `~/projects/<owner>/<repo>`, trùng từng ký tự với `owner/repo` trên GitHub. Một thư mục = một repo git.
-- Owner của TsuMIND: `tsumind-org`, `TsuGameLabs`, `TsuTmyLINK`. Owner khác: hệ khách hàng, dự án cá nhân, mã bên thứ ba; tài khoản và token tách riêng.
+- Owner của TsuMIND: `tsumind-org`, `TsuGameLabs`. Owner khác: hệ khách hàng, dự án cá nhân, mã bên thứ ba; tài khoản và token tách riêng.
 - Chuẩn đầy đủ: `tsumind-org/tsumind-standards/docs/PROJECTS_LAYOUT.md`.
 - Gọi dự án bằng `<owner>/<repo>` trong phiếu, STATE, AKB, tin nhắn giữa phiên.
 - Tìm dự án: `tsumind-org/tsumind-standards/scripts/projects-inventory.sh --tim <từ khoá>`.

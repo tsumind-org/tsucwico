@@ -12,6 +12,7 @@ Phiên điều phối đã đề xuất không cấp quyền ghi cho laptop LM v
 ## 2. Quyết định
 
 1. TSUMIND-DEV, laptop DELL và laptop LM được nối kho với cùng ba machine account: `may-agent-doc`, `may-agent-ghi`, `may-dieu-phoi`.
+   Máy thứ tư `asus` (01/01/2027) chưa nằm trong quyết định này: nối tài khoản nào do chủ dự án chọn khi tự chạy `dat-khoa-may.sh`.
 2. **Mỗi máy một access token riêng** (`MUST`), tên `<machine account>-<tên máy>-<YYYYMMDD>`, hạn 90 ngày. `MUST NOT` chép access token từ máy này sang máy khác.
    Mất một máy thì thu hồi đúng ba token của máy đó, máy khác không bị ảnh hưởng.
 3. Quyền như nhau là ở **máy**. Việc theo **phiên** không đổi: chỉ phiên điều phối tạo token và ghi nhóm hạ tầng nhạy (DNS, tên miền, WAF, Access), đang chạy ở máy nào cũng được.

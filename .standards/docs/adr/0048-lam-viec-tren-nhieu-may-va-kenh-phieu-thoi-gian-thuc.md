@@ -6,7 +6,7 @@
 
 ## 1. Bối cảnh
 
-Mã nguồn được làm trên máy chính (`dell`), laptop LM (`lm`) và máy Windows ở nơi làm việc `TSUMIND-DEV` (`vp`; chủ dự án xác nhận, phiếu LM-112). Ngày 23/12/2026 sáu phiếu LM nằm chờ tới gần 100 phút vì
+Mã nguồn được làm trên máy chính (`dell`, tên máy `TSUMIND-DELL` từ 30/12/2026), laptop LM (`lm`) và máy Windows ở nơi làm việc `TSUMIND-DEV` (`vp`; chủ dự án xác nhận, phiếu LM-112). Ngày 23/12/2026 sáu phiếu LM nằm chờ tới gần 100 phút vì
 bộ canh chỉ hiện thông báo, không gọi agent dậy. LM-102 bị LM-103 thay sau một phút: hai bên có thể làm theo phiếu đã lỗi thời.
 
 ## 2. Quyết định
@@ -15,11 +15,11 @@ bộ canh chỉ hiện thông báo, không gọi agent dậy. LM-102 bị LM-103
 
 1. `MUST NOT` đồng bộ thư mục làm việc hay `.git` giữa các máy bằng công cụ đồng bộ tệp. Mỗi máy tự `git clone`.
 2. `main` chỉ đổi qua PR (ruleset hiện hành). Cách gộp theo từng repo, ADR này không thêm yêu cầu lịch sử tuyến tính.
-3. Nhánh mới mang tiền tố máy: `dell/<loại>/<mô-tả>`, `lm/...`, `vp/...`; phiên cloud giữ `claude/...`. Nhánh đang mở không đổi tên. Hai máy `MUST NOT` đẩy cùng một nhánh.
+3. Nhánh mới mang tiền tố máy: `dell/<loại>/<mô-tả>`, `lm/...`, `vp/...`, `asus/...`; phiên cloud giữ `claude/...`. Nhánh đang mở không đổi tên. Hai máy `MUST NOT` đẩy cùng một nhánh.
 4. (Thay bởi [ADR-0055](0055-mot-repo-mot-may-co-phien-ghi.md), 25/12/2026) Mỗi **repo** một lúc chỉ một máy có phiên ghi; bắt đầu thì đẩy nhánh và mở PR nháp ngay. Máy khác chỉ đọc hoặc gửi phiếu.
 5. `git fetch --prune` trước khi làm, kiểm bằng `kiem-mot-may.py` (ADR-0055 mục 2.2). Nhánh **chưa đẩy** thì rebase lên `origin/main`; nhánh **đã đẩy** thì merge `origin/main` vào, vì đẩy ép bị cấm.
 6. Đẩy việc dở theo nhịp 30 phút và khi đóng phiên (`AGENT_PROTOCOL.md` mục 7.4 điểm 6), sau khi `gitleaks` đạt.
-7. Mỗi máy một token `gh` và một khoá SSH ký commit riêng của tài khoản `agent`; không chép giữa các máy. Commit thêm trailer `Machine: dell|lm|vp`.
+7. Mỗi máy một token `gh` và một khoá SSH ký commit riêng của tài khoản `agent`; không chép giữa các máy. Commit thêm trailer `Machine: dell|lm|vp|asus`.
    Trước khi gỡ một khoá ký "lạ", tìm commit gần đây ký bằng khoá đó trên mọi nhánh: khoá không có ở máy mình chưa chắc là khoá bỏ (LM-111).
 
    | Máy | Nhãn | Tên khoá ký trên GitHub |

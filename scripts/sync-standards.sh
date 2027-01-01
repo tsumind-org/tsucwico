@@ -5,10 +5,10 @@
 # Repo nguồn là PUBLIC nên script này KHÔNG cần token, không cần đăng nhập.
 #
 # Cách dùng:
-#   ./scripts/sync-standards.sh                 # kéo bản mới nhất của nhánh main
+#   ./scripts/sync-standards.sh                 # kéo bản phát hành mới nhất (thẻ vX.Y.Z cao nhất)
 #   ./scripts/sync-standards.sh --ref v2.0.0    # ghim theo nhãn phát hành
 #   ./scripts/sync-standards.sh --check         # chỉ kiểm tra, không ghi (dùng cho CI)
-#   ./scripts/sync-standards.sh --check --ref main   # kiểm xem đã có bản mới hơn chưa
+#   ./scripts/sync-standards.sh --check --ref moi-nhat   # kiểm xem đã có bản mới hơn chưa
 #   ./scripts/sync-standards.sh --dir .standards
 #
 # Sau khi chạy: thư mục đích chứa bản sao CHỈ-ĐỌC của bộ quy ước, và file
@@ -16,13 +16,15 @@
 #
 # QUAN TRỌNG - hai hành vi dễ bất ngờ, cả hai đều có chủ đích:
 #
-# 1. `--check` KHÔNG mặc định đối chiếu với `main`, mà với đúng NHÃN repo này
+# 1. `--check` KHÔNG mặc định đối chiếu với bản mới nhất, mà với đúng NHÃN repo này
 #    đang ghim trong .standards-version. Cổng kiểm phải trả lời "bản sao của tôi
 #    có bị sửa trộm không", chứ không phải "tôi đã chạy theo bản mới nhất chưa" -
 #    nếu không thì việc ghim theo nhãn vô nghĩa: mỗi lần trung tâm phát hành là
 #    CI của mọi repo con đỏ dù chúng không làm gì sai. Muốn hỏi câu thứ hai thì
-#    truyền `--ref main`, và đó là việc của PR nâng cấp định kỳ, không phải của
+#    truyền `--ref moi-nhat`, và đó là việc của PR nâng cấp định kỳ, không phải của
 #    cổng chặn merge. Chi tiết: docs/SYNC.md mục 5.
+#    Nhánh `main` giữa hai bản phát hành chưa có MANIFEST mới (ADR-0067), nên
+#    không đồng bộ từ `main`.
 #
 # 2. Đồng bộ CÓ ghi đè `scripts/check-standards.sh` của repo con. Cổng kiểm là
 #    một phần của bộ quy ước, không phải file riêng của repo con. Trước bản
@@ -37,7 +39,7 @@ set -euo pipefail
 # D-18 (v10.7.0, 30/11/2026): org/repo đã đổi tên, mặc định là tên mới. URL cũ chỉ còn
 # chuyển hướng tới bước 5 (TSUMIND_MIGRATION.md mục 0.6) - repo con MUST nâng lên >= v10.7.0 trước bước đó.
 REPO="tsumind-org/tsumind-standards"
-REF="main"
+REF="moi-nhat"
 REF_EXPLICIT=0
 DEST=".standards"
 CHECK_ONLY=0
@@ -55,16 +57,23 @@ while [[ $# -gt 0 ]]; do
     --dir)   DEST="$2"; shift 2 ;;
     --check) CHECK_ONLY=1; shift ;;
     --repo)  REPO="$2"; shift 2 ;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
     *) echo "Tham số không hiểu: $1" >&2; exit 2 ;;
   esac
 done
 
 # TS-17: `--check` đối chiếu với đúng nhãn repo này đang ghim, không phải với
-# `main`. Truyền `--ref` tay thì tôn trọng lựa chọn đó.
+# bản mới nhất. Truyền `--ref` tay thì tôn trọng lựa chọn đó.
 if [[ "$CHECK_ONLY" == "1" && "$REF_EXPLICIT" == "0" && -f "$VERSION_FILE" ]]; then
   PINNED_REF="$(sed -n 's/^ref=//p' "$VERSION_FILE" | head -1)"
   [[ -n "$PINNED_REF" ]] && REF="$PINNED_REF"
+fi
+
+if [[ "$REF" == "moi-nhat" ]]; then
+  command -v git >/dev/null 2>&1 || { echo "LỖI: thiếu lệnh git để tìm bản mới nhất. Truyền --ref v<bản>." >&2; exit 1; }
+  REF="$(GIT_TERMINAL_PROMPT=0 git ls-remote --tags --refs "https://github.com/${REPO}" 'v*' 2>/dev/null \
+    | sed -nE 's#^[0-9a-f]+[[:space:]]+refs/tags/(v[0-9]+\.[0-9]+\.[0-9]+)$#\1#p' | sort -V | tail -1)" || REF=""
+  [[ -n "$REF" ]] || { echo "LỖI: không lấy được danh sách bản phát hành của $REPO. Thử lại, hoặc truyền --ref v<bản>." >&2; exit 1; }
 fi
 
 command -v tar >/dev/null 2>&1 || { echo "Thiếu lệnh tar." >&2; exit 1; }

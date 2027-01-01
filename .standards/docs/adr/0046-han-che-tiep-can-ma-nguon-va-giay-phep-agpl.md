@@ -49,7 +49,7 @@ thông tin bản quyền thuộc TsuMIND.
    Đã là AGPL: `qulythuchi`, `tsuscan`, `tsumind-ui-flutter`, `tsusync`.
 2. **Không áp cho**:
    - Bản có mã gốc của người khác: `tsufiles`, `lotus-share`, `tsutramon`, `luyen-go-phim`. Giữ giấy phép gốc.
-   - Repo đang "Mọi quyền được bảo lưu" (`tsutmylink`, `app-la-ban`, trò chơi `TsuGameLabs`). Chuyển sang AGPL là nới lỏng, trái mục tiêu.
+   - Repo đang "Mọi quyền được bảo lưu" (`tsutmylink`, nay `tsumind-org/tmylink`, `app-la-ban`, trò chơi `TsuGameLabs`). Chuyển sang AGPL là nới lỏng, trái mục tiêu.
    - `tsufiles-assets`: tài sản đi kèm bản fork, rà riêng.
    - Tài sản bên thứ ba (phông, âm thanh, mô hình, dữ liệu): giữ giấy phép riêng của từng tài sản.
 3. Cách làm: `LICENSE` là nguyên văn AGPL-3.0, không sửa chữ nào để GitHub nhận đúng; `NOTICE` mở đầu bằng `Copyright (c) <năm> TsuMIND`, nêu bản trước vẫn theo giấy phép cũ, chép nguyên văn

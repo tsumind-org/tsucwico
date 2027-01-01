@@ -2,7 +2,7 @@
   "$schema": "./product.schema.json",
   "id": "tmylink",
   "name": "Tmy LINK",
-  "repo": "TsuTmyLINK/tsutmylink",
+  "repo": "tsumind-org/tmylink",
   "seed": {
     "hex": "#1F6FEB",
     "source": "chủ dự án chọn 10/12/2026 (phiếu HD-0136) qua tệp mẫu: mẫu A \"Xanh coban + vàng nắng\", khớp logo mới ở repo tsutmylink, assets/brand/source/tmylink-logo.svg",

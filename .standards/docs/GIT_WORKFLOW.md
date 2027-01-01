@@ -1,4 +1,4 @@
-# QUY TRÌNH GIT - nhánh, commit, PR, phát hành (v2.9.0)
+# QUY TRÌNH GIT - nhánh, commit, PR, phát hành (v2.10.0)
 
 > **v2.8.0** (11/12/2026, bộ quy ước v13.84.0, phiếu KN-0053): mục 4.8 workflow dữ liệu định kỳ chỉ kiểm + mở issue; mẫu `templates/workflow-chi-kiem/`.
 
@@ -102,6 +102,7 @@ docs(security): bổ sung quy trình ứng phó lộ secret
       cùng PR (test so nguyên văn ở repo con hay đỏ sau sync - phiếu KN1 03/12/2026).
 - [ ] Đã tự đọc lại toàn bộ diễn biến của chính mình.
 - [ ] Đã nhả khóa của mình trong `logs/LOCKS.md`.
+- [ ] Repo dùng mẩu thay đổi: có `changes/<nhánh>.md`, không sửa số phiên bản hay CHANGELOG (`VERSIONING.md` mục 1.1, 2.8).
 
 ### 4.2. Kích thước
 
@@ -109,6 +110,9 @@ PR `SHOULD` dưới **400 dòng thay đổi**. Số liệu ngành cho thấy ch�
 soát rơi rất nhanh sau ngưỡng này - người duyệt bắt đầu bấm "Approve" thay vì
 đọc. PR lớn hơn `MUST` được tách, hoặc `MUST` ghi rõ trong phần mô tả vì sao
 không tách được.
+
+Nhánh `SHOULD` sống không quá **2 ngày**. Việc dài thì gộp từng phần chạy được; phần chưa xong giấu sau cờ tắt, không giữ nhánh chờ. Nhánh càng lâu càng dễ xung đột,
+và hai nhánh không trùng tệp vẫn có thể hỏng nhau về nghĩa.
 
 ### 4.3. Mô tả PR
 
@@ -166,6 +170,13 @@ cấp quyền** - đây là bước dễ quên nhất khi mở rộng đội.
 - **PR xếp chồng** (v2.7.0): nhánh làm tiếp trên nhánh của PR chưa gộp ⇒ mở PR với base **`main`** (ghi "Xếp sau #n" trong mô tả), KHÔNG
   đặt base là nhánh của PR dưới - gộp PR dưới bằng `--delete-branch` làm GitHub **đóng** PR trên (đo 03/12/2026: #239 đóng, phải mở lại
   #240). PR dưới gộp xong ⇒ `gh pr update-branch` PR trên ngay, rồi mới chờ CI/duyệt.
+
+- **Nhiều máy cùng một repo** (v2.10.0, ADR-0066, ADR-0067): nhận vùng tệp trước khi sửa, gộp lần lượt từng PR. Trước khi gộp, nhánh `MUST` chứa `main` mới nhất và CI `MUST`
+  chạy lại trên bản đó. Ruleset của repo `MUST` có ít nhất một check bắt buộc kèm "phải cập nhật với `main`"; thiếu thì repo đó chưa được mở cho nhiều máy.
+  Thêm check: `python3 -I scripts/ruleset-mau.py --org <org> --repo <repo> --them-check "<tên check>"`, agent chạy `--kiem`, chủ dự án chạy `--ghi`.
+- **Merge queue**: chỉ có ở repo Public thuộc org. Mọi workflow cho ra check bắt buộc `MUST` có trigger `merge_group` trước khi bật, nếu không hàng đợi đứng mãi.
+- **Tệp không gộp được**: ảnh, âm thanh, mô hình 3D, màn chơi, scene, tệp khoá phụ thuộc, migration. Mỗi lúc chỉ một nhánh sửa; nhận đích danh tệp đó trước. Migration đánh số
+  theo thời điểm tạo và `MUST` chạy thử lại từ cơ sở dữ liệu trống sau khi cập nhật với `main`. Tệp khoá xung đột thì lấy bản của `main` rồi chạy lại công cụ, không sửa tay.
 
 ### 4.6. CI và sự cố GitHub (`MUST`, v2.2.0 - phiếu KN2/KN3 03/12/2026)
 
@@ -237,8 +248,8 @@ không chạm quyền/bí mật/action mới.
 
 ## 5. Phát hành
 
-1. Cập nhật `CHANGELOG.md`.
-2. Cập nhật chuỗi phiên bản theo `VERSIONING.md`.
+1. Gom mẩu thay đổi vào `CHANGELOG.md` (repo không dùng mẩu: cập nhật `CHANGELOG.md`).
+2. Cập nhật chuỗi phiên bản theo `VERSIONING.md`, trong PR phát hành riêng.
 3. Chạy toàn bộ cổng kiểm.
 4. Tạo nhãn có chú thích, đẩy nhãn lên.
 5. Tạo GitHub Release kèm phần CHANGELOG tương ứng.

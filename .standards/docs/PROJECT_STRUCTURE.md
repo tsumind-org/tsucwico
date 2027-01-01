@@ -41,6 +41,7 @@ Dùng cho: một app web, một app Electron, một CLI, một thư viện, mộ
 │
 ├── logs/                      # Trạng thái phối hợp giữa các phiên (ĐƯỢC COMMIT)
 │   ├── STATE.md               # Hàng đợi task + đang làm + đã xong + quyết định
+│   ├── state/<máy>.md         # Repo nhiều máy: nhật ký riêng của từng máy (ADR-0067)
 │   ├── LOCKS.md               # File đang bị khóa: path | agent | thời điểm
 │   └── handover/              # Phiếu: YYYYMMDD_<LOAI>-<NNNN>_<chu-de>.md (ADR-0017)
 │

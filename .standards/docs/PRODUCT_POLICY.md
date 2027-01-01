@@ -175,7 +175,7 @@ của Apple ở lõi. `MUST NOT` chứng chỉ doanh nghiệp, dịch vụ "ký 
 #### 3.7.5. Nghĩa vụ pháp lý (Việt Nam)
 
 - Hồ sơ thông báo website TMĐT với Bộ Công Thương (phiếu `20261124-DK2`) được lập vì `tsumind.com` từng bán Pro. Nay không bán, không nhận tiền: giữ, khai sửa đổi
-  hay thôi hồ sơ là việc chủ dự án quyết `[OWNER]` (`LEGAL_COMPLIANCE.md`); agent không tự kết luận. Trong lúc chờ, `tsumind.com` giữ các
+  hay thôi hồ sơ chỉ làm khi chủ dự án giao, không xếp thành việc chờ (ADR-0062, `LEGAL_COMPLIANCE.md`); agent không tự kết luận. Trong lúc chờ, `tsumind.com` giữ các
   trang `/terms`, `/privacy`, thông tin chủ sở hữu ở chân trang khớp hồ sơ đã nộp.
 - **Logo "Đã thông báo Bộ Công Thương"** chỉ hiện trên **đúng tên miền đã được duyệt**, bằng mã nhúng/liên kết do cổng
   cấp (trang xác minh trên online.gov.vn). Website khác của hệ `MUST NOT` hiện logo này (kể cả "cho đồng bộ"). Nhãn tin

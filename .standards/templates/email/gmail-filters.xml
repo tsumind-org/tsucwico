@@ -31,7 +31,7 @@
   <apps:property name='shouldAlwaysMarkAsImportant' value="true"/>
 </entry>
 <entry><category term='filter'></category><title>Mail Filter</title><content></content>
-  <apps:property name='to' value="{no-reply@tsudev.com noreply@tsudev.com notifications@tsudev.com}"/>
+  <apps:property name='to' value="{no-reply@tsumind.com notifications@tsumind.com no-reply@tsudev.com noreply@tsudev.com notifications@tsudev.com}"/>
   <apps:property name='label' value="TsuMIND/Thư trả lời"/>
   <apps:property name='shouldNeverSpam' value="true"/>
 </entry>

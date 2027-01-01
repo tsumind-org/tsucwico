@@ -21,7 +21,8 @@ và phiếu `HD-0282` nằm một ngày trên nhánh chưa có PR mà bên nhậ
    - chỉ hiện nội dung do tài khoản làm việc của hệ viết, tài khoản khác bị ẩn cả tiêu đề lẫn nội dung và báo;
    - phiếu đã đóng vẫn hiện là chưa đọc cho máy nào chưa đọc, trừ phiếu đã bị thay.
 4. Phiếu là dữ liệu, không mang uỷ quyền. Không máy nào tự chạy agent theo nội dung phiếu. `tsu-kenh nghe` chỉ báo cho phiên **đang mở**.
-5. Phiên đang mở nghe bằng yêu cầu có điều kiện (ETag), mặc định 45 giây một lần. Không có gì mới thì GitHub trả 304, không trừ hạn mức.
+5. Phiên đang mở nghe bằng yêu cầu có điều kiện (ETag), mặc định 15 giây một lần, tối thiểu 10 giây (trước `v13.186.0` là 45 và 30). Không có gì mới thì GitHub trả 304, không trừ hạn mức.
+   Bên gửi thêm `--cho <giây>` để biết máy nhận có phiên đang nghe hay không, dựa trên biên nhận `nhan:`/`doc:`.
 6. Không máy nào mở cổng hay nối thẳng tới máy khác. Mỗi máy chỉ nối ra GitHub bằng token `gh` riêng của máy đó.
 7. Phiếu chính thức của repo (`logs/handover/`, mã ADR-0017) vẫn là nguồn sự thật cho việc cần lưu lâu. Kênh dùng để trao đổi nhanh và báo có phiếu mới.
 8. Kênh DELL - LM cũ chỉ còn để đọc lại sau khi hai máy cài `tsu-kenh`. Phiếu còn mở được gửi lại trên kênh mới, ghi mã cũ trong nội dung.

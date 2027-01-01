@@ -8,7 +8,7 @@ Chuẩn: [`docs/APP_INTEGRITY.md`](../../docs/APP_INTEGRITY.md) mục 2.1.2-2.1.
 | `kenh-phat-hanh.yml` | Chép nguyên vào `.github/workflows/kenh-phat-hanh.yml` (không cần sửa: cấu hình đọc từ `app-integrity.json`) |
 | `nang-latest.job.yml` | Dán job vào cuối `release.yml`; đổi `needs` thành job XUẤT BẢN Release và nguồn `VERSION`/`prerelease` |
 | `.standards/scripts/nang-ban-ke.py` | Script dùng chung (đồng bộ từ bộ quy ước) - KHÔNG chép vào repo |
-| `scripts/dat-versions-env.sh` của bộ quy ước | Phiên điều phối tạo Environment `versions` (`--chi-moi-truong`) và kiểm (`--kiem`); secret do tsumind cấp |
+| `scripts/dat-versions-env.sh` của bộ quy ước | Phiên điều phối tạo Environment `versions` (`--oidc`) và kiểm (`--kiem --oidc`); không đặt secret |
 
 ## Các bước cho một repo
 
@@ -25,9 +25,11 @@ Chuẩn: [`docs/APP_INTEGRITY.md`](../../docs/APP_INTEGRITY.md) mục 2.1.2-2.1.
 
 2. Chép `kenh-phat-hanh.yml`, dán job `nang-latest` vào `release.yml` (job đã gồm bước `--kiem-sau`). Release tạo ở dạng nháp ⇒ `needs`
    là job xuất bản. Thêm bước **cổng đã nối** `nang-ban-ke.py --kiem-da-noi --version "$VERSION"` (env `GH_TOKEN`) TRƯỚC bước ký/xuất bản (`APP_INTEGRITY.md` 8.1, HD-0211) - kể cả workflow chỉ phát hành bản thử nghiệm.
-3. Phiên điều phối: `<bộ quy ước>/scripts/dat-versions-env.sh --chi-moi-truong tsumind-org/<repo>` (mã 1 "chưa có secret" là bình thường); rồi gửi phiếu cho website chính
-   `tsumind-org/tsumind` (mã sản phẩm, repo, danh sách kênh) để phiên đó cấp bí mật RIÊNG bằng `scripts/bi-mat-nang-ban-ke.sh --dat <sp>
-   <repo> <kênh,...>` (HD-0210); cuối cùng `... --kiem tsumind-org/<repo>` ĐẠT. Repo sản phẩm KHÔNG tự nạp bí mật chung.
+3. Phiên điều phối: `<bộ quy ước>/scripts/dat-versions-env.sh --oidc tsumind-org/<repo>` ĐẠT; rồi gửi phiếu cho website chính `tsumind-org/tsumind`
+   (mã sản phẩm, repo, danh sách kênh) để phiên đó thêm repo vào bảng `REPOS` của `versionsRaiseOidc.ts`. Không có bí mật để cấp hay xoay.
+
+   Repo đang dùng `TSU_VERSIONS_TOKEN` chuyển sang OIDC: thêm `id-token: write` vào job và bỏ dòng `TSU_VERSIONS_TOKEN` trong workflow (còn
+   biến này thì script vẫn ưu tiên dùng nó). Sau khi một lượt nâng thật bằng OIDC chạy xong mới gỡ secret ở Environment và báo `tsumind` gỡ băm.
 4. Thử không ghi: `python3 -I .standards/scripts/nang-ban-ke.py --channel tu-dong --version tu-release --dry-run` (cần `GITHUB_REPOSITORY`
    hoặc `version_raise.repo`).
 5. `./scripts/check-standards.sh` mục 5e ĐẠT dòng `version_raise` và không còn LƯU Ý luật F/G của cổng cài đặt.

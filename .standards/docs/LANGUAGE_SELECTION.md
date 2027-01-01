@@ -1,10 +1,12 @@
-# CHỌN NGÔN NGỮ VÀ NỀN TẢNG THEO LOẠI PROJECT (v4.7.0)
+# CHỌN NGÔN NGỮ VÀ NỀN TẢNG THEO LOẠI PROJECT (v4.8.0)
 
 > **Bắt buộc** với mọi project/tool/phần mềm trong hệ sinh thái TsuMIND, áp dụng
 > cho cả lập trình viên và agent AI. Muốn đi ra ngoài bảng này thì theo quy trình
 > ngoại lệ ở mục 7, không tự quyết.
 >
 > Ký hiệu mức độ: `MUST` = bắt buộc, `SHOULD` = nên, `MAY` = tùy chọn.
+>
+> **v4.8.0** (01/01/2027, bộ quy ước v13.187.0, phiếu KN-0110): mục 5.2 dòng "Trò chơi" theo ADR-0002 của `tsumind-game-kit`, thêm điểm 7.
 >
 > **v4.6.0** (15/12/2026, bộ quy ước v13.96.0, phiếu KN-0062 từ lotus-share): mục 5.5 điểm 1a - rustls có cả hai provider thì panic lúc chạy.
 >
@@ -230,7 +232,8 @@ kiểu tĩnh chặt, công cụ phân tích tĩnh trưởng thành, cảnh báo 
 | App điện thoại | Rust (qua `flutter_rust_bridge`) hoặc Dart thuần | Flutter (Dart); Kotlin/Swift chỉ cho phần riêng nền tảng | Workers |
 | Phần mềm máy tính (Windows trước) | Rust | Tauri (TypeScript) hoặc Flutter desktop; C# .NET (WinUI/WPF) khi gắn sâu Windows | - |
 | Công cụ dòng lệnh, tiện ích hệ thống | Rust ⭐ | - | - |
-| Trò chơi | TypeScript `strict` (web) / ngôn ngữ chính của engine; logic thuần tách khỏi engine | Engine | Workers |
+| Trò chơi 2D (Android, Windows) | Dart thuần, tách khỏi phần vẽ | Flutter: `Ticker` + một `CustomPainter`; Flame chỉ khi cần nhiều thực thể hoặc va chạm phức tạp | - |
+| Trò chơi 3D | Giữ mã đang có khi số đo đạt; logic thuần tách khỏi engine | Engine đang dùng; thử Godot 4 theo điểm 7 | - |
 | Fork có sẵn (C++, .NET...) | Giữ ngôn ngữ gốc; mô-đun MỚI đọc dữ liệu không tin cậy viết bằng ngôn ngữ an toàn bộ nhớ | Giữ | Giữ |
 
 **Quy tắc `MUST`:**
@@ -253,6 +256,9 @@ kiểu tĩnh chặt, công cụ phân tích tĩnh trưởng thành, cảnh báo 
 6. **Phòng thủ cho tương lai** (`SHOULD`, thành `MUST` cho định dạng/giao thức mới từ v3.0.0): định dạng tệp và giao thức
    mang **số phiên bản + tên thuật toán** (crypto-agility) để thay thuật toán mà không làm vỡ dữ liệu cũ; theo dõi mật mã
    hậu lượng tử (ML-KEM/ML-DSA, FIPS 203/204) và chuyển sang chế độ lai khi thư viện Rust/nền tảng đạt ổn định.
+7. **Trò chơi** (từ v4.8.0, KN-0110; ADR-0002 của `tsumind-game-kit`): game 2D mới `MUST NOT` bọc WebView. Game bị lag thì `MUST` đo và khoanh
+   nguyên nhân trước (`TESTING_QUALITY.md` mục 8.1); `MUST NOT` đổi ngôn ngữ hay engine khi chưa có số đo. Game 3D đã sửa hết lỗi đo được mà vẫn
+   không đạt ngưỡng thì mới thử Godot 4, có thời hạn, kết quả ghi vào ADR của repo đó.
 
 ## 5.3. Thứ tự nền tảng: Website → Windows → Android (v4.0.0, ADR-0009)
 

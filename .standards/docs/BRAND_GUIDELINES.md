@@ -208,4 +208,4 @@ Theo [`TSUMIND_MIGRATION.md`](TSUMIND_MIGRATION.md) và [`PLAN.md`](PLAN.md) (Ph
 
 Đổi nhận diện ⇒ chủ dự án thay hình ở `assets/brand/tsumind/source/original/`, chạy `tools/make_masters.py` rồi `build.mjs`
 ([`BRAND_ASSETS.md`](BRAND_ASSETS.md) mục 16.1), nâng phiên bản tài liệu này và ghi
-`CHANGELOG.md`. Lưu tệp vector gốc (SVG/AI) khi chủ dự án có.
+một mẩu thay đổi (`VERSIONING.md` mục 1.1). Lưu tệp vector gốc (SVG/AI) khi chủ dự án có.

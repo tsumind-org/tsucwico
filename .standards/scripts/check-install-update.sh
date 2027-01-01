@@ -92,6 +92,10 @@ def tep_theo_doi():
 _ds, _bq = tep_theo_doi()
 # Bỏ liên kết tượng trưng: không đọc tệp ngoài repo qua symlink.
 TEP = [p for p in _ds if not any(part in _bq for part in p.split("/")[:-1]) and os.path.isfile(p) and not os.path.islink(p)]
+def _np(p):
+    """normpath theo khuôn git: dấu `/` kể cả trên Windows (máy CI Windows trượt vì `\\`)."""
+    return os.path.normpath(p).replace("\\", "/")
+
 GOC = os.path.realpath(".")
 
 def doc(p):
@@ -192,7 +196,7 @@ def bo_chu_thich_dung(q, txt):
 def manifest_duoc_nhung(mf):
     import posixpath
     for q in TEP:
-        if q == os.path.normpath(mf) or q == "app-integrity.json":
+        if q == _np(mf) or q == "app-integrity.json":
             continue
         if not q.endswith((".csproj", ".vcxproj", ".fsproj", ".props", ".targets", ".rc", ".rs", ".toml", ".cmake", "CMakeLists.txt")):
             continue
@@ -235,7 +239,7 @@ if os.path.isfile("app-integrity.json"):
                 # Dạng (a2), XD-0066: tự mở lại bằng runas theo yêu cầu (không manifest).
                 if el != "runas-theo-yeu-cau" or mf is not None:
                     loi.append('app-integrity.json: "admin_required.elevation" phải đúng "runas-theo-yeu-cau" và không khai kèm "manifest" (chọn MỘT dạng, INSTALL_LOCATIONS.md 1A.1)')
-                elif not (isinstance(src, str) and trong_repo(src) and os.path.normpath(src) in TEP):
+                elif not (isinstance(src, str) and trong_repo(src) and _np(src) in TEP):
                     loi.append(f'app-integrity.json: "admin_required.source" = {src!r} - phải là tệp mã có thật, do git theo dõi (không thuộc .standards/vendor)')
                 elif not co_loi_goi_runas(src):
                     loi.append(f'app-integrity.json: "admin_required.source" = {src} - không thấy lời gọi nâng quyền runas (ShellExecute/Verb="runas"/-Verb RunAs) ngoài chú thích')
@@ -245,7 +249,7 @@ if os.path.isfile("app-integrity.json"):
                     PER_MACHINE = True
             elif not (isinstance(mf, str) and trong_repo(mf)):
                 loi.append(f'app-integrity.json: "admin_required.manifest" = {mf!r} - phải là tệp có thật trong repo (bằng chứng requireAdministrator)')
-            elif not (mf.endswith(".manifest") and os.path.normpath(mf) in TEP):
+            elif not (mf.endswith(".manifest") and _np(mf) in TEP):
                 loi.append(f'app-integrity.json: "admin_required.manifest" = {mf} - phải là tệp *.manifest do git theo dõi (không thuộc .standards/vendor)')
             elif not manifest_dong_quan_tri(mf):
                 loi.append(f'app-integrity.json: "admin_required.manifest" = {mf} - cần đúng các thẻ requestedExecutionLevel đều level="requireAdministrator" (bỏ chú thích XML) - không đủ điều kiện cài theo máy')
@@ -296,7 +300,7 @@ if os.path.isfile("app-integrity.json"):
             bao_han('app-integrity.json: thiếu "update_gate.no_skip_test" {"test", "case"} - ca "có bản mới, chưa dưới mức tối thiểu: khoá, không có nút bỏ qua" (APP_INTEGRITY.md I2, HD-0261)', "20270301")
         elif not isinstance(ns, dict):
             loi.append('app-integrity.json: "update_gate.no_skip_test" phải là {"test": <tệp>, "case": <tên ca>} hoặc {"na": lý do}')
-        elif not (isinstance(ns.get("test"), str) and ns["test"].isprintable() and ns["test"].endswith(DUOI_TEST) and trong_repo(ns["test"]) and os.path.normpath(ns["test"]) in TEP):
+        elif not (isinstance(ns.get("test"), str) and ns["test"].isprintable() and ns["test"].endswith(DUOI_TEST) and trong_repo(ns["test"]) and _np(ns["test"]) in TEP):
             loi.append(f'app-integrity.json: "update_gate.no_skip_test.test" = {ns.get("test")!a} - phải là tệp mã test có thật, do git theo dõi')
         elif not (isinstance(ns.get("case"), str) and ns["case"].isprintable() and len(ns["case"].strip()) >= 10):
             loi.append('app-integrity.json: "update_gate.no_skip_test.case" phải là tên ca test (từ 10 ký tự)')
@@ -339,12 +343,12 @@ elif rel_wf or BO_CAI:
 def iss_mo_rong(p, sau=0, da=None):
     """Nội dung .iss với #include (trong repo, sâu tối đa 5) chèn tại chỗ; trả (text, tập tệp đã dùng)."""
     da = set() if da is None else da
-    da.add(os.path.normpath(p))
+    da.add(_np(p))
     ra = []
     for dong in doc(p).splitlines():
         m = re.match(r'(?i)^\s*#include\s+"([^"]+)"', dong)
         if m and sau < 5:
-            con = os.path.normpath(os.path.join(os.path.dirname(p), m.group(1).replace("\\", "/")))
+            con = _np(os.path.join(os.path.dirname(p), m.group(1).replace("\\", "/")))
             if trong_repo(con) and con not in da:
                 ra.append(iss_mo_rong(con, sau + 1, da)[0])
                 continue
@@ -358,9 +362,9 @@ for p in ISS:
     txt, dung = iss_mo_rong(p)
     if re.search(r"(?im)^\s*\[Setup\]\s*$", txt):
         iss_chinh.append((p, txt))
-        ISS_CON |= {x for x in dung if x != os.path.normpath(p)}
+        ISS_CON |= {x for x in dung if x != _np(p)}
 for p, raw in iss_chinh:
-    if os.path.normpath(p) in ISS_CON:
+    if _np(p) in ISS_CON:
         continue
     macro = {m.group(1): m.group(2) for m in re.finditer(r'(?im)^\s*#define\s+(\w+)\s*=?\s*"([^"]*)"', raw)}
     phan, setup, icons = None, {}, []
@@ -518,7 +522,7 @@ for td in thu_muc:
     nhan = pg if os.path.isfile(pg) else pw
     d, hong = {}, False
     for p in (pg, pw):
-        if not (p in TEP or os.path.normpath(p) in TEP):
+        if not (p in TEP or _np(p) in TEP):
             continue
         try:
             d = merge_patch(d, json.loads(doc(p)))

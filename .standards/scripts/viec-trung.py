@@ -3,7 +3,7 @@
 
   viec-trung.py <tệp hoặc thư mục>...     đường dẫn tính từ thư mục đang đứng; chỉ đọc, gọi `gh`
 Mã thoát: 0 không trùng, 1 có PR trùng (in lý do), 2 không kiểm được. PR của chính nhánh đang đứng thì bỏ qua.
-Các tệp mọi PR đều sửa (VERSION, CHANGELOG.md, MANIFEST.sha256, logs/, docs/PLAN.md) chỉ tính khi được nêu đích danh.
+Các tệp mọi PR đều sửa (VERSION, CHANGELOG.md, MANIFEST.sha256, changes/, logs/, docs/PLAN.md) chỉ tính khi được nêu đích danh.
 """
 import json
 import os
@@ -23,7 +23,7 @@ def chuan(p, tien_to=""):
 
 def cham(tep, vung):
     if not vung:
-        return tep not in CHUNG and not tep.startswith("logs/")
+        return tep not in CHUNG and not tep.startswith(("logs/", "changes/"))
     return tep == vung or tep.startswith(vung + "/")
 
 
