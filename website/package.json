@@ -13,7 +13,7 @@
     "check:theme": "node scripts/check-theme.mjs"
   },
   "dependencies": {
-    "astro": "7.5.3",
+    "astro": "7.5.4",
     "marked": "18.4.4"
   },
   "devDependencies": {
