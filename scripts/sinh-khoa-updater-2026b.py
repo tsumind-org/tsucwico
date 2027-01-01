@@ -1,12 +1,22 @@
 #!/usr/bin/env python3
-"""Sinh khoá updater mới (2026B) cho TsuCwico - CHỈ chủ dự án chạy (ADR-0006).
+"""Sinh khoá updater mới (2026B) cho TsuCwico (ADR-0006).
+
+Qua kho khoá mã hoá `tsu-kho` (cách đang dùng, agent chạy được; M = tsumind-org/tsucwico/ky-cap-nhat/tauri-updater-2026b):
+
+    tsu-kho tao M -- python3 scripts/sinh-khoa-updater-2026b.py --kho-tao
+    tsu-kho chay M -- python3 scripts/sinh-khoa-updater-2026b.py --kho-kiem            # ở MÁY KHÁC, gửi dòng bằng chứng về
+    tsu-kho chay M -- python3 scripts/sinh-khoa-updater-2026b.py --kho-dat-secret <tên máy khác>:<bằng chứng>
+
+Chủ dự án tự chạy ở terminal:
 
     python3 scripts/sinh-khoa-updater-2026b.py --ban-cat-2 <thư mục trên ổ khác, vd USB>
     python3 scripts/sinh-khoa-updater-2026b.py --ban-cat-2-tai-len <thư mục tải về của trình duyệt>
     python3 scripts/sinh-khoa-updater-2026b.py --thu          # chạy thử: khoá bỏ đi, không ghi gì ra ngoài
     python3 scripts/sinh-khoa-updater-2026b.py --thu --ban-cat-2-tai-len <thư mục bất kỳ>    # chạy thử chế độ tải lên
 
-Thứ tự: sinh khoá trong thư mục tạm 700 -> ký thử và tự kiểm -> mã hoá `age` -> cất hai nơi, đọc lại và giải mã được cả hai ->
+Chế độ kho: chỉ đặt secret khi máy khác đã mở được bản cất và ký được bằng khoá đó (bằng chứng là chữ ký, không phải bí mật).
+
+Thứ tự hai chế độ ở terminal: sinh khoá trong thư mục tạm 700 -> ký thử và tự kiểm -> mã hoá `age` -> cất hai nơi, đọc lại và giải mã được cả hai ->
 đặt secret MỚI (hậu tố `_2026B`) vào Environment `ky-updater` qua stdin. Lỗi ở bước nào thì dừng trước bước sau; secret đang
 dùng không bị đụng tới. Chỉ in khoá CÔNG KHAI.
 
@@ -32,6 +42,7 @@ import secrets
 import select
 import shutil
 import signal
+import socket
 import stat
 import subprocess
 import sys
@@ -44,6 +55,7 @@ CLI = "@tauri-apps/cli@2.13.1"
 SECRET_KEY, SECRET_PW = "TAURI_SIGNING_PRIVATE_KEY_2026B", "TAURI_SIGNING_PRIVATE_KEY_PASSWORD_2026B"
 NOI_1 = pathlib.Path.home() / ".local/share/tsumind/khoa-updater"
 TEN_GOI = "tsucwico-updater-2026b.json.age"
+TEN_TRONG_KHO = "tsucwico-updater-2026b.json"
 AGE_ENV = pathlib.Path.home() / ".config/tsumind/backup-age.env"
 
 
@@ -96,26 +108,36 @@ def sinh_khoa(tep: pathlib.Path, mat_khau: str) -> None:
         dung("không sinh được khoá")
 
 
-def ky_thu(khoa: pathlib.Path, mat_khau: str, pub: str, tam: pathlib.Path) -> None:
+def ky(khoa: pathlib.Path, mat_khau: str, noi_dung: bytes, tam: pathlib.Path) -> str:
     mau = tam / "mau.bin"
-    mau.write_bytes(secrets.token_bytes(64))
+    mau.write_bytes(noi_dung)
     moi_truong = {k: v for k, v in os.environ.items() if not k.startswith("TAURI_SIGNING")}
     moi_truong |= {"TAURI_SIGNING_PRIVATE_KEY_PATH": str(khoa), "TAURI_SIGNING_PRIVATE_KEY_PASSWORD": mat_khau}
     chay("npx", "--yes", CLI, "signer", "sign", str(mau), env=moi_truong)
+    return (tam / "mau.bin.sig").read_text().strip()
+
+
+def kiem_chu_ky(pub: str, noi_dung: bytes, chu_ky: str) -> str | None:
+    """Trả lý do khi chữ ký không đạt."""
     spec = importlib.util.spec_from_file_location("klt", ROOT / ".standards/scripts/kiem-lien-tuc-khoa.py")
     klt = importlib.util.module_from_spec(spec)
     sys.dont_write_bytecode = True  # không để __pycache__ trong .standards
     sys.modules["klt"] = klt
     spec.loader.exec_module(klt)
-    loi = klt.minisign_kiem(pub, mau.read_bytes(), (tam / "mau.bin.sig").read_text())
+    return klt.minisign_kiem(pub, noi_dung, chu_ky)
+
+
+def ky_thu(khoa: pathlib.Path, mat_khau: str, pub: str, tam: pathlib.Path) -> None:
+    noi_dung = secrets.token_bytes(64)
+    loi = kiem_chu_ky(pub, noi_dung, ky(khoa, mat_khau, noi_dung, tam))
     if loi:
         dung(f"chữ ký thử không đạt: {loi}")
 
 
 def kiem_nguoi_chay() -> None:
-    """Khoá thật chỉ do chủ dự án sinh, ở terminal thật, không qua agent."""
+    """Hai chế độ cất tay chỉ dành cho chủ dự án, ở terminal thật. Agent dùng chế độ kho."""
     if any(os.environ.get(b) for b in ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT")):
-        dung("không sinh khoá thật trong phiên agent; mở cửa sổ terminal riêng")
+        dung("chế độ này không chạy trong phiên agent; agent dùng `tsu-kho tao ... --kho-tao` (ADR-0006)")
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
         dung("cần chạy trực tiếp ở terminal, không qua ống hay tệp")
 
@@ -297,20 +319,110 @@ def gia_lap_nguoi_dung(thu_muc: pathlib.Path, kho: pathlib.Path):
     return hoi
 
 
+def thu_muc_kho(bien: str) -> pathlib.Path:
+    """Thư mục tạm do `tsu-kho` mở; chỉ nhận khi nằm trong RAM để bản rõ không chạm đĩa."""
+    d = pathlib.Path(os.environ.get(bien) or "/khong-co")
+    if not d.is_dir():
+        dung(f"chế độ kho chỉ chạy bên trong `tsu-kho` (thiếu ${bien})")
+    if chay("stat", "-f", "-c", "%T", str(d), text=True).stdout.strip() != "tmpfs":
+        dung(f"${bien} không nằm trong RAM")
+    return d
+
+
+def loi_bang_chung(may: str) -> bytes:
+    return f"tsucwico-updater-2026b mo duoc o may {may}".encode()
+
+
+def kho_tao(ra: pathlib.Path, tam: pathlib.Path) -> str:
+    if secret_da_co():
+        dung(f"secret 2026B đã có trong Environment {ENV} - không sinh khoá khác")
+    if any(ra.iterdir()):
+        dung("$KHO_RA không trống")
+    goi, pub = tao_khoa(tam)
+    (ra / TEN_TRONG_KHO).write_bytes(goi)
+    return pub
+
+
+def kho_mo(vao: pathlib.Path, tam: pathlib.Path) -> tuple[bytes, pathlib.Path]:
+    """Đọc gói đã cất, ký thử bằng chính nó. Trả (gói, tệp khoá tạm)."""
+    goi = (vao / TEN_TRONG_KHO).read_bytes()
+    d = json.loads(goi)
+    khoa = tam / "tu-kho.key"
+    khoa.write_text(d["key"])
+    ky_thu(khoa, d["password"], d["public_key"], tam)
+    return goi, khoa
+
+
+def kho_kiem(vao: pathlib.Path, tam: pathlib.Path, may: str) -> tuple[str, str]:
+    goi, khoa = kho_mo(vao, tam)
+    d = json.loads(goi)
+    return d["public_key"], f"{may}:{ky(khoa, d['password'], loi_bang_chung(may), tam)}"
+
+
+def kho_dat_secret(vao: pathlib.Path, tam: pathlib.Path, bang_chung: str, may_nay: str) -> str:
+    may, _, chu_ky = bang_chung.partition(":")
+    if not may or not chu_ky:
+        dung("bằng chứng phải có dạng <tên máy khác>:<chữ ký>, chép nguyên dòng `--kho-kiem` in ra")
+    if may.lower() == may_nay.lower():
+        dung("bằng chứng là của chính máy này; cần máy KHÁC mở được bản cất")
+    goi, _ = kho_mo(vao, tam)
+    pub = json.loads(goi)["public_key"]
+    loi = kiem_chu_ky(pub, loi_bang_chung(may), chu_ky)
+    if loi:
+        dung(f"bằng chứng của máy {may} không đạt: {loi}")
+    if secret_da_co():
+        dung(f"secret 2026B đã có trong Environment {ENV} - không ghi đè")
+    dat_secret(goi)
+    return pub
+
+
+def chay_kho(a: argparse.Namespace) -> int:
+    d = thu_muc_kho("KHO_RA" if a.kho_tao else "KHO_VAO")
+    may = socket.gethostname()
+    tam = pathlib.Path(tempfile.mkdtemp(dir="/dev/shm"))
+    bang_chung = ""
+    try:
+        if a.kho_tao:
+            pub = kho_tao(d, tam)
+        elif a.kho_kiem:
+            pub, bang_chung = kho_kiem(d, tam, may)
+        else:
+            pub = kho_dat_secret(d, tam, a.kho_dat_secret, may)
+    finally:
+        for tin_hieu in (signal.SIGHUP, signal.SIGTERM, signal.SIGINT):
+            signal.signal(tin_hieu, signal.SIG_IGN)
+        huy_ban_ro(tam)
+        shutil.rmtree(tam, ignore_errors=True)
+    if bang_chung:
+        print("Mở được bản cất và ký thử đạt. Bằng chứng (không bí mật), chép nguyên dòng:")
+        print(bang_chung)
+    print("KHOÁ CÔNG KHAI (điền vào plugins.updater.pubkey):")
+    print(pub)
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     nhom = ap.add_mutually_exclusive_group()
     nhom.add_argument("--ban-cat-2", type=pathlib.Path, help="thư mục cất bản mã hoá thứ hai, trên ổ KHÁC ổ chứa $HOME")
     nhom.add_argument("--ban-cat-2-tai-len", type=pathlib.Path, metavar="THƯ_MỤC",
                       help="cất bản thứ hai ở kho lưu trữ ngoài máy: tải lên từ thư mục này rồi tải về lại đây để kiểm; KHÔNG dùng thư mục tự đồng bộ với kho")
+    nhom.add_argument("--kho-tao", action="store_true", help="bên trong `tsu-kho tao`: sinh khoá, ký thử, giao cho kho cất")
+    nhom.add_argument("--kho-kiem", action="store_true", help="bên trong `tsu-kho chay` ở máy khác: mở bản cất, ký thử, in bằng chứng")
+    nhom.add_argument("--kho-dat-secret", metavar="BẰNG_CHỨNG", help="bên trong `tsu-kho chay`: kiểm bằng chứng của máy khác rồi đặt secret")
     ap.add_argument("--thu", action="store_true", help="chạy thử với khoá bỏ đi")
     a = ap.parse_args()
     for tin_hieu in (signal.SIGHUP, signal.SIGTERM):  # đóng terminal cũng phải chạy khối dọn ở `finally`
         signal.signal(tin_hieu, lambda *_: sys.exit("DỪNG: bị ngắt"))
-    for ct in ("age", "age-keygen", "npx", "shred", "gh"):
+    kho = a.kho_tao or a.kho_kiem or a.kho_dat_secret is not None
+    if kho and a.thu:
+        dung("--thu không dùng với chế độ kho")
+    for ct in ("npx", "shred") + (() if a.kho_kiem else ("gh",)) + (() if kho else ("age", "age-keygen")):
         shutil.which(ct) or dung(f"thiếu {ct}")
 
     os.umask(0o077)
+    if kho:
+        return chay_kho(a)
     tam = pathlib.Path(tempfile.mkdtemp())
     try:
         tai_len = a.ban_cat_2_tai_len

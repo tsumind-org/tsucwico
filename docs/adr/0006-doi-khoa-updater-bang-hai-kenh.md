@@ -10,9 +10,11 @@ App chỉ nhận gói cập nhật ký bằng đúng một khoá minisign, ghim 
 
 ## Quyết định
 
-1. Khoá mới có hậu tố `2026B`, chỉ chủ dự án sinh bằng `scripts/sinh-khoa-updater-2026b.py`. Script cất hai bản mã hoá
+1. Khoá mới có hậu tố `2026B`, sinh bằng `scripts/sinh-khoa-updater-2026b.py`. Chủ dự án giao agent làm trọn việc này ngày 01/01/2027, qua kho khoá
+   mã hoá `tsu-kho` (ADR-0060 của bộ quy ước); chủ dự án vẫn có thể tự chạy ở terminal. Ở terminal, script cất hai bản mã hoá
    trước khi đặt secret: một ở máy, một ở ổ rời **hoặc** ở kho lưu trữ ngoài máy của chủ dự án, đã tải về kiểm lại. Điều phải bảo đảm là
    bản thứ hai còn khi máy hỏng và đã được chứng minh là mở được. Không ghi đè secret đang dùng. (Sửa 27/12/2026: thêm kho ngoài máy.)
+   Qua `tsu-kho`, bằng chứng đó là chữ ký do một máy khác tạo bằng bản cất; thiếu nó thì script không đặt secret.
 2. Mọi bản phát hành ký bằng khoá mà `tauri.conf.json` ghim. Có hai kênh, trạng thái ở `docs/key-continuity/updater-feeds.json`:
 
    | App đang ghim | Kênh đọc | Nội dung |
@@ -27,7 +29,14 @@ App chỉ nhận gói cập nhật ký bằng đúng một khoá minisign, ghim 
 
 ## Các bước
 
-1. Chủ dự án: `python3 scripts/sinh-khoa-updater-2026b.py --ban-cat-2 <thư mục trên ổ rời>`, hoặc
+1. Qua kho (cách đang dùng), mục `tsumind-org/tsucwico/ky-cap-nhat/tauri-updater-2026b`, viết tắt M:
+   1. Máy này và ít nhất một máy khác đã tin nhau trong `tsu-kho` (`them-may` ở cả hai phía).
+   2. `tsu-kho tao M -- python3 scripts/sinh-khoa-updater-2026b.py --kho-tao`, chờ OneDrive đồng bộ.
+   3. Ở máy khác: `tsu-kho chay M -- python3 scripts/sinh-khoa-updater-2026b.py --kho-kiem`, gửi dòng bằng chứng về. Dòng này là chữ ký, không bí mật.
+   4. `tsu-kho chay M -- python3 scripts/sinh-khoa-updater-2026b.py --kho-dat-secret <dòng bằng chứng>`. Mới đặt được một secret thì xoá secret
+      `_2026B` đó rồi chạy lại bước này.
+
+   Hoặc chủ dự án tự làm ở terminal: `python3 scripts/sinh-khoa-updater-2026b.py --ban-cat-2 <thư mục trên ổ rời>`, hoặc
    `--ban-cat-2-tai-len <thư mục tải về>` khi cất ở kho ngoài máy. Hỏng giữa chừng, khi khoá mới chưa vào bản phát hành nào:
    - chế độ ổ rời: đổi tên hai gói `age` (không xoá), xoá secret `_2026B` vừa tạo rồi chạy lại;
    - chế độ kho ngoài máy, secret chưa đặt: chạy lại đúng lệnh, script làm tiếp từ bản cất trên máy. Gói lạ trong thư mục tải về hoặc bản cất
