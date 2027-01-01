@@ -48,7 +48,7 @@ time        = { version = "0.3", features = ["formatting", "macros", "parsing"] 
 rayon       = "1.10"
 walkdir     = "3"
 regex       = "1"
-base64      = "0.22"
+base64      = { version = "0.23", default-features = false, features = ["std"] }
 # Ed25519 check of the signed version manifest (ADR-0003 mục 2). Already in the
 # tree through rustls (updater); only the verify API is used.
 ring        = "0.17"
