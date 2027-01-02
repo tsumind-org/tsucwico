@@ -101,6 +101,9 @@ jobs:
       - name: Check the owner-run updater key script, using fake keys (ADR-0006)
         run: python3 tools/test_sinh_khoa_updater.py
 
+      - name: Check the Windows installer is Vietnamese only
+        run: python3 tools/test_installer_language.py
+
   ui:
     name: Front end
     runs-on: ubuntu-latest

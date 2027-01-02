@@ -21,6 +21,8 @@ Older releases were tagged `tsudev-cwico-v26.8.19` (= `26.8.1901`) and
 
 ## Unreleased
 
+- Bộ cài Windows ghi đúng tên nút tiếng Việt: "nhấn Tiến" thay cho "nhấn Next".
+
 ## v27.1.0102 - 01/01/2027
 
 TsuCwico là tên mới của tsudev-cwico.
