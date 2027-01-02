@@ -134,7 +134,7 @@ export function RunPanel({
       )}
 
       <div
-        className="selectable max-h-72 overflow-y-auto rounded-lg border p-3 font-mono text-[12px] leading-relaxed"
+        className="selectable max-h-72 overflow-y-auto rounded-[var(--r-control)] border p-3 font-mono text-[12px] leading-relaxed"
         style={{
           background: "var(--surface-sunken)",
           borderColor: "var(--border-subtle)",

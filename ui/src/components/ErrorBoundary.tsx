@@ -44,7 +44,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
     const details = `${error.name}: ${error.message}\n${(error.stack ?? "").split("\n").slice(0, 6).join("\n")}`;
     return (
       <div role="alert" className="flex min-h-screen items-center justify-center bg-[var(--surface-app)] p-6">
-        <div className="w-full max-w-xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-6 shadow-sm">
+        <div className="w-full max-w-xl rounded-[var(--r-card)] border border-[var(--border-subtle)] bg-[var(--surface-panel)] p-6">
           <Brand size="md" linked={false} />
           <h1 className="mt-5 text-lg font-semibold text-[var(--text-primary)]">
             Giao diện gặp lỗi hiển thị
@@ -61,7 +61,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
           <p className="mt-2 select-all text-sm text-[var(--text-secondary)]">{REPORT_TO}</p>
           <pre
             tabIndex={0}
-            className="mt-4 max-h-40 overflow-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-sunken)] p-3 text-xs text-[var(--text-secondary)]"
+            className="mt-4 max-h-40 overflow-auto rounded-[var(--r-control)] border border-[var(--border-subtle)] bg-[var(--surface-sunken)] p-3 text-xs text-[var(--text-secondary)]"
           >
             {details}
           </pre>

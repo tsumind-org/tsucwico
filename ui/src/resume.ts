@@ -4,7 +4,7 @@
 // instance; the copy the installer restarts reads it once and forgets it.
 // Pure, so `npm test` pins the rules without a browser.
 
-export const TABS = ["software", "tweaks", "activity", "about"] as const;
+export const TABS = ["overview", "software", "tweaks", "activity", "settings", "about"] as const;
 export type Tab = (typeof TABS)[number];
 
 export const RESUME_KEY = "cwico.resume";

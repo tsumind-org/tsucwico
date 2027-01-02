@@ -46,7 +46,7 @@ export function Pager<T>({
     : "";
 
   const cell =
-    "inline-flex h-8 min-w-8 items-center justify-center rounded-md border px-2 text-[13px] tabular-nums disabled:cursor-not-allowed disabled:opacity-40";
+    "inline-flex h-8 min-w-8 items-center justify-center rounded-[var(--r-control)] border px-2 text-[13px] tabular-nums disabled:cursor-not-allowed disabled:opacity-40";
   const cellStyle = { borderColor: "var(--border-control)", background: "var(--surface-panel)", color: "var(--text-primary)" };
 
   return (
@@ -60,7 +60,7 @@ export function Pager<T>({
           aria-label={`${t("pager.label")} - ${label}`}
           value={pageSize}
           onChange={(event) => paged.setPageSize(Number(event.target.value) as PageSize)}
-          className="h-8 rounded-md border px-2 text-[13px]"
+          className="h-8 rounded-[var(--r-control)] border px-2 text-[13px]"
           style={cellStyle}
         >
           {PAGE_SIZES.map((size) => (

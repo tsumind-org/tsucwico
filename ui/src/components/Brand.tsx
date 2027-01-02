@@ -33,6 +33,8 @@ interface BrandProps {
   linked?: boolean;
   /** "Out of date" badge at the logo's lower right corner (APP_INTEGRITY 2.6). */
   badge?: BadgeLevel | null;
+  // Chỉ chữ, không logo: logo sản phẩm chỉ hiện một lần trong cửa sổ (DESIGN_SYSTEM 5.1).
+  logoless?: boolean;
 }
 
 function Badge({ level }: { level: BadgeLevel }) {
@@ -60,6 +62,7 @@ function Mark({
   className = "",
   linked = true,
   badge = null,
+  logoless = false,
 }: BrandProps & { href: string; label: string; logo: string; name: string; onOpen: () => Promise<unknown> }) {
   const scale = SIZES[size];
   // A button, not a link: no context menu entry can open the address without the confirmation dialog.
@@ -84,17 +87,19 @@ function Mark({
       type="button"
       onClick={open}
       title={href.replace("https://", "")}
-      className={`group inline-flex items-center ${scale.gap} rounded-lg px-1 py-0.5 no-underline transition-opacity hover:opacity-85 ${className}`}
+      className={`group inline-flex items-center ${scale.gap} rounded-[var(--r-control)] px-1 py-0.5 no-underline hover:bg-[var(--bg-hover)] active:bg-[var(--bg-subtle)] ${className}`}
     >
-      <span className="relative shrink-0">
-        <img
-          src={logo}
-          alt=""
-          aria-hidden="true"
-          className={`${scale.logo} object-contain transition-transform duration-200 group-hover:scale-105`}
-        />
-        {badge && <Badge level={badge} />}
-      </span>
+      {!logoless && (
+        <span className="relative shrink-0">
+          <img
+            src={logo}
+            alt=""
+            aria-hidden="true"
+            className={`${scale.logo} object-contain`}
+          />
+          {badge && <Badge level={badge} />}
+        </span>
+      )}
       <span className={`${scale.word} font-semibold leading-none tracking-tight`} style={{ color: "var(--text-primary)" }}>
         {name}
       </span>

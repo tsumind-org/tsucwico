@@ -13,6 +13,8 @@ const vi = {
   "app.title": "TsuCwico",
   "app.subtitle": "Dọn dẹp & gỡ phần mềm Windows chuyên sâu",
 
+  "nav.overview": "Tổng quan",
+  "nav.settings": "Cài đặt",
   "nav.software": "Phần mềm",
   "nav.tweaks": "Tinh chỉnh",
   "nav.activity": "Nhật ký",
@@ -26,11 +28,19 @@ const vi = {
   "scan.deep": "Quét sâu",
   "scan.deepHint":
     "Bao gồm cả tàn dư, thành phần hệ thống và đo dung lượng đĩa. Chậm hơn đáng kể.",
-  "scan.empty": "Chưa quét. Nhấn “Quét hệ thống” để bắt đầu.",
+  "scan.empty": "Chưa quét. Mở “Tổng quan” và nhấn “Quét hệ thống”.",
   "scan.noResults": "Không có mục nào khớp bộ lọc hiện tại.",
   "scan.itemsFound": "mục",
   "scan.reclaimable": "Có thể thu hồi",
   "scan.lastScan": "Lần quét gần nhất",
+
+  "overview.never": "Máy này chưa được quét. Quét để xem phần mềm nào gỡ được.",
+  "overview.scanning": "Đang quét hệ thống…",
+  "overview.scanned":
+    "Lần quét gần nhất lúc {when}: {n} phần mềm, {safe} mục gỡ được an toàn, có thể thu hồi {size}.",
+  "overview.viewList": "Xem danh sách phần mềm",
+  "settings.title": "Cài đặt",
+  "settings.scanTitle": "Quét",
 
   "filter.search": "Tìm theo tên, nhà phát hành, mã gói…",
   "filter.kindLabel": "Lọc theo loại",
@@ -110,6 +120,11 @@ const vi = {
   "plan.steps": "bước",
   "plan.rejected": "Bị bỏ qua vì lý do an toàn",
   "plan.deepClean": "Xóa tận gốc tàn dư (thư mục + Registry)",
+  "plan.deepCleanHint":
+    "Đang tắt. Bật thì ngoài việc gỡ, TsuCwico xóa thêm các thư mục và khóa Registry còn sót lại của những mục đã chọn, liệt kê bên dưới. Khóa Registry được sao lưu .reg trước khi xóa.",
+  "plan.deepCleanFiles": "Thư mục sẽ xóa",
+  "plan.deepCleanRegistry": "Khóa và giá trị Registry sẽ xóa",
+  "plan.deepCleanNone": "Không tìm thấy tàn dư nào cần xóa cho các mục đã chọn.",
   "plan.restorePoint": "Tạo điểm khôi phục hệ thống trước khi gỡ",
   "plan.registryBackup": "Xuất sao lưu .reg cho các khóa sẽ can thiệp",
   "plan.killProcesses": "Tắt tiến trình đang chạy của phần mềm",

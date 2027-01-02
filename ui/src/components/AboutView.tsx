@@ -10,7 +10,7 @@
 import { useState } from "react";
 import type { AboutInfo, ExportSettings, ExportSummary } from "../types";
 import { formatBytes, formatDate, translator } from "../i18n";
-import { Brand, MakerBrand } from "./Brand";
+import { MakerBrand } from "./Brand";
 import { Button, Notice, Panel } from "./primitives";
 import { exportData, openBackupDir, openProductSite } from "../api";
 
@@ -57,7 +57,7 @@ export function AboutView({
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
       <Panel className="flex flex-col items-center gap-4 py-8 text-center">
-        <Brand size="lg" />
+        <h2 className="text-3xl font-bold tracking-tight">{t("app.title")}</h2>
         <div>
           <p className="text-sm font-medium">{t("app.subtitle")}</p>
           <p className="selectable mt-1 text-[13px]" style={{ color: "var(--text-muted)" }}>
@@ -70,7 +70,7 @@ export function AboutView({
           </Button>
         </div>
         <p className="flex items-center gap-1.5 text-[12px]" style={{ color: "var(--text-muted)" }}>
-          {t("about.madeBy")} <MakerBrand size="sm" />
+          {t("about.madeBy")} <MakerBrand size="sm" logoless />
         </p>
       </Panel>
 
@@ -91,7 +91,7 @@ export function AboutView({
           ].map((cell) => (
             <div
               key={cell.label}
-              className="rounded-lg border px-3 py-3 text-center"
+              className="rounded-[var(--r-control)] border px-3 py-3 text-center"
               style={{
                 borderColor: `color-mix(in srgb, ${cell.colour} 30%, transparent)`,
                 background: `color-mix(in srgb, ${cell.colour} 7%, transparent)`,

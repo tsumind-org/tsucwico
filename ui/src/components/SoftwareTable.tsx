@@ -123,7 +123,7 @@ export function SoftwareTable({
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t("filter.search")}
-          className="selectable min-w-[220px] flex-1 rounded-lg border px-3 py-2 text-sm"
+          className="selectable min-w-[220px] flex-1 rounded-[var(--r-control)] border px-3 py-2 text-sm"
           style={{
             background: "var(--surface-sunken)",
             borderColor: "var(--border-control)",
@@ -265,7 +265,7 @@ export function SoftwareTable({
                     <button
                       type="button"
                       onClick={() => setDetail(item)}
-                      className="rounded px-2 py-1 text-[12px]"
+                      className="rounded-[var(--r-control)] px-2 py-1 text-[12px]"
                       style={{ color: "var(--text-link)" }}
                     >
                       {t("action.details")}
@@ -309,7 +309,7 @@ function Select({
       aria-label={label}
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      className="rounded-lg border px-2.5 py-2 text-sm"
+      className="rounded-[var(--r-control)] border px-2.5 py-2 text-sm"
       style={{
         background: "var(--surface-sunken)",
         borderColor: "var(--border-control)",
@@ -353,7 +353,6 @@ function DetailDrawer({
       style={{
         background: "var(--surface-panel)",
         borderColor: "var(--border-strong)",
-        boxShadow: "-16px 0 48px rgb(0 0 0 / 0.18)",
       }}
     >
       <header
@@ -370,7 +369,7 @@ function DetailDrawer({
           type="button"
           onClick={onClose}
           aria-label={t("action.close")}
-          className="rounded px-2 text-lg leading-none"
+          className="rounded-[var(--r-control)] px-2 text-lg leading-none"
           style={{ color: "var(--text-muted)" }}
         >
           ×

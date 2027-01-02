@@ -207,7 +207,7 @@ export function UpdateGate({
         <div className="mt-5">
           <Notice tone="info" title={copied ? t("gate.scoopCopied") : t("gate.scoopRun")}>
             <code
-              className="selectable mt-1 block rounded px-2.5 py-2 font-mono text-[13px]"
+              className="selectable mt-1 block rounded-[var(--r-control)] px-2.5 py-2 font-mono text-[13px]"
               style={{ background: "var(--surface-sunken)", color: "var(--text-primary)" }}
             >
               {action.command}

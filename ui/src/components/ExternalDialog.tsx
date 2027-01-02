@@ -45,11 +45,11 @@ export function ExternalDialog() {
       onClick={(event) => {
         if (event.target === event.currentTarget) externalGate.cancel();
       }}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl border p-0 backdrop:bg-black/50"
+      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-[var(--r-card)] border p-0 backdrop:bg-[var(--overlay)]"
       style={{
         background: "var(--surface-panel)",
         color: "var(--text-primary)",
-        borderColor: "var(--border-subtle)",
+        borderColor: "var(--border-control)",
       }}
     >
       <div className="p-6">
