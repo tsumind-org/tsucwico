@@ -55,6 +55,7 @@ nên phần đổi kiểu dáng chờ chuẩn mới, phần lỗi chức năng v
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Kiểm định đo lại**:
+- **Đã làm**: #262 cột trái, một câu trạng thái và một nút, xem danh sách tàn dư trước khi xoá; #263 bỏ màn thư mục, còn 3 lần bấm.
+- **Còn lại**: chưa nhìn trên Windows thật; `v27.1.0102` còn ở dạng nháp và chưa có các thay đổi này.
+- **Ngày**: 02/01/2027
+- **Kiểm định đo lại**: chờ bản phát hành kế.
