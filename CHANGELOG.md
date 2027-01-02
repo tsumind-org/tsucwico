@@ -22,6 +22,11 @@ Older releases were tagged `tsudev-cwico-v26.8.19` (= `26.8.1901`) and
 ## Unreleased
 
 - Bộ cài Windows ghi đúng tên nút tiếng Việt: "nhấn Tiến" thay cho "nhấn Next".
+- Giao diện phẳng hoàn toàn: không bóng, không gradient, không kính mờ; nút và ô nhập bo 6px, thẻ bo 8px.
+- Thanh trên cùng thành cột trái: Tổng quan, Phần mềm, Tinh chỉnh, Nhật ký; Cài đặt và Giới thiệu ở cuối. Logo chỉ hiện một lần.
+- "Tổng quan" có một câu trạng thái và đúng một nút chính "Quét hệ thống".
+- "Xóa tận gốc tàn dư" không còn đánh dấu sẵn, chuyển sang bước xác nhận gỡ bỏ, kèm danh sách thư mục và khóa Registry sẽ xóa.
+- Chủ đề sáng/tối và "Quét sâu" chuyển vào mục "Cài đặt".
 
 ## v27.1.0102 - 01/01/2027
 
