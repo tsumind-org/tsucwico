@@ -35,6 +35,16 @@
 ; pinned in tauri.conf.json bundle.windows.wix.upgradeCode until ADR-0004).
 !define CWICO_MSI_UPGRADE_CODE "{96371EC9-5FCD-5EDB-A65D-8641D9975827}"
 
+; Phông Segoe UI thay Tahoma/MS Shell Dlg của NSIS (chữ đậm dính nhau, dấu lệch).
+SetFont "Segoe UI" 9
+
+; Bỏ màn chọn thư mục: còn màn chào, nhóm Start (nút "Cài đặt"), màn cuối = 3 lần bấm. Cài chỗ khác thì chạy bộ cài kèm /D=...
+; Mẫu đã nạp MUI2 trước tệp này nên ghi đè được. Macro mới phải bỏ CUSTOMFUNCTION_PRE, nếu không màn kế khai trùng và makensis dừng.
+!macroundef MUI_PAGE_DIRECTORY
+!macro MUI_PAGE_DIRECTORY
+  !undef MUI_PAGE_CUSTOMFUNCTION_PRE
+!macroend
+
 Var CwicoNeedShortcut
 
 !macro NSIS_HOOK_PREINSTALL
@@ -137,6 +147,9 @@ Var CwicoNeedShortcut
       !insertmacro SetLnkAppUserModelId "$SMPROGRAMS\TsuMIND\${PRODUCTNAME}.lnk"
     !endif
   ${EndIf}
+
+  ; Chép xong tự sang màn cuối, bớt một lần bấm. Lỗi thì Abort vẫn giữ trang lại.
+  SetAutoClose true
 !macroend
 
 !macro NSIS_HOOK_POSTUNINSTALL
