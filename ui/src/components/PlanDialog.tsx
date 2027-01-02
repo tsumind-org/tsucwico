@@ -13,11 +13,15 @@ import { kindLabel, stepLabel, translator } from "../i18n";
 import { Button, Modal, Notice, SafetyBadge } from "./primitives";
 import { Pager } from "./Pager";
 import { usePaged } from "../pagination";
+import { deepCleanTargets } from "../overview";
 
 interface Props {
   open: boolean;
   plan: RemovalPlan | null;
   busy: boolean;
+  /** Xoá tận gốc tàn dư: mặc định tắt, chọn ở đây (DESIGN_SYSTEM 5.1). */
+  deepClean: boolean;
+  onDeepCleanChange: (value: boolean) => void;
   onClose: () => void;
   onDryRun: () => void;
   onExecute: () => void;
@@ -27,6 +31,8 @@ export function PlanDialog({
   open,
   plan,
   busy,
+  deepClean,
+  onDeepCleanChange,
   onClose,
   onDryRun,
   onExecute,
@@ -69,6 +75,27 @@ export function PlanDialog({
             {t("plan.confirmBody")}
           </Notice>
 
+          <div className="cw-card mt-4 p-3.5">
+            <label className="flex items-start gap-2 text-[13px]">
+              <input
+                type="checkbox"
+                checked={deepClean}
+                disabled={busy}
+                onChange={(event) => onDeepCleanChange(event.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-[var(--primary)]"
+              />
+              <span>
+                <span className="font-medium">{t("plan.deepClean")}</span>
+                {!deepClean && (
+                  <span className="mt-0.5 block" style={{ color: "var(--text-secondary)" }}>
+                    {t("plan.deepCleanHint")}
+                  </span>
+                )}
+              </span>
+            </label>
+            {deepClean && <DeepCleanList items={plan.items} />}
+          </div>
+
           {plan.preamble.length > 0 && (
             <ul className="mt-4 space-y-1.5">
               {plan.preamble.map((step) => (
@@ -101,7 +128,7 @@ export function PlanDialog({
             {plan.rejected.map((rejection) => (
               <li
                 key={rejection.itemId}
-                className="rounded-lg border px-3.5 py-2.5"
+                className="rounded-[var(--r-control)] border px-3.5 py-2.5"
                 style={{
                   borderColor:
                     rejection.code === "protected_component"
@@ -119,7 +146,7 @@ export function PlanDialog({
                   </span>
                   <span className="text-sm font-medium">{rejection.name}</span>
                   <code
-                    className="rounded px-1 text-[11px]"
+                    className="rounded-[var(--r-control)] px-1 text-[11px]"
                     style={{ background: "var(--surface-panel)", color: "var(--text-muted)" }}
                   >
                     {rejection.code}
@@ -142,7 +169,7 @@ function PlanItems({ items }: { items: RemovalPlan["items"] }) {
   const t = translator();
   const paged = usePaged("plan", items, String(items.length));
   return (
-    <div className="overflow-hidden rounded-lg border" style={{ borderColor: "var(--border-subtle)" }}>
+    <div className="overflow-hidden rounded-[var(--r-control)] border" style={{ borderColor: "var(--border-subtle)" }}>
     <ul
       className="divide-y"
       style={{ borderColor: "var(--border-subtle)" }}
@@ -167,7 +194,7 @@ function PlanItems({ items }: { items: RemovalPlan["items"] }) {
             {item.steps.map((step, index) => (
               <li
                 key={`${item.itemId}-${step.kind}-${index}`}
-                className="rounded px-1.5 py-0.5"
+                className="rounded-[var(--r-control)] px-1.5 py-0.5"
                 style={{ background: "var(--surface-sunken)" }}
               >
                 {index + 1}. {stepLabel(step.kind)}
@@ -178,6 +205,50 @@ function PlanItems({ items }: { items: RemovalPlan["items"] }) {
       ))}
     </ul>
       <Pager paged={paged} label={t("pager.plan")} />
+    </div>
+  );
+}
+
+/** Thư mục và khoá registry sẽ bị xoá thêm, lấy từ chính kế hoạch backend dựng. */
+function DeepCleanList({ items }: { items: RemovalPlan["items"] }) {
+  const t = translator();
+  const groups = items
+    .map((item) => ({ item, ...deepCleanTargets(item.steps) }))
+    .filter((group) => group.files.length + group.registry.length > 0);
+  if (groups.length === 0) {
+    return (
+      <p className="mt-2 text-[12px]" style={{ color: "var(--text-secondary)" }}>
+        {t("plan.deepCleanNone")}
+      </p>
+    );
+  }
+  return (
+    <div className="selectable mt-3 max-h-56 space-y-3 overflow-y-auto text-[12px]">
+      {groups.map(({ item, files, registry }) => (
+        <div key={item.itemId}>
+          <p className="font-medium">{item.name}</p>
+          {files.length > 0 && (
+            <>
+              <p style={{ color: "var(--text-muted)" }}>{t("plan.deepCleanFiles")}</p>
+              <ul className="font-mono" style={{ color: "var(--text-secondary)" }}>
+                {files.map((path) => (
+                  <li key={path} className="break-all">{path}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {registry.length > 0 && (
+            <>
+              <p style={{ color: "var(--text-muted)" }}>{t("plan.deepCleanRegistry")}</p>
+              <ul className="font-mono" style={{ color: "var(--text-secondary)" }}>
+                {registry.map((key) => (
+                  <li key={key} className="break-all">{key}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      ))}
     </div>
   );
 }

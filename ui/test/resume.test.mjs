@@ -19,7 +19,7 @@ test("quá hạn, từ tương lai hay hỏng ⇒ không mở lại", () => {
   assert.equal(decodeResume(null, NOW), null);
   assert.equal(decodeResume("{", NOW), null);
   assert.equal(decodeResume(JSON.stringify({ v: 2, tab: "about", at: NOW }), NOW), null);
-  assert.equal(decodeResume(JSON.stringify({ v: 1, tab: "settings", at: NOW }), NOW), null);
+  assert.equal(decodeResume(JSON.stringify({ v: 1, tab: "store", at: NOW }), NOW), null);
   assert.equal(decodeResume(JSON.stringify({ v: 1, tab: "about", at: "x" }), NOW), null);
 });
 

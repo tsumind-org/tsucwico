@@ -73,12 +73,9 @@
   --surface-sunken: var(--bg-subtle);
   --surface-hover: var(--bg-hover);
   --border-subtle: var(--border);
-  --shadow-panel: 0 1px 2px rgb(16 32 47 / 0.06), 0 8px 24px rgb(16 32 47 / 0.06);
-
-}
-
-.dark {
-  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.32);
+  /* Phẳng hoàn toàn (DESIGN_SYSTEM 5.1): nút và ô 6px, thẻ và hộp thoại 8px. */
+  --r-control: 6px;
+  --r-card: 8px;
 }
 
 /* Headings and large figures in the product's display font (DESIGN_SYSTEM 1.2). */
@@ -135,7 +132,7 @@ body {
 :focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: var(--r-control);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -160,21 +157,79 @@ body {
   animation: cwico-sweep 1.4s ease-in-out infinite;
 }
 
-/* Signature motif `luoi-quet` (DESIGN_SYSTEM 1.2.4): static horizontal scan
-   lines in the product accent + a soft glow; lines cover 1/8 of the area
-   (12.5% <= 15%) and fade out top and bottom, so text contrast holds. */
-.motif-luoi-quet {
-  position: relative;
-  isolation: isolate;
+/* ---------------------------------------------------------------------------
+   Phẳng hoàn toàn (DESIGN_SYSTEM 5.1, ADR-0074): nền đặc, viền 1px, không bóng,
+   không kính mờ, không chuyển màu. Rê chuột và nhấn chỉ đổi màu nền, không
+   xê dịch. Chỉ dùng token.
+--------------------------------------------------------------------------- */
+.cw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--r-control);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease;
 }
-.motif-luoi-quet::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    repeating-linear-gradient(to bottom, color-mix(in srgb, var(--accent) 18%, transparent) 0 1px, transparent 1px 8px),
-    radial-gradient(ellipse 60% 70% at 75% 50%, var(--glow), transparent 70%);
-  mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 75%, transparent);
+.cw-btn:where(:not(:disabled)):hover { background: var(--bg-hover); }
+.cw-btn:where(:not(:disabled)):active { background: var(--bg-subtle); }
+.cw-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.cw-btn--primary { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.cw-btn--primary:where(:not(:disabled)):hover { border-color: var(--primary-hover); background: var(--primary-hover); }
+.cw-btn--primary:where(:not(:disabled)):active { border-color: var(--primary-active); background: var(--primary-active); }
+.cw-btn--danger { border-color: var(--danger); background: var(--danger); color: var(--on-status); }
+.cw-btn--danger:where(:not(:disabled)):hover { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 88%, var(--text-primary)); }
+.cw-btn--danger:where(:not(:disabled)):active { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 76%, var(--text-primary)); }
+.cw-btn--ghost { border-color: transparent; background: transparent; color: var(--text-secondary); }
+
+.cw-card {
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  background: var(--bg-surface);
 }
+
+/* Cột trái */
+.cw-side {
+  display: flex;
+  width: 216px;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 12px;
+  border-right: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+.cw-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) ease;
+}
+.cw-nav:hover { background: var(--bg-hover); }
+.cw-nav:active { background: var(--bg-subtle); }
+.cw-nav[aria-current="page"] {
+  background: var(--bg-subtle);
+  border-color: var(--border);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.cw-nav svg { flex-shrink: 0; color: var(--icon-nav); }

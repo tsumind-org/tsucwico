@@ -15,7 +15,6 @@ import * as api from "./api";
 import { CwicoError } from "./api";
 import { formatDateTime, translator } from "./i18n";
 import {
-  THEME_CHOICES,
   initialTheme,
   type ThemeChoice,
 } from "./defaults";
@@ -34,7 +33,10 @@ import type {
   TweakOutcome,
 } from "./types";
 import { DEFAULT_PLAN_OPTIONS, DEFAULT_SCAN_OPTIONS } from "./types";
-import { Brand, MakerBrand } from "./components/Brand";
+import { Brand } from "./components/Brand";
+import { NavIcon } from "./components/NavIcon";
+import { SettingsView } from "./components/SettingsView";
+import { overviewState } from "./overview";
 import { AboutView } from "./components/AboutView";
 import { ExternalDialog } from "./components/ExternalDialog";
 import { ConfirmCaution } from "./components/ConfirmCaution";
@@ -72,7 +74,7 @@ export default function App() {
   // leaves it for the copy the installer restarts.
   const [tab, setTab] = useState<Tab>(() => {
     const resumed = decodeResume(localStorage.getItem(RESUME_KEY), Date.now());
-    return resumed ?? "software";
+    return resumed ?? "overview";
   });
   const [updateLaunch, setUpdateLaunch] = useState(false);
   useEffect(() => {
@@ -97,7 +99,8 @@ export default function App() {
 
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmed, setConfirmed] = useState<Set<string>>(new Set());
-  const [deepClean, setDeepClean] = useState(true);
+  // Việc xoá khó hoàn tác không được đánh dấu sẵn (DESIGN_SYSTEM 5.1): chọn ở bước xác nhận gỡ.
+  const [deepClean, setDeepClean] = useState(false);
 
   /** The Caution/Unknown item awaiting its own acknowledgement. */
   const [pendingConfirm, setPendingConfirm] = useState<SoftwareItem | null>(null);
@@ -369,20 +372,21 @@ export default function App() {
     setConfirmed(new Set());
   }, []);
 
-  const selections = useMemo<Selection[]>(
-    () =>
-      [...selected].map((id) => ({
+  const selectionsFor = useCallback(
+    (deep: boolean): Selection[] =>
+      Array.from(selected, (id) => ({
         itemId: id,
-        action: deepClean ? "uninstall_and_deep_clean" : "uninstall",
+        action: deep ? "uninstall_and_deep_clean" : "uninstall",
         confirmed: confirmed.has(id),
       })),
-    [selected, confirmed, deepClean],
+    [selected, confirmed],
   );
+  const selections = useMemo(() => selectionsFor(deepClean), [selectionsFor, deepClean]);
 
-  const reviewPlan = useCallback(async () => {
+  const reviewPlan = useCallback(async (deep: boolean = deepClean) => {
     setError(null);
     try {
-      const built = await api.buildPlan(selections, {
+      const built = await api.buildPlan(selectionsFor(deep), {
         ...DEFAULT_PLAN_OPTIONS,
         dryRun: false,
       });
@@ -391,7 +395,15 @@ export default function App() {
     } catch (cause) {
       handleError(cause);
     }
-  }, [selections, handleError]);
+  }, [deepClean, selectionsFor, handleError]);
+
+  const changeDeepClean = useCallback(
+    (deep: boolean) => {
+      setDeepClean(deep);
+      void reviewPlan(deep);
+    },
+    [reviewPlan],
+  );
 
   const execute = useCallback(
     async (dryRun: boolean) => {
@@ -490,90 +502,39 @@ export default function App() {
     );
   }
 
+  const NAV_MAIN: Tab[] = ["overview", "software", "tweaks", "activity"];
+  const NAV_END: Tab[] = ["settings", "about"];
+  const navButton = (id: Tab) => (
+    <button
+      key={id}
+      type="button"
+      onClick={() => setTab(id)}
+      className="cw-nav"
+      aria-current={tab === id ? "page" : undefined}
+    >
+      <NavIcon tab={id} />
+      {t(`nav.${id}`)}
+    </button>
+  );
+  const state = overviewState(scanning, report);
+
   return (
-    <div className="flex h-full flex-col">
-      {/* --------------------------------------------------------- header */}
-      <header
-        className="flex shrink-0 items-center gap-4 border-b px-5 py-3"
-        style={{
-          background: "var(--surface-panel)",
-          borderColor: "var(--border-subtle)",
-        }}
-      >
-        <Brand size="md" tagline={t("app.subtitle")} badge={badgeLevel(outdated)} />
-
-        <nav className="ml-4 flex items-center gap-1">
-          {(
-            [
-              ["software", t("nav.software")],
-              ["tweaks", t("nav.tweaks")],
-              ["activity", t("nav.activity")],
-              ["about", t("nav.about")],
-            ] as [Tab, string][]
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setTab(id)}
-              className="rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
-              style={
-                tab === id
-                  ? {
-                      background: "color-mix(in srgb, var(--primary) 12%, var(--bg-surface))",
-                      color: "var(--text-link)",
-                    }
-                  : { color: "var(--text-secondary)" }
-              }
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
-
-        <span className="flex-1" />
-
-        <div
-          role="radiogroup"
-          aria-label={t("theme.group")}
-          className="flex items-center gap-0.5 rounded-full border p-0.5"
-          style={{ borderColor: "var(--border-control)", background: "var(--surface-panel)" }}
-        >
-          {THEME_CHOICES.map((c, i) => (
-            <button
-              key={c}
-              type="button"
-              role="radio"
-              aria-checked={theme === c}
-              tabIndex={theme === c ? 0 : -1}
-              title={t(`theme.${c}`)}
-              aria-label={t(`theme.${c}`)}
-              onClick={() => setTheme(c)}
-              onKeyDown={(e) => {
-                const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
-                if (!step) return;
-                e.preventDefault();
-                const next = THEME_CHOICES[(i + step + THEME_CHOICES.length) % THEME_CHOICES.length] as ThemeChoice;
-                setTheme(next);
-                (e.currentTarget.parentElement?.querySelectorAll("button")[THEME_CHOICES.indexOf(next)] as HTMLButtonElement | undefined)?.focus();
-              }}
-              className="flex h-7 w-7 items-center justify-center rounded-full"
-              style={{
-                background: theme === c ? "var(--surface-hover)" : "transparent",
-                color: theme === c ? "var(--text-primary)" : "var(--text-muted)",
-              }}
-            >
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                {c === "light" && (<><circle cx="12" cy="12" r="4.2" /><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" /></>)}
-                {c === "dark" && <path d="M20.5 14.3A8.5 8.5 0 1 1 9.7 3.5a6.8 6.8 0 0 0 10.8 10.8Z" />}
-                {c === "system" && (<><rect x="2.8" y="4.4" width="18.4" height="12.2" rx="1.6" /><path d="M8.6 20.2h6.8M12 16.6v3.6" /></>)}
-              </svg>
-            </button>
-          ))}
+    <div className="flex h-full">
+      {/* ------------------------------------------------------ cột trái */}
+      <aside className="cw-side" aria-label={t("app.title")}>
+        <div className="mb-4 px-1">
+          <Brand size="md" badge={badgeLevel(outdated)} />
         </div>
-      </header>
+        <nav className="flex flex-1 flex-col gap-0.5" aria-label={t("app.title")}>
+          {NAV_MAIN.map(navButton)}
+          <span className="flex-1" />
+          {NAV_END.map(navButton)}
+        </nav>
+      </aside>
 
+      <div className="flex min-w-0 flex-1 flex-col">
       {/* ----------------------------------------------------------- body */}
-      <main className="flex min-h-0 flex-1 flex-col gap-3 px-5 py-4">
+      <main className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-6 py-5">
         {error && (
           <Notice
             tone="danger"
@@ -622,102 +583,63 @@ export default function App() {
           </Notice>
         )}
 
-        {tab === "software" && (
-          <>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button variant="primary" onClick={() => void runScan()} disabled={scanning}>
-                {scanning ? t("scan.running") : report ? t("scan.rerun") : t("scan.run")}
-              </Button>
-              <label
-                className="flex items-center gap-2 text-[13px]"
-                style={{ color: "var(--text-secondary)" }}
-                title={t("scan.deepHint")}
-              >
-                <input
-                  type="checkbox"
-                  checked={deepScan}
-                  onChange={(event) => setDeepScan(event.target.checked)}
-                  className="h-4 w-4 accent-[var(--primary)]"
-                />
-                {t("scan.deep")}
-              </label>
-              <label
-                className="flex items-center gap-2 text-[13px]"
-                style={{ color: "var(--text-secondary)" }}
-              >
-                <input
-                  type="checkbox"
-                  checked={deepClean}
-                  onChange={(event) => setDeepClean(event.target.checked)}
-                  className="h-4 w-4 accent-[var(--color-dev-500)]"
-                />
-                {t("plan.deepClean")}
-              </label>
-
-              {report && (
-                <span className="text-[13px]" style={{ color: "var(--text-muted)" }}>
-                  {t("scan.lastScan")}: {formatDateTime(report.startedAt)} ·{" "}
-                  {t("scan.reclaimable")}: {formatBytes(report.stats.reclaimableBytes)}
-                </span>
-              )}
-            </div>
-
-            {scanning && <ProgressBar />}
-
-            {!report && !scanning ? (
-              // First screen, `trinh-dien` layout (DESIGN_SYSTEM 1.2.2): words and the
-              // action on the left, what protects the machine on the right; static
-              // `luoi-quet` motif behind (1.2.4).
-              <Panel className="motif-luoi-quet grid flex-1 content-center gap-8 overflow-hidden px-8 py-10 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:items-center">
-                <div className="flex flex-col items-start gap-4">
-                  <Brand size="lg" />
-                  <h2 className="text-2xl font-bold leading-tight tracking-tight">{t("app.subtitle")}</h2>
-                  <p className="max-w-md text-sm" style={{ color: "var(--text-secondary)" }}>
-                    {t("scan.empty")}
-                  </p>
-                  <Button variant="primary" onClick={() => void runScan()}>
-                    {t("scan.run")}
-                  </Button>
-                </div>
-                {about && (
-                  <ul className="grid grid-cols-2 gap-3" aria-label={t("about.safetyDb")}>
-                    {[
-                      { label: t("safety.critical"), value: about.criticalRules, colour: "var(--danger)", wide: true },
-                      { label: t("safety.caution"), value: about.cautionRules, colour: "var(--warning)", wide: false },
-                      { label: t("safety.safe"), value: about.safeRules, colour: "var(--success)", wide: false },
-                    ].map((cell) => (
-                      <li
-                        key={cell.label}
-                        className={`rounded-lg border px-4 py-4 ${cell.wide ? "col-span-2" : ""}`}
-                        style={{
-                          borderColor: `color-mix(in srgb, ${cell.colour} 30%, transparent)`,
-                          background: `color-mix(in srgb, ${cell.colour} 7%, var(--surface-panel))`,
-                        }}
-                      >
-                        <p className="font-display text-3xl font-bold tabular-nums" style={{ color: cell.colour }}>
-                          {cell.value}
-                        </p>
-                        <p className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
-                          {cell.label} · {t("about.rules")}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </Panel>
-            ) : (
-              report && (
-                <SoftwareTable
-                  items={items}
-                  selected={selected}
-                  confirmed={confirmed}
-                  onToggle={toggleItem}
-                  onSelectAllSafe={selectAllSafe}
-                  onClearSelection={clearSelection}
-                />
-              )
+        {tab === "overview" && (
+          <div className="flex flex-1 flex-col items-start justify-center gap-5 pl-2">
+            <p className="max-w-xl text-xl font-semibold leading-snug" style={{ fontFamily: "var(--font-display)" }}>
+              {state.kind === "never" && t("overview.never")}
+              {state.kind === "scanning" && t("overview.scanning")}
+              {state.kind === "scanned" &&
+                t("overview.scanned")
+                  .replace("{when}", formatDateTime(report?.startedAt))
+                  .replace("{n}", String(state.total))
+                  .replace("{safe}", String(state.safe))
+                  .replace("{size}", formatBytes(state.reclaimableBytes))}
+            </p>
+            <Button variant="primary" onClick={() => void runScan()} disabled={scanning}>
+              {scanning ? t("scan.running") : report ? t("scan.rerun") : t("scan.run")}
+            </Button>
+            {scanning && (
+              <div className="w-72">
+                <ProgressBar />
+              </div>
             )}
-          </>
+            {state.kind === "scanned" && (
+              <button
+                type="button"
+                onClick={() => setTab("software")}
+                className="cw-btn cw-btn--ghost"
+                style={{ paddingLeft: 0, color: "var(--text-link)" }}
+              >
+                {t("overview.viewList")} →
+              </button>
+            )}
+          </div>
+        )}
+
+        {tab === "software" &&
+          (report ? (
+            <>
+              <p className="text-[13px]" style={{ color: "var(--text-muted)" }}>
+                {t("scan.lastScan")}: {formatDateTime(report.startedAt)} · {t("scan.reclaimable")}:{" "}
+                {formatBytes(report.stats.reclaimableBytes)}
+              </p>
+              <SoftwareTable
+                items={items}
+                selected={selected}
+                confirmed={confirmed}
+                onToggle={toggleItem}
+                onSelectAllSafe={selectAllSafe}
+                onClearSelection={clearSelection}
+              />
+            </>
+          ) : (
+            <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
+              {t("scan.empty")}
+            </p>
+          ))}
+
+        {tab === "settings" && (
+          <SettingsView theme={theme} onTheme={setTheme} deepScan={deepScan} onDeepScan={setDeepScan} />
         )}
 
         {tab === "tweaks" && (
@@ -755,7 +677,7 @@ export default function App() {
       </main>
 
       {/* ---------------------------------------------------- action bar */}
-      {tab === "software" && selected.size > 0 && (
+      {tab === "software" && report && selected.size > 0 && (
         <div
           className="flex shrink-0 items-center gap-4 border-t px-5 py-3"
           style={{
@@ -776,7 +698,7 @@ export default function App() {
           <Button variant="ghost" onClick={clearSelection}>
             {t("select.none")}
           </Button>
-          <Button variant="primary" onClick={() => void reviewPlan()}>
+          <Button variant="primary" onClick={() => void reviewPlan(deepClean)}>
             {t("action.review")} →
           </Button>
         </div>
@@ -791,12 +713,13 @@ export default function App() {
           color: "var(--text-muted)",
         }}
       >
-        <MakerBrand size="sm" />
+        <span>{t("app.title")}</span>
         <span className="selectable">
           {about?.appRelease ?? update.currentRelease}
           {about && ` · ${t("about.safetyDb")} v${about.safetyDbVersion}`}
         </span>
       </footer>
+      </div>
 
       <ConfirmCaution
         item={pendingConfirm}
@@ -809,6 +732,8 @@ export default function App() {
         plan={plan}
         busy={running}
         onClose={() => setPlanOpen(false)}
+        deepClean={deepClean}
+        onDeepCleanChange={changeDeepClean}
         onDryRun={() => void execute(true)}
         onExecute={() => void execute(false)}
       />

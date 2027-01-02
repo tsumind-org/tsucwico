@@ -396,7 +396,7 @@ export async function buildPlan(
       continue;
     }
 
-    const steps: { kind: string }[] = [];
+    const steps: { kind: string; [key: string]: unknown }[] = [];
     if (found.executables.length) steps.push({ kind: "killProcesses" });
     if (found.source === "appx_package" || found.source === "appx_provisioned") {
       steps.push({ kind: "removeAppxPackage" }, { kind: "removeAppxProvisioned" });
@@ -418,7 +418,10 @@ export async function buildPlan(
       found.source === "appx_provisioned" ||
       found.source === "leftover";
     if (selection.action === "uninstall_and_deep_clean" && leavesResidue) {
-      steps.push({ kind: "deepCleanFiles" }, { kind: "deepCleanRegistry" });
+      steps.push(
+        { kind: "deepCleanFiles", paths: found.installLocation ? [found.installLocation] : [] },
+        { kind: "deepCleanRegistry", keys: found.registryKey ? [found.registryKey] : [], values: [] },
+      );
     }
 
     items.push({

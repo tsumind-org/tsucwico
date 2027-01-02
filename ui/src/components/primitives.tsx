@@ -24,12 +24,7 @@ export function Panel({
 }) {
   return (
     <section
-      className={`rounded-xl border ${padded ? "p-4" : ""} ${className}`}
-      style={{
-        background: "var(--surface-panel)",
-        borderColor: "var(--border-subtle)",
-        boxShadow: "var(--shadow-panel)",
-      }}
+      className={`cw-card ${padded ? "p-4" : ""} ${className}`}
     >
       {children}
     </section>
@@ -40,9 +35,12 @@ export function Panel({
 
 type ButtonVariant = "primary" | "danger" | "ghost" | "outline";
 
-const BUTTON_BASE =
-  "inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] px-3.5 py-2 text-sm font-medium " +
-  "transition-colors disabled:cursor-not-allowed disabled:opacity-45";
+const BUTTON_CLASS: Record<ButtonVariant, string> = {
+  primary: "cw-btn cw-btn--primary",
+  danger: "cw-btn cw-btn--danger",
+  outline: "cw-btn",
+  ghost: "cw-btn cw-btn--ghost",
+};
 
 export function Button({
   children,
@@ -63,32 +61,6 @@ export function Button({
   className?: string;
   type?: "button" | "submit";
 }) {
-  const styles: Record<ButtonVariant, React.CSSProperties> = {
-    primary: {
-      // Token primary + on-primary: màu nhấn của sản phẩm (products.css, data-product="cwico")
-      background: "var(--primary)",
-      color: "var(--on-primary)",
-      borderColor: "var(--primary-hover)",
-    },
-    // Token danger + on-status: the old brand orange gave white text 4.2:1.
-    danger: {
-      background: "var(--danger)",
-      color: "var(--on-status)",
-      borderColor: "var(--danger)",
-    },
-    outline: {
-      background: "transparent",
-      color: "var(--text-primary)",
-      // An interactive edge: border-control, not the decorative border-strong.
-      borderColor: "var(--border-control)",
-    },
-    ghost: {
-      background: "transparent",
-      color: "var(--text-secondary)",
-      borderColor: "transparent",
-    },
-  };
-
   return (
     <button
       ref={ref}
@@ -96,8 +68,7 @@ export function Button({
       onClick={onClick}
       disabled={disabled}
       title={title}
-      className={`${BUTTON_BASE} border ${className}`}
-      style={styles[variant]}
+      className={`${BUTTON_CLASS[variant]} ${className}`}
     >
       {children}
     </button>
@@ -154,7 +125,7 @@ export function SafetyBadge({
   return (
     <span
       title={safetyBlurb(safety)}
-      className={`inline-flex shrink-0 items-center gap-1 rounded-md border font-medium ${
+      className={`inline-flex shrink-0 items-center gap-1 rounded-[var(--r-control)] border font-medium ${
         compact ? "px-1.5 py-0.5 text-[11px]" : "px-2 py-0.5 text-xs"
       }`}
       style={{ color: style.fg, background: style.bg, borderColor: style.border }}
@@ -171,7 +142,7 @@ export function Tag({ children, title }: { children: ReactNode; title?: string }
   return (
     <span
       title={title}
-      className="inline-flex items-center rounded px-1.5 py-0.5 text-[11px]"
+      className="inline-flex items-center rounded-[var(--r-control)] px-1.5 py-0.5 text-[11px]"
       style={{
         background: "var(--surface-sunken)",
         color: "var(--text-secondary)",
@@ -212,11 +183,10 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`flex max-h-[85vh] w-full ${width} flex-col overflow-hidden rounded-xl border`}
+        className={`flex max-h-[85vh] w-full ${width} flex-col overflow-hidden rounded-[var(--r-card)] border`}
         style={{
           background: "var(--surface-panel)",
-          borderColor: "var(--border-strong)",
-          boxShadow: "0 24px 64px rgb(0 0 0 / 0.35)",
+          borderColor: "var(--border-control)",
         }}
         onClick={(event) => event.stopPropagation()}
       >
@@ -229,7 +199,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="rounded px-2 py-1 text-lg leading-none"
+            className="rounded-[var(--r-control)] px-2 py-1 text-lg leading-none"
             style={{ color: "var(--text-muted)" }}
           >
             ×
@@ -275,7 +245,7 @@ export function Notice({
 
   return (
     <div
-      className="flex items-start gap-3 rounded-lg border px-3.5 py-3"
+      className="flex items-start gap-3 rounded-[var(--r-control)] border px-3.5 py-3"
       style={{
         borderColor: `color-mix(in srgb, ${accent} 35%, transparent)`,
         background: `color-mix(in srgb, ${accent} 8%, transparent)`,

@@ -124,11 +124,10 @@ export function GateScreen({
         </div>
 
         <div
-          className="rounded-xl border p-6"
+          className="rounded-[var(--r-card)] border p-6"
           style={{
             background: "var(--surface-panel)",
             borderColor: "var(--border-subtle)",
-            boxShadow: "var(--shadow-panel)",
           }}
         >
           <h1 id={titleId} className="text-lg font-semibold">
