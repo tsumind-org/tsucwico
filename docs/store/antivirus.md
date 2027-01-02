@@ -68,7 +68,7 @@ phục, trong khi phần tinh chỉnh Windows (`tweak_apply`) không tạo đi�
 | Trapmine | NSIS 27.1.0102 | 01/01/2027 | Resend `01a2d198-0e3f-7170-84b0-6977fffde59e` | đã gửi | |
 | Bkav | CLI 27.1.0102 | 01/01/2027 | Resend `01a2d198-0fde-77d3-9e95-f01b1743937a` | đã gửi | |
 | SecureAge (APEX) | NSIS và CLI 27.1.0102 | 01/01/2027 | biểu mẫu, không cấp mã | trang báo "Report Submitted" cho cả hai | |
-| Microsoft WDSI (Software developer) | NSIS 27.1.0102 | | | chờ 👤 đăng nhập, hạn nộp 03/01/2027 | |
+| Microsoft WDSI (Software developer) | NSIS 27.1.0102 | 02/01/2027 | `3c177f22-72df-40f9-8166-8c6fe3ae160b` | đã nộp, `Pending`; xem kết quả bằng tài khoản đã nộp | |
 
 Đo lại 30/12/2026 bản 26.11.1002: NSIS 4 cờ (APEX, CrowdStrike, Trapmine, VBA32), CLI 3 cờ (Bkav, Google, Ikarus). Đo lần kế từ 02/01 đến 06/01/2027.
 
