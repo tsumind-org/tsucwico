@@ -61,3 +61,9 @@ test("giao diện app phẳng: không bóng, kính mờ, chuyển màu, xê dị
     }
   }
 });
+
+test("đổi ô xoá tận gốc thì không chạy được kế hoạch cũ", () => {
+  const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
+  assert.match(app, /busy=\{running \|\| planBuilding\}/);
+  assert.match(app, /setPlanOpen\(false\);\s*setPlan\(null\);\s*handleError\(cause\)/);
+});

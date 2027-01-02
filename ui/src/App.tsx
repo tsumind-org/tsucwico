@@ -383,8 +383,11 @@ export default function App() {
   );
   const selections = useMemo(() => selectionsFor(deepClean), [selectionsFor, deepClean]);
 
+  // Kế hoạch đang mở phải khớp ô "xoá tận gốc": khoá nút trong lúc dựng lại, dựng lỗi thì bỏ kế hoạch cũ.
+  const [planBuilding, setPlanBuilding] = useState(false);
   const reviewPlan = useCallback(async (deep: boolean = deepClean) => {
     setError(null);
+    setPlanBuilding(true);
     try {
       const built = await api.buildPlan(selectionsFor(deep), {
         ...DEFAULT_PLAN_OPTIONS,
@@ -393,7 +396,11 @@ export default function App() {
       setPlan(built);
       setPlanOpen(true);
     } catch (cause) {
+      setPlanOpen(false);
+      setPlan(null);
       handleError(cause);
+    } finally {
+      setPlanBuilding(false);
     }
   }, [deepClean, selectionsFor, handleError]);
 
@@ -730,7 +737,7 @@ export default function App() {
       <PlanDialog
         open={planOpen}
         plan={plan}
-        busy={running}
+        busy={running || planBuilding}
         onClose={() => setPlanOpen(false)}
         deepClean={deepClean}
         onDeepCleanChange={changeDeepClean}
